@@ -15,7 +15,7 @@ omp plugin marketplace add https://github.com/Jrecos/omp-pstack
 omp plugin install omp-pstack@omp-pstack
 ```
 
-Use OMP 18.10.2 with this checkout. The SDK is pinned to 18.10.2. Native task completion uses final text, and writable workers can use schema-gated isolation.
+Use OMP 19.3.0 with this checkout. The SDK is pinned to 19.3.0. Native task completion uses final text, and writable workers can use schema-gated isolation.
 
 ### running the `pstack` CLI after install
 

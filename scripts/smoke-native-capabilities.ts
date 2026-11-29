@@ -147,6 +147,8 @@ async function isolatedEnvironment(home: string, temporary: string): Promise<Nod
     GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_TERMINAL_PROMPT: "0",
     GIT_AUTHOR_NAME: "Native capability fixture", GIT_AUTHOR_EMAIL: "native-proof@example.invalid",
     GIT_COMMITTER_NAME: "Native capability fixture", GIT_COMMITTER_EMAIL: "native-proof@example.invalid",
+    // SDK 19.x model-registry startup otherwise fetches the latest Codex release from npm; any fixed value disables that lookup.
+    PI_AI_CODEX_CLIENT_VERSION: "0.172.0",
   };
 }
 
@@ -494,7 +496,7 @@ async function produce(temporary: string, omp: string): Promise<void> {
         agentRegistry: new AgentRegistry(), extensions: [], disableExtensionDiscovery: true,
         preloadedCustomToolPaths: [], skills: [], rules: [], contextFiles: [], promptTemplates: [], slashCommands: [],
         toolNames: ["task", "bash"], enableMCP: false, enableLsp: false, enableIrc: false, skipPythonPreflight: true,
-        cacheWarming: false, autoTitle: false, hasUI: false,
+        cacheWarming: "off", autoTitle: false, hasUI: false,
         getApiKey: async () => { credentialRequests++; throw new Error("Model credential resolution is forbidden in this producer"); },
         onFirstChatDispatch: () => { attemptedModelDispatches++; throw new Error("Model dispatch is forbidden in this producer"); },
       });

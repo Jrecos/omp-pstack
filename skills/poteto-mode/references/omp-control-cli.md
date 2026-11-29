@@ -37,7 +37,7 @@ Use a repeatable local harness to exercise an interactive CLI instead of poking 
 - Runtime inspector: use Node or Bun inspector for CPU profiles, heap snapshots, and live evaluation.
 - Terminal recorder: use repo-local demo tools or asciinema-compatible tools when the user asks for a demo.
 
-## OMP 18.10.2 boundaries
+## OMP 19.3.0 boundaries
 
 For coding probes, prefer `omp worktree add -b <branch> <path> <base>` or reuse an appropriate isolated checkout. Verify the base, branch, and actual cwd before writing. Check dependencies and environment files if cloning falls back to a plain checkout. Keep private enablement scoped to that checkout.
 

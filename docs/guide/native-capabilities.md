@@ -1,12 +1,12 @@
 # Native capabilities and evidence
 
-OMP 18.10.2 supplies checkout isolation, job controls, diagnostic exports, and session transfer without P Stack wrappers. P Stack adopts these where an existing workflow needs them. The receiving chat still owns the playbook, approved model pool, dispatch, review, and integration.
+OMP 19.3.0 supplies checkout isolation, job controls, diagnostic exports, and session transfer without P Stack wrappers. P Stack adopts these where an existing workflow needs them. The receiving chat still owns the playbook, approved model pool, dispatch, review, and integration.
 
 Main-session worktrees, isolated task workers, transcript forks, and Docker solve different problems. A main worktree separates the active checkout from its source. Each isolated worker separates its own edits from sibling edits. A transcript fork shares cwd. Benny's Docker boundary constrains processes and network access. None replaces the others.
 
 ## What the measurements mean
 
-The [native capability proof](../../proofs/native-capabilities.json) records actual host and SDK 18.10.2 versions, producer inputs, commands, checks, and limitations. The [producer](../../scripts/smoke-native-capabilities.ts) uses generated fixtures rather than real user histories. Its command is `bun scripts/smoke-native-capabilities.ts` from the plugin checkout.
+The [native capability proof](../../proofs/native-capabilities.json) records actual host and SDK 19.3.0 versions, producer inputs, commands, checks, and limitations. The [producer](../../scripts/smoke-native-capabilities.ts) uses generated fixtures rather than real user histories. Its command is `bun scripts/smoke-native-capabilities.ts` from the plugin checkout.
 
 The content gate recomputes listed input hashes and checks the exact SDK pin. It does not authenticate execution or cover the complete transitive input tree. The aggregate digest, SDK package metadata, and host binary details are captured observations, not separately authenticated fields.
 
@@ -16,9 +16,9 @@ The headless producer exercises native CLI and SDK operations without model disp
 
 These are individual fixtures, not statistical guarantees. One cancellation duration is not a latency improvement. Zero seeded leaks is not general anonymization accuracy. A schema gate is not worker execution. The filesystem rejected FICLONE, so the worktree fixture used a plain-checkout fallback and did not retain the ignored artifact in the child. It proves tracked-edit independence, not cloning speed or dependency availability.
 
-The producer blocks and counts two SDK constructor preconnect hints separately from HTTP requests. It records zero model dispatches, zero credential requests, and zero HTTP fetches. Its aggregate checks pass. This fetch guard is not an OS-level network sandbox.
+The producer blocks and counts SDK constructor preconnect hints separately from HTTP requests. On 19.3.0 it records zero preconnect hints, zero model dispatches, zero credential requests, and zero HTTP fetches. Its aggregate checks pass. This fetch guard is not an OS-level network sandbox.
 
-A separate 18.10.2 model smoke passes ten actual tasks. Eight produce exact literal results across Sol and Astra. Two Sol workers produce exact marker bytes in isolated checkouts. Apply-off leaves the entire parent checkout unchanged, and its retained patch applies successfully in a distinct verification worktree. Apply-on produces the exact bytes in the parent without parent write-tool authority. These are ten scoped cases, not an accuracy score. `bun scripts/smoke-models.ts` produces the authenticated report.
+A separate 19.3.0 model smoke passes ten actual tasks. Eight produce exact literal results across Astra and Luna. Two Astra workers produce exact marker bytes in isolated checkouts. Apply-off leaves the entire parent checkout unchanged, and its retained patch applies successfully in a distinct verification worktree. Apply-on produces the exact bytes in the parent without parent write-tool authority. These are ten scoped cases, not an accuracy score. `bun scripts/smoke-models.ts` produces the authenticated report.
 
 The [source port measurement](../../proofs/upstream-port.json) uses `o200k_base`.
 
@@ -75,9 +75,9 @@ The guidance belongs in [Control CLI](../../skills/poteto-mode/references/omp-co
 
 ### 6. Browser target adoption
 
-Adopt only conditional host guidance. Native `action: "targets"` is available through Tern or relay, not ordinary local or headless browser mode. Select a page with explicit `app.target` URL or title criteria and confirm an app marker. Never close user-owned tabs.
+Adopt only conditional host guidance. Native `action: "targets"` is available through Tern, the relay, or a CDP endpoint, not ordinary local or headless browser mode. Select a page with explicit `app.target` URL or title criteria and confirm an app marker. Never close user-owned tabs.
 
-Defer runtime success until a connected Tern or relay host is available. The current proof has no successful target enumeration or selection fixture. Reject a generic target-ID wrapper and any claim that headless Chromium proves this behavior.
+Defer runtime success until a connected Tern, relay, or CDP host is available. The current proof has no successful target enumeration or selection fixture. Reject a generic target-ID wrapper and any claim that headless Chromium proves this behavior.
 
 The guidance belongs in [Control UI](../../skills/poteto-mode/references/omp-control-ui.md).
 
@@ -119,7 +119,7 @@ The receiving chat owns native todo updates and playbook sequencing. Prepared ag
 
 ## Release boundary
 
-The implemented and measured baseline is SDK and CLI 18.10.2. During verification, the installed host moved to 18.10.3. A mismatched-host producer run correctly failed before its CLI fixtures. The frozen CLI override keeps the evidence reproducible without changing the installed host.
+The implemented and measured baseline is SDK and CLI 19.3.0. OMP 19 removed the old-API `@oh-my-pi/pi-tui` subpaths, remapping only a few helpers, and refuses to load an extension that imports a removed one, even for types only.
 
 The [18.10.3 release notes](https://raw.githubusercontent.com/can1357/oh-my-pi/v18.10.3/packages/coding-agent/CHANGELOG.md) add named-agent soft request budgets, `o200k` tokenizer overrides, and crash restoration with `omp --restore`. They also change compaction and shared prompt-cache behavior.
 
