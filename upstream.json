@@ -1419,7 +1419,7 @@
       "target": "skills/poteto-mode/references/omp-control-cli.md",
       "mode": "100644",
       "adaptation": {
-        "reason": "Added OMP supervised-process option (managed start with readiness log/port, stdin send, log follow) to the harness options. tmux/PTY/profiling recipes and guardrails preserved verbatim. Document measured native18.10.2 CLI/SDK worktree, job, anonymization, transfer and gitGuard behavior; defer terminal UI success and preserve original harness recipes.",
+        "reason": "Added OMP supervised-process option (managed start with readiness log/port, stdin send, log follow) to the harness options. tmux/PTY/profiling recipes and guardrails preserved verbatim. Document measured native 19.3.0 CLI/SDK worktree, job, anonymization, transfer and gitGuard behavior; defer terminal UI success and preserve original harness recipes.",
         "verification": {
           "kind": "pinned-byte/link inspection",
           "artifacts": [
