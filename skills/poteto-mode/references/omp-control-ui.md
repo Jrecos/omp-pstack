@@ -37,7 +37,7 @@ In an OMP session the built-in browser is the first-class harness: `browser.open
 
 Prefer the native browser over a bespoke Playwright script for a single probe. Reach for a checked-in Playwright/Cypress harness or raw CDP when the repo's own suite, a persistent multi-page flow, or a profile capture needs it.
 
-On OMP 18.10.2, native `action: "targets"` is available only through Tern or relay. Select an existing page with explicit `app.target` URL or title criteria. Verify a stable app marker after selection. Ordinary local or headless browser mode does not support target enumeration. Tern and relay target success remain unexercised in the native proof. Do not close user-owned tabs.
+On OMP 19.3.0, native `action: "targets"` is available only through Tern, the relay, or a CDP endpoint (`app: "http://127.0.0.1:9222"` or the `browser.cdpUrl` setting). Select an existing page with explicit `app.target` URL or title criteria. Verify a stable app marker after selection. Ordinary local or headless browser mode does not support target enumeration. Tern, relay, and CDP target success remain unexercised in the native proof. Do not close user-owned tabs.
 
 The SDK accepts anchored text and diff notes through `ctx.annotations.submit` without UI when `deliver: "none"`. Quote and raw-diff-line mismatches reject. The native proof covers two valid anchors and two rejections, not overlay collection or composer delivery. No current plugin consumer needs another review tool. Defer custom annotation integration and live overlay claims until a concrete caller and a supported TUI are available.
 
