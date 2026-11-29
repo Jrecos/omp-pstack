@@ -9,7 +9,7 @@
   "omp": { "extensions": ["./src/extension.ts"] },
   "bin": { "pstack": "./src/cli.ts" },
   "scripts": {
-    "test": "bun test --isolate --path-ignore-patterns 'skills/statechart/scripts/test/**' && node --disable-warning=ExperimentalWarning --test skills/statechart/scripts/test/*.test.ts",
+    "test": "bun test --parallel --path-ignore-patterns 'skills/statechart/scripts/test/**' && node --disable-warning=ExperimentalWarning --test skills/statechart/scripts/test/*.test.ts",
     "typecheck": "tsc --noEmit",
     "check:content": "bun scripts/check-content.ts",
     "check:speckit-assets": "bun scripts/check-speckit-assets.ts",
