@@ -8,14 +8,14 @@ import { AgentRegistry, createAgentSession, discoverAuthStorage, loadSkillsFromD
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { initializeExtensions } from "@oh-my-pi/pi-coding-agent/modes/runtime-init";
 import type { TaskToolDetails } from "@oh-my-pi/pi-coding-agent/task";
-import { getAgentDir, getConfigAgentDirName, refreshDirsFromEnv } from "@oh-my-pi/pi-utils";
+import { getAgentDir, getConfigDirName, refreshDirsFromEnv } from "@oh-my-pi/pi-utils";
 import pstack from "../src/extension.ts";
 import { ROLES, parseConfig, resolvePaths, saveRoles } from "../src/models.ts";
 
 import { manifestDigest } from "./manifest-digest.ts";
 const root = join(import.meta.dir, "..");
 const temporary = process.env.PSTACK_SMOKE_HOME ?? await mkdtemp(join(tmpdir(), "pstack-model-smoke-"));
-const profile = join(temporary, getConfigAgentDirName());
+const profile = join(temporary, getConfigDirName(), "agent");
 const cwd = join(temporary, "workspace");
 const previousProfile = process.env.PI_CODING_AGENT_DIR;
 const previousHome = process.env.HOME;

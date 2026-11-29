@@ -1,12 +1,12 @@
 # Native capabilities and evidence
 
-OMP 18.10.2 supplies checkout isolation, job controls, diagnostic exports, and session transfer without P Stack wrappers. P Stack adopts these where an existing workflow needs them. The receiving chat still owns the playbook, approved model pool, dispatch, review, and integration.
+OMP 19.3.0 supplies checkout isolation, job controls, diagnostic exports, and session transfer without P Stack wrappers. P Stack adopts these where an existing workflow needs them. The receiving chat still owns the playbook, approved model pool, dispatch, review, and integration.
 
 Main-session worktrees, isolated task workers, transcript forks, and Docker solve different problems. A main worktree separates the active checkout from its source. Each isolated worker separates its own edits from sibling edits. A transcript fork shares cwd. Benny's Docker boundary constrains processes and network access. None replaces the others.
 
 ## What the measurements mean
 
-The [native capability proof](../../proofs/native-capabilities.json) records actual host and SDK 18.10.2 versions, producer inputs, commands, checks, and limitations. The [producer](../../scripts/smoke-native-capabilities.ts) uses generated fixtures rather than real user histories. Its command is `bun scripts/smoke-native-capabilities.ts` from the plugin checkout.
+The [native capability proof](../../proofs/native-capabilities.json) records actual host and SDK 19.3.0 versions, producer inputs, commands, checks, and limitations. The [producer](../../scripts/smoke-native-capabilities.ts) uses generated fixtures rather than real user histories. Its command is `bun scripts/smoke-native-capabilities.ts` from the plugin checkout.
 
 The content gate recomputes listed input hashes and checks the exact SDK pin. It does not authenticate execution or cover the complete transitive input tree. The aggregate digest, SDK package metadata, and host binary details are captured observations, not separately authenticated fields.
 

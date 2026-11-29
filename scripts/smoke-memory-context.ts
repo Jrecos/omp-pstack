@@ -11,7 +11,7 @@ import {
 import { initializeExtensions } from "@oh-my-pi/pi-coding-agent/modes/runtime-init";
 import type { TaskToolDetails } from "@oh-my-pi/pi-coding-agent/task";
 import { type } from "@oh-my-pi/omptype";
-import { getAgentDir, getConfigAgentDirName, refreshDirsFromEnv } from "@oh-my-pi/pi-utils";
+import { getAgentDir, getConfigDirName, refreshDirsFromEnv } from "@oh-my-pi/pi-utils";
 import pstack from "../src/extension.ts";
 import { MODE_ENTRY } from "../src/mode.ts";
 import { assertUnshadowedAgent, type AgentDescriptor, ROLES, resolvePaths, saveRoles } from "../src/models.ts";
@@ -29,7 +29,7 @@ if (!childMode) {
   const temporary = await mkdtemp(join(tmpdir(), "marigold-context-"));
   let primary: unknown;
   try {
-    const profile = join(temporary, getConfigAgentDirName());
+    const profile = join(temporary, getConfigDirName(), "agent");
     const authDir = getAgentDir();
     const token = randomBytes(32).toString("hex");
     await writeFile(join(temporary, "proof-child-token"), token, { mode: 0o600 });
@@ -49,9 +49,9 @@ if (!childMode) {
 }
 const temporary = process.env.PSTACK_PROOF_HOME;
 const authDir = process.env.PSTACK_PROOF_AUTH_DIR;
-assert(temporary && authDir && process.env.HOME === temporary && process.env.PI_CODING_AGENT_DIR === join(temporary, getConfigAgentDirName()), "Private proof subprocess environment required.");
+assert(temporary && authDir && process.env.HOME === temporary && process.env.PI_CODING_AGENT_DIR === join(temporary, getConfigDirName(), "agent"), "Private proof subprocess environment required.");
 assert(process.env.PSTACK_PROOF_TOKEN && (await readFile(join(temporary, "proof-child-token"), "utf8")) === process.env.PSTACK_PROOF_TOKEN, "Private proof subprocess handshake required.");
-const profile = join(temporary, getConfigAgentDirName());
+const profile = join(temporary, getConfigDirName(), "agent");
 const oldHome = process.env.HOME;
 const oldProfile = process.env.PI_CODING_AGENT_DIR;
 const selector = process.env.PSTACK_SMOKE_MODEL;

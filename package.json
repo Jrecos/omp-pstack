@@ -21,12 +21,12 @@
     "pstack:log": "bash skills/show-me-your-work/scripts/log.sh"
   },
   "dependencies": {
-    "@oh-my-pi/pi-coding-agent": "18.10.2",
-    "@oh-my-pi/omptype": "18.10.2",
-    "@oh-my-pi/pi-agent-core": "18.10.2",
-    "@oh-my-pi/pi-ai": "18.10.2",
-    "@oh-my-pi/pi-tui": "18.10.2",
-    "@oh-my-pi/pi-utils": "18.10.2",
+    "@oh-my-pi/pi-coding-agent": "19.3.0",
+    "@oh-my-pi/omptype": "19.3.0",
+    "@oh-my-pi/pi-agent-core": "19.3.0",
+    "@oh-my-pi/pi-ai": "19.3.0",
+    "@oh-my-pi/pi-tui": "19.3.0",
+    "@oh-my-pi/pi-utils": "19.3.0",
     "commander": "14.0.0"
   },
   "devDependencies": {

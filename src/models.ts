@@ -2,10 +2,10 @@ import { linkSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSyn
 import { createHash, randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { getAgentDir, Settings, type ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
+import { ThinkingLevel } from "@oh-my-pi/pi-agent-core";
 import { resolveConfiguredModelPatterns } from "@oh-my-pi/pi-coding-agent/config/model-resolver";
 import { discoverAgents } from "@oh-my-pi/pi-coding-agent/task/discovery";
 import { cfgTaskAgentModelOverrides } from "@oh-my-pi/pi-coding-agent/task/settings";
-import type { ConfiguredThinkingLevel } from "@oh-my-pi/pi-tui/render/render-utils";
 
 // ─── Role vocabulary (exact upstream setup-pstack step-5 table) ─────────────
 
@@ -137,17 +137,18 @@ export interface ModelQuery {
 
 // ─── Concrete selector validation ────────────────────────────────────────────
 
-type ThinkingSuffix = Exclude<ConfiguredThinkingLevel, "inherit" | "off">;
-
-const THINKING_LEVELS: Readonly<Record<ThinkingSuffix, true>> = {
-	minimal: true,
-	low: true,
-	medium: true,
-	high: true,
-	xhigh: true,
-	max: true,
+// Host-bundled vocabulary: 19.x makes these const-enum members, so plain string literals no longer satisfy createAgentSession's thinkingLevel.
+const THINKING_LEVELS = {
+	[ThinkingLevel.Minimal]: true,
+	[ThinkingLevel.Low]: true,
+	[ThinkingLevel.Medium]: true,
+	[ThinkingLevel.High]: true,
+	[ThinkingLevel.XHigh]: true,
+	[ThinkingLevel.Max]: true,
 	auto: true,
-};
+} as const;
+
+type ThinkingSuffix = keyof typeof THINKING_LEVELS;
 
 function isThinkingSuffix(value: string): value is ThinkingSuffix {
 	return Object.hasOwn(THINKING_LEVELS, value);

@@ -995,10 +995,7 @@ export class RoutineRunner {
 				});
 				if (!timedOut && !this.#closing) {
 					await session.prompt(buildRunPrompt(row.prompt, event, row.routine));
-					await session.waitForIdle();
-					while (!timedOut && !this.#closing && session.hasPendingAsyncWork()) {
-						await session.settleAsyncWork();
-					}
+					await session.waitForRunEnd();
 				}
 				if (timedOut) {
 					status = "failed";
