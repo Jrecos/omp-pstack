@@ -754,8 +754,9 @@ async function destroyOwnedResource(
 ): Promise<void> {
 	const refusal = ownershipProbeRefusal(await dockerLabels(kind, resource), expected, kind, resource, "stop/remove");
 	if (refusal) fail(refusal);
+	// PID 1 is `sleep infinity`, which ignores SIGTERM, so any stop grace only delays the SIGKILL.
 	const steps = kind === "container"
-		? [["stop", "-t", "5", resource], ["rm", resource]]
+		? [["stop", "-t", "0", resource], ["rm", resource]]
 		: kind === "volume"
 			? [["volume", "rm", resource]]
 			: [["network", "rm", resource]];
