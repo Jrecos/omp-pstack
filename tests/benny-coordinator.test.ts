@@ -68,13 +68,15 @@ import type { BennyActions } from "../src/benny-actions.ts";
 import { admitRun, claimNextRun, finishRun, openRunStore, OS_BOOT_ID, processStartTicks, profileWorkspaceDir, stateDir } from "../src/runner.ts";
 import type { RemoteReceipt, SlackMessage } from "../src/benny-policy.ts";
 
+// Every build gives the tag a new image id, so sharing benny-workspace.test.ts's tag would let a parallel worker retag it mid-run.
+const COORDINATOR_IMAGE = `${PROOF_IMAGE}-coordinator`;
 const previousProfile = process.env.PI_CODING_AGENT_DIR;
 const profile = mkdtempSync(join(tmpdir(), "benny-coordinator-profile-"));
 chmodSync(profile, 0o700);
 beforeAll(async () => {
 	process.env.PI_CODING_AGENT_DIR = profile;
 	refreshDirsFromEnv();
-	await ensureImage();
+	await ensureImage(COORDINATOR_IMAGE);
 }, 10 * 60_000);
 afterAll(() => {
 	if (previousProfile === undefined) delete process.env.PI_CODING_AGENT_DIR;
@@ -260,7 +262,7 @@ function writeBennyConfig(target: string, options: { socketUrl?: string } = {}):
 		"  slack_read_token_env: PSTACK_TEST_SLACK_READ_TOKEN",
 		"  slack_write_token_env: PSTACK_TEST_SLACK_WRITE_TOKEN",
 		"  tracker_token_env: PSTACK_TEST_TRACKER_TOKEN",
-		`  workspace_image: ${PROOF_IMAGE}`,
+		`  workspace_image: ${COORDINATOR_IMAGE}`,
 		'  control_command: ["bun", "/opt/benny-control/control.mjs"]',
 		'  control_config: { worker_command: ["sh", "-c", "true"], app_url: "http://benny-worker:8791/" }',
 		"  environment: {}",
@@ -896,7 +898,7 @@ test("ignored Socket events ack with unavailable image and disabled state; a rea
 		// per-event runBenny reloads the config, so both gates would reject a
 		// real report — but ignored events must never depend on either.
 		writeBennyState(target, { enabled: false });
-		writeFileSync(configPath, readFileSync(configPath, "utf8").replace("omp-pstack/benny-workspace:0", "omp-pstack/benny-image-missing:0"));
+		writeFileSync(configPath, readFileSync(configPath, "utf8").replace(COORDINATOR_IMAGE, "omp-pstack/benny-image-missing:0"));
 
 		// Bot, thread reply, edit subtype, wrong channel: all filtered events.
 		const ignored = [
