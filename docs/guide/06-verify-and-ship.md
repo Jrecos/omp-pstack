@@ -125,6 +125,8 @@ A counterexample in model terms convinces you. The PM or designer who owns the b
 
 [`/statechart`](../../skills/statechart/SKILL.md) draws a Mermaid statechart of what the user sees, generated from a TLA+ model, so the picture and the checked model can't drift apart. The reader's rules ("you never see Synced while you're offline") become invariants. The chart marks each state that breaks a rule, and the report gives the shortest path to it in the reader's words. Before the hand-off, the agent reproduces each bug path in the real code, so a modeling error doesn't reach the reader as a bug.
 
+For Lean 4 proofs, `/statechart` draws lemma dependencies and a proof tree when the theorem has tactic steps. It flags unproven gaps, failing steps, native code, and custom axioms.
+
 ## Open the PR
 
 ```text

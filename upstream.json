@@ -1,12 +1,12 @@
 {
   "repository": "https://github.com/cursor/plugins",
-  "commit": "41e400932eca14f289e7db717a70455256b6d388",
-  "version": "0.15.48",
-  "subtree": "971573532de6714a4ddff8ec39b52d021ebf161a",
+  "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+  "version": "0.15.51",
+  "subtree": "defc4895e1ba72b7192d051a9560ee9d0c6ad363",
   "files": [
     {
       "source": "pstack/.cursor-plugin/plugin.json",
-      "blob": "7f76fb34aeedc3a921951865d4218973514579c2",
+      "blob": "5d0e628fbe7a901cd38ed877c97dd7587e493120",
       "target": "package.json",
       "mode": "100644",
       "adaptation": {
@@ -43,7 +43,7 @@
     },
     {
       "source": "pstack/README.md",
-      "blob": "e392d0dd9cf7a71359d83b305f6c9b364112222c",
+      "blob": "487a3e1fcf1c1ff41b028d11dd6e94faa31e70e2",
       "target": "README.md",
       "mode": "100644",
       "adaptation": {
@@ -350,7 +350,7 @@
     },
     {
       "source": "pstack/docs/guide/06-verify-and-ship.md",
-      "blob": "8ee5ca6c5b0043244a9f1795d09fb071d5f91908",
+      "blob": "13d05372c84ca815eaedb213527cbeb3fb79342b",
       "target": "docs/guide/06-verify-and-ship.md",
       "mode": "100644",
       "adaptation": {
@@ -386,7 +386,7 @@
     },
     {
       "source": "pstack/docs/guide/09-make-it-yours.md",
-      "blob": "92ed39b6ebf9637e70052de035330a890c0d729a",
+      "blob": "b43de185adc5aa5bcd6f3d1ef04bd1755a7471c8",
       "target": "docs/guide/09-make-it-yours.md",
       "mode": "100644",
       "adaptation": {
@@ -740,11 +740,11 @@
     },
     {
       "source": "pstack/skills/poteto-mode/playbooks/eval.md",
-      "blob": "5e5762500dec34b63219c9002161215fb45ec438",
+      "blob": "89d25f58f342bdb36bff2d5921925463b30c22ae",
       "target": "skills/poteto-mode/playbooks/eval.md",
       "mode": "100644",
       "adaptation": {
-        "reason": "Transcript evidence step translated to native pstack_history read with the candidate sessionId; cross-workspace glob warning translated to agent-profile session dirs. All blinding non-negotiables and steps preserved verbatim.",
+        "reason": "Use OMP's approved model roles for candidates and judges. Check treatment exposure and contamination through native task transcripts instead of Cursor transcript directories.",
         "verification": {
           "kind": "pinned-byte/link inspection",
           "artifacts": [
@@ -1457,7 +1457,7 @@
     },
     {
       "source": "pstack/skills/poteto-help/SKILL.md",
-      "blob": "11bc4e47429373201c4edd371c4fbcfe428c33ab",
+      "blob": "62d7b73db5306800761025fd969cac52354ac6b6",
       "target": "skills/poteto-help/SKILL.md",
       "mode": "100644",
       "adaptation": {
@@ -1487,7 +1487,7 @@
     },
     {
       "source": "pstack/skills/poteto-help/references/recipes.md",
-      "blob": "cc7a4e6828f5bfc3bcbf5954876358074718f45c",
+      "blob": "e2cebc3e0fb86c4b56c5590421b2398a614a67df",
       "target": "skills/poteto-help/references/recipes.md",
       "mode": "100644",
       "adaptation": {
@@ -1508,7 +1508,7 @@
     },
     {
       "source": "pstack/plugin.json",
-      "blob": "8e545265dc982a326e3e0ea9285220205a1ed03b",
+      "blob": "23a5e844c3d9fd940aacb645c79956f2e6885060",
       "target": "plugin.json",
       "mode": "100644",
       "adaptation": {
@@ -1618,7 +1618,7 @@
     },
     {
       "source": "harness/pstack/claude-code/.claude-plugin/plugin.json",
-      "blob": "8e545265dc982a326e3e0ea9285220205a1ed03b",
+      "blob": "23a5e844c3d9fd940aacb645c79956f2e6885060",
       "target": "upstream-only/harness/pstack/claude-code/.claude-plugin/plugin.json",
       "mode": "100644",
       "adaptation": {
@@ -1650,7 +1650,7 @@
     },
     {
       "source": "harness/pstack/claude-code/README.md",
-      "blob": "8bb7400eaae7b85b03d1e92197d46f63b4223223",
+      "blob": "8ef864b390a84f555b20ea60bbfec7e229079903",
       "target": "upstream-only/harness/pstack/claude-code/README.md",
       "mode": "100644",
       "adaptation": {
@@ -1778,7 +1778,7 @@
     },
     {
       "source": "harness/pstack/claude-code/docs/guide/06-verify-and-ship.md",
-      "blob": "8ee5ca6c5b0043244a9f1795d09fb071d5f91908",
+      "blob": "13d05372c84ca815eaedb213527cbeb3fb79342b",
       "target": "upstream-only/harness/pstack/claude-code/docs/guide/06-verify-and-ship.md",
       "mode": "100644",
       "adaptation": {
@@ -1826,7 +1826,7 @@
     },
     {
       "source": "harness/pstack/claude-code/docs/guide/09-make-it-yours.md",
-      "blob": "92ed39b6ebf9637e70052de035330a890c0d729a",
+      "blob": "b43de185adc5aa5bcd6f3d1ef04bd1755a7471c8",
       "target": "upstream-only/harness/pstack/claude-code/docs/guide/09-make-it-yours.md",
       "mode": "100644",
       "adaptation": {
@@ -1986,7 +1986,7 @@
     },
     {
       "source": "harness/pstack/claude-code/plugin.json",
-      "blob": "8e545265dc982a326e3e0ea9285220205a1ed03b",
+      "blob": "23a5e844c3d9fd940aacb645c79956f2e6885060",
       "target": "upstream-only/harness/pstack/claude-code/plugin.json",
       "mode": "100644",
       "adaptation": {
@@ -2338,7 +2338,7 @@
     },
     {
       "source": "harness/pstack/claude-code/skills/poteto-help/SKILL.md",
-      "blob": "d170b5f3a669533f10aad9b890a87b518601ebad",
+      "blob": "e6bd086a25f95518f721d5d90f760414f73df773",
       "target": "upstream-only/harness/pstack/claude-code/skills/poteto-help/SKILL.md",
       "mode": "100644",
       "adaptation": {
@@ -2370,7 +2370,7 @@
     },
     {
       "source": "harness/pstack/claude-code/skills/poteto-help/references/recipes.md",
-      "blob": "cc7a4e6828f5bfc3bcbf5954876358074718f45c",
+      "blob": "e2cebc3e0fb86c4b56c5590421b2398a614a67df",
       "target": "upstream-only/harness/pstack/claude-code/skills/poteto-help/references/recipes.md",
       "mode": "100644",
       "adaptation": {
@@ -2498,7 +2498,7 @@
     },
     {
       "source": "harness/pstack/claude-code/skills/poteto-mode/playbooks/eval.md",
-      "blob": "5e5762500dec34b63219c9002161215fb45ec438",
+      "blob": "89d25f58f342bdb36bff2d5921925463b30c22ae",
       "target": "upstream-only/harness/pstack/claude-code/skills/poteto-mode/playbooks/eval.md",
       "mode": "100644",
       "adaptation": {
@@ -3683,7 +3683,7 @@
     {
       "source": "harness/pstack/claude-code/skills/statechart/SKILL.md",
       "mode": "100644",
-      "blob": "18d653a810dfbb3ea35a6ed88bcfe8cb84f0a893",
+      "blob": "700c456cc9d63e5dc29dcf25a9f1dfc4f9bccbd3",
       "target": "upstream-only/harness/pstack/claude-code/skills/statechart/SKILL.md",
       "adaptation": {
         "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
@@ -3699,7 +3699,7 @@
     {
       "source": "harness/pstack/claude-code/skills/statechart/references/render.md",
       "mode": "100644",
-      "blob": "5ef0519d6f7ae97ef7befceaf174f94f52dd42f5",
+      "blob": "e7174ac7f68659caa1a0934010e4185d2f8af257",
       "target": "upstream-only/harness/pstack/claude-code/skills/statechart/references/render.md",
       "adaptation": {
         "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
@@ -4131,7 +4131,7 @@
     {
       "source": "harness/pstack/claude-code/skills/statechart/scripts/statechart.ts",
       "mode": "100644",
-      "blob": "43ee983edfa7b1fa76ddab07e0e99cba897373b9",
+      "blob": "7ca45e769b782fb0022feca4935d59d0a9768826",
       "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/statechart.ts",
       "adaptation": {
         "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
@@ -10083,7 +10083,7 @@
     {
       "source": "harness/pstack/claude-code/skills/statechart/scripts/test/pipeline.test.ts",
       "mode": "100644",
-      "blob": "81a5056a37276e38bb4f68993378a82fb55036f5",
+      "blob": "01a76e3b39c9d29e86198a45bbf370290b523631",
       "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/pipeline.test.ts",
       "adaptation": {
         "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
@@ -10179,7 +10179,7 @@
     {
       "source": "harness/pstack/claude-code/skills/statechart/scripts/worker.ts",
       "mode": "100644",
-      "blob": "9559314668f6573e17db7c278d05f5776b235ebc",
+      "blob": "1d5a1a66ae7080f9ebf81b0f84718c654f4b6061",
       "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/worker.ts",
       "adaptation": {
         "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
@@ -10209,11 +10209,11 @@
     },
     {
       "source": "pstack/skills/statechart/SKILL.md",
-      "blob": "18d653a810dfbb3ea35a6ed88bcfe8cb84f0a893",
+      "blob": "700c456cc9d63e5dc29dcf25a9f1dfc4f9bccbd3",
       "target": "skills/statechart/SKILL.md",
       "mode": "100644",
       "adaptation": {
-        "reason": "Add one paragraph to Run: before modelling, check for mise on PATH or TLA2TOOLS. When neither is present, ask the user before installing mise with the mise.run installer, continue on yes, and stop with the TLA2TOOLS/JAVA alternative on no. Never search the disk for Java or TLC or download them unasked. Upstream's line about the first run installing TLC and Java with mise is kept verbatim.",
+        "reason": "Keep OMP's TLA+ installation consent. Clarify actual toolchain selection, executable views, chart budgets, rule marks, partial results, and interrupted Lake runs.",
         "verification": {
           "kind": "pinned-byte/link inspection",
           "artifacts": [
@@ -10224,9 +10224,18 @@
     },
     {
       "source": "pstack/skills/statechart/references/render.md",
-      "blob": "5ef0519d6f7ae97ef7befceaf174f94f52dd42f5",
+      "blob": "e7174ac7f68659caa1a0934010e4185d2f8af257",
       "target": "skills/statechart/references/render.md",
-      "mode": "100644"
+      "mode": "100644",
+      "adaptation": {
+        "reason": "Describe the renderer's conditional group colors, per-chart classes, and size limits. Keep the upstream CSS intact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts"
+          ]
+        }
+      }
     },
     {
       "source": "pstack/skills/statechart/scripts/backends/cfg.ts",
@@ -10386,7 +10395,7 @@
     },
     {
       "source": "pstack/skills/statechart/scripts/statechart.ts",
-      "blob": "43ee983edfa7b1fa76ddab07e0e99cba897373b9",
+      "blob": "7ca45e769b782fb0022feca4935d59d0a9768826",
       "target": "skills/statechart/scripts/statechart.ts",
       "mode": "100644"
     },
@@ -12618,7 +12627,7 @@
     },
     {
       "source": "pstack/skills/statechart/scripts/test/pipeline.test.ts",
-      "blob": "81a5056a37276e38bb4f68993378a82fb55036f5",
+      "blob": "01a76e3b39c9d29e86198a45bbf370290b523631",
       "target": "skills/statechart/scripts/test/pipeline.test.ts",
       "mode": "100644"
     },
@@ -12654,7 +12663,7 @@
     },
     {
       "source": "pstack/skills/statechart/scripts/worker.ts",
-      "blob": "9559314668f6573e17db7c278d05f5776b235ebc",
+      "blob": "1d5a1a66ae7080f9ebf81b0f84718c654f4b6061",
       "target": "skills/statechart/scripts/worker.ts",
       "mode": "100644"
     },
@@ -12776,6 +12785,1973 @@
       "source": "pstack/skills/statechart/scripts/test/drawn.ts",
       "blob": "1290403c9f1a30f8832f8fbf2635482486ffb8f9",
       "target": "skills/statechart/scripts/test/drawn.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/no-prose/SKILL.md",
+      "mode": "100644",
+      "blob": "15af317b4fc2cd368b536dd6793dcb815396505f",
+      "target": "upstream-only/harness/pstack/claude-code/skills/no-prose/SKILL.md",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/Extract.lean",
+      "mode": "100644",
+      "blob": "50927e7fd6a96a74e28ebca93eca47d37c099e8d",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/Extract.lean",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/backends/lemma-chart.ts",
+      "mode": "100644",
+      "blob": "119d1b509f36c4a71831c12b1b3f9427bfb70b36",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/backends/lemma-chart.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/backends/mermaid.ts",
+      "mode": "100644",
+      "blob": "2e1b8cf4378c1957128b2f4e50c2df5e59eac07b",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/backends/mermaid.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/backends/proof-chart.ts",
+      "mode": "100644",
+      "blob": "d29ab5c701fed5f6333929e673773701dfe98396",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/backends/proof-chart.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/backends/report.ts",
+      "mode": "100644",
+      "blob": "338bfdd981710126a8c241b28d774451d5e9a1fb",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/backends/report.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/frontends/facts.ts",
+      "mode": "100644",
+      "blob": "bc926dc4df2e532a4612fd13622a5735e6d95541",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/frontends/facts.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/frontends/view.ts",
+      "mode": "100644",
+      "blob": "3789ad7c181b381ec6726ea12be261ed58e06d61",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/frontends/view.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/ir.ts",
+      "mode": "100644",
+      "blob": "8fb9e1c6acbca4dd9e7281e5cdfd4a194633003d",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/ir.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/passes/attribute.ts",
+      "mode": "100644",
+      "blob": "6df20d03cd2c3e676615dd70eaf6c21888e78777",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/passes/attribute.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/passes/blocks.ts",
+      "mode": "100644",
+      "blob": "85c29432099ed35b3bef8c041b4f419b782e37ae",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/passes/blocks.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/passes/budget.ts",
+      "mode": "100644",
+      "blob": "baad0230718c212f33410ea437119ab22838d471",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/passes/budget.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/passes/check.ts",
+      "mode": "100644",
+      "blob": "86c2fa7c05f7964b0d226f8768b3cddd5eb04c1c",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/passes/check.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/passes/contract.ts",
+      "mode": "100644",
+      "blob": "554ea1cdc59b6063c968f14fdef2ca3623843613",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/passes/contract.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/passes/fold.ts",
+      "mode": "100644",
+      "blob": "9d16bfb38596fb6b941eb590fe0bf7c091e4a74e",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/passes/fold.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/passes/inline.ts",
+      "mode": "100644",
+      "blob": "7abfcb0eb6500e8734ce8b4cc9efb3398e3e2109",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/passes/inline.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/passes/mark.ts",
+      "mode": "100644",
+      "blob": "24fd520fab22c5632877c76b375cd2c0cc8dea4f",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/passes/mark.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/passes/reduce.ts",
+      "mode": "100644",
+      "blob": "760d8ed7e93781a723945191d560485abfddd9e2",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/passes/reduce.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/passes/trust.ts",
+      "mode": "100644",
+      "blob": "ebd109de18b7465cfe33b756509378b82d3dbd9b",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/passes/trust.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/passes/view-lemmas.ts",
+      "mode": "100644",
+      "blob": "92e0b1d96aaa28395387db32b20e6c57505e9218",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/passes/view-lemmas.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/pipeline.ts",
+      "mode": "100644",
+      "blob": "ac791a1a0f22cf2634c066b1bed2641d669ef6b3",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/pipeline.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/run.ts",
+      "mode": "100644",
+      "blob": "447ba24ec57571eb7f53fe7f61c46ccdc514fa8a",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/run.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/lean/toolchain.ts",
+      "mode": "100644",
+      "blob": "509cf3e92114417c5012d18efbb92519806aedc9",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/lean/toolchain.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-attribute.test.ts",
+      "mode": "100644",
+      "blob": "c515862b239757e1d3553bb053874485c0855b16",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-attribute.test.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-cli.test.ts",
+      "mode": "100644",
+      "blob": "f8d801283a3d9bfd49d3a0bcb8c96e3bcd2e8893",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-cli.test.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/BranchFold.lean",
+      "mode": "100644",
+      "blob": "88c1992bb8abb683986f6db3426c2615fea89d5c",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/BranchFold.lean",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/expected.exit",
+      "mode": "100644",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/expected.exit",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/facts.json",
+      "mode": "100644",
+      "blob": "2f5eebbf8878871aef8a4d531cb80dc038deb0b2",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/facts.json",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/lemmas.mmd",
+      "mode": "100644",
+      "blob": "c600049829fc2129efb38e3e60ff2fa2cc14c52f",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/lemmas.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/proof.mmd",
+      "mode": "100644",
+      "blob": "8a619d8645e3e01e0245abd5efc44d7c3d5d8e8c",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/proof.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/report.md",
+      "mode": "100644",
+      "blob": "a657cc3d4c239877c5b4ca4db818c7bed9727738",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/BranchFold/report.md",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/Clean.lean",
+      "mode": "100644",
+      "blob": "ea034d5c39470c286deb7f8a558f69637d9a9d34",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/Clean.lean",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/expected.exit",
+      "mode": "100644",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/expected.exit",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/facts.json",
+      "mode": "100644",
+      "blob": "4f44a0ffdb405d06588fd4df45380ace929dc4e7",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/facts.json",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/lemmas.mmd",
+      "mode": "100644",
+      "blob": "c648087a504c082fe085d65d757fe5d09f0b03e6",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/lemmas.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/proof.mmd",
+      "mode": "100644",
+      "blob": "921e55f950e71288a2b660cca7e6dcfbef4191ff",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/proof.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/report.md",
+      "mode": "100644",
+      "blob": "ebac96d2f7c5a4123ecaa6bf29fb0a7345a5ba48",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Clean/report.md",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/CustomAxiom.lean",
+      "mode": "100644",
+      "blob": "691f0faa4a8a1af4b8d1b8beda5bbff1712d190e",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/CustomAxiom.lean",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/expected.exit",
+      "mode": "100644",
+      "blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/expected.exit",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/facts.json",
+      "mode": "100644",
+      "blob": "fac5ce376f8c2d8294cd367a1b3a2b85782b86fa",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/facts.json",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/lemmas.mmd",
+      "mode": "100644",
+      "blob": "9b7c2108590a76b787f4441ae5ac03f881677bb3",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/lemmas.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/proof.mmd",
+      "mode": "100644",
+      "blob": "70e0052829a6483800fb8fe80dff9c9107a56c7c",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/proof.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/report.md",
+      "mode": "100644",
+      "blob": "35b3d466800d2e7ef2d010c511877dd9b87e52a1",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/CustomAxiom/report.md",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/EquationArms.lean",
+      "mode": "100644",
+      "blob": "15a1933149f128fc5bbd83c55d375c46cbf9384b",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/EquationArms.lean",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/expected.exit",
+      "mode": "100644",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/expected.exit",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/facts.json",
+      "mode": "100644",
+      "blob": "8a12e3d34d371686b37a5923b9ed47d6ab7b5288",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/facts.json",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/lemmas.mmd",
+      "mode": "100644",
+      "blob": "c600049829fc2129efb38e3e60ff2fa2cc14c52f",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/lemmas.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/proof.mmd",
+      "mode": "100644",
+      "blob": "fb4b86eb54ad06ecc7594e8a341dbcf241c0b4ff",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/proof.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/report.md",
+      "mode": "100644",
+      "blob": "dbf242d34e0229dcb7da0032f87e7eb1e0b1e457",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/EquationArms/report.md",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/ErrorTactic.lean",
+      "mode": "100644",
+      "blob": "52915cf699a2b4db2f96be46f15a7dd307487771",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/ErrorTactic.lean",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/expected.exit",
+      "mode": "100644",
+      "blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/expected.exit",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/facts.json",
+      "mode": "100644",
+      "blob": "deb60bb5f94f4c0ad75c2265771282b50a137fb9",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/facts.json",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/lemmas.mmd",
+      "mode": "100644",
+      "blob": "e244031e7f3983cfaa2ba14a442d730d6fde776d",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/lemmas.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/proof.mmd",
+      "mode": "100644",
+      "blob": "15f9e55e1b39580fce40e3e87f25475307a8d236",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/proof.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/report.md",
+      "mode": "100644",
+      "blob": "f5e0508099b42f886e0e90e4e82d03a146af9b6a",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/ErrorTactic/report.md",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/InlineSubproof.lean",
+      "mode": "100644",
+      "blob": "39a0179688248143ab04cdce73e6ded5949b2114",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/InlineSubproof.lean",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/expected.exit",
+      "mode": "100644",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/expected.exit",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/facts.json",
+      "mode": "100644",
+      "blob": "9b230ac1e3aa29b09440218e8ecad3bd623e9ab4",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/facts.json",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/lemmas.mmd",
+      "mode": "100644",
+      "blob": "c600049829fc2129efb38e3e60ff2fa2cc14c52f",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/lemmas.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/proof.mmd",
+      "mode": "100644",
+      "blob": "0d946e8e511e958be866b891c88aa1d4b4e3040d",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/proof.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/report.md",
+      "mode": "100644",
+      "blob": "fec122e6f7e558b079066f40a0965021a0f81f58",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/InlineSubproof/report.md",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/Mutual.lean",
+      "mode": "100644",
+      "blob": "7001ece9890ac234a2895da5832b395fc302597f",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/Mutual.lean",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/expected.exit",
+      "mode": "100644",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/expected.exit",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/facts.json",
+      "mode": "100644",
+      "blob": "290e8bdd9d9b353a4894715b93be681f7dbdd505",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/facts.json",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/lemmas.mmd",
+      "mode": "100644",
+      "blob": "7008f9d43d5aca2ffcc250d14e9d3eff41566d87",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/lemmas.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/proof.mmd",
+      "mode": "100644",
+      "blob": "7c13b49c023cc6d6921f52360d23cdd6ab158015",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/proof.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/report.md",
+      "mode": "100644",
+      "blob": "0d12a0b2bb3f430640dd1735769dc7722593e18a",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/Mutual/report.md",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/NativeDecide.lean",
+      "mode": "100644",
+      "blob": "48939498bc753e02fee07d134c7a53143c8f51fd",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/NativeDecide.lean",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/expected.exit",
+      "mode": "100644",
+      "blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/expected.exit",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/facts.json",
+      "mode": "100644",
+      "blob": "f276503b71b63e46ada1f1146ebc4c138f3f6169",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/facts.json",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/lemmas.mmd",
+      "mode": "100644",
+      "blob": "b2197571f84ba8ef67ddadd75418ab4befd76eef",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/lemmas.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/proof.mmd",
+      "mode": "100644",
+      "blob": "cf2e27616325d54a9c68aaa8da244da9b170a96c",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/proof.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/report.md",
+      "mode": "100644",
+      "blob": "b06a585025adcbdd101a474370231123d3957e2d",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/NativeDecide/report.md",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/TermMode/TermMode.lean",
+      "mode": "100644",
+      "blob": "993f94d32200c0d02eedce6315f7835b6a90ae8d",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/TermMode/TermMode.lean",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/TermMode/expected.exit",
+      "mode": "100644",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/TermMode/expected.exit",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/TermMode/facts.json",
+      "mode": "100644",
+      "blob": "23a4700dc0e7dec185b9c28c22765ae02ed56c14",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/TermMode/facts.json",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/TermMode/lemmas.mmd",
+      "mode": "100644",
+      "blob": "048c1146628b298edb4b35fc3322f1cd112d62de",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/TermMode/lemmas.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/TermMode/report.md",
+      "mode": "100644",
+      "blob": "43d246fc26f2ed2410a1ba6eb40cb623d3adb163",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/TermMode/report.md",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/WithSorry.lean",
+      "mode": "100644",
+      "blob": "17e24ee6618ca23651580748531a56dc73cfc122",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/WithSorry.lean",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/expected.exit",
+      "mode": "100644",
+      "blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/expected.exit",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/facts.json",
+      "mode": "100644",
+      "blob": "0acc4e0fff6a41b44897b5f22e4562988e5525fd",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/facts.json",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/lemmas.mmd",
+      "mode": "100644",
+      "blob": "b1e27da331902985b562c3e0fbda132c0c215f22",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/lemmas.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/proof.mmd",
+      "mode": "100644",
+      "blob": "852f22b748dff3a0309f13f3e20c74bb5d7f2fe7",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/proof.mmd",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/report.md",
+      "mode": "100644",
+      "blob": "a0690e7fae65d4f60a23d5d0c3fadb66b046dade",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-corpus/WithSorry/report.md",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-deps.test.ts",
+      "mode": "100644",
+      "blob": "ff2863fa6227245d3b90f94e0b9f70623b7cf51c",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-deps.test.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-live.test.ts",
+      "mode": "100644",
+      "blob": "50080c5531131f9bb337076d87109980bb7b7105",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-live.test.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-render.test.ts",
+      "mode": "100644",
+      "blob": "a70a5c2336c06f681a88169794e444678f34d3df",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-render.test.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-steps.test.ts",
+      "mode": "100644",
+      "blob": "01a0f444f1d520335e6625cd2fc72c605fc951cf",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-steps.test.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "harness/pstack/claude-code/skills/statechart/scripts/test/lean-view.test.ts",
+      "mode": "100644",
+      "blob": "255c5e77e78867939f3e26bb3135ce25d98178a9",
+      "target": "upstream-only/harness/pstack/claude-code/skills/statechart/scripts/test/lean-view.test.ts",
+      "adaptation": {
+        "reason": "Claude Code source provenance only. OMP installs one native package and never installs this host-specific artifact.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/check-upstream.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "pstack/skills/no-prose/SKILL.md",
+      "blob": "fb8360ac759260d643a7e66bfb97d9ed2b7d07b4",
+      "target": "skills/no-prose/SKILL.md",
+      "mode": "100644",
+      "adaptation": {
+        "reason": "Audit OMP instruction and skill paths. Use workspace-scoped transcript access and approved cross-vendor judges. Keep audit-only requests read-only.",
+        "verification": {
+          "kind": "pinned-byte/link inspection",
+          "artifacts": [
+            "scripts/check-content.ts"
+          ]
+        }
+      }
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/Extract.lean",
+      "blob": "50927e7fd6a96a74e28ebca93eca47d37c099e8d",
+      "target": "skills/statechart/scripts/lean/Extract.lean",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/backends/lemma-chart.ts",
+      "blob": "119d1b509f36c4a71831c12b1b3f9427bfb70b36",
+      "target": "skills/statechart/scripts/lean/backends/lemma-chart.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/backends/mermaid.ts",
+      "blob": "2e1b8cf4378c1957128b2f4e50c2df5e59eac07b",
+      "target": "skills/statechart/scripts/lean/backends/mermaid.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/backends/proof-chart.ts",
+      "blob": "d29ab5c701fed5f6333929e673773701dfe98396",
+      "target": "skills/statechart/scripts/lean/backends/proof-chart.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/backends/report.ts",
+      "blob": "338bfdd981710126a8c241b28d774451d5e9a1fb",
+      "target": "skills/statechart/scripts/lean/backends/report.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/frontends/facts.ts",
+      "blob": "bc926dc4df2e532a4612fd13622a5735e6d95541",
+      "target": "skills/statechart/scripts/lean/frontends/facts.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/frontends/view.ts",
+      "blob": "3789ad7c181b381ec6726ea12be261ed58e06d61",
+      "target": "skills/statechart/scripts/lean/frontends/view.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/ir.ts",
+      "blob": "8fb9e1c6acbca4dd9e7281e5cdfd4a194633003d",
+      "target": "skills/statechart/scripts/lean/ir.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/passes/attribute.ts",
+      "blob": "6df20d03cd2c3e676615dd70eaf6c21888e78777",
+      "target": "skills/statechart/scripts/lean/passes/attribute.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/passes/blocks.ts",
+      "blob": "85c29432099ed35b3bef8c041b4f419b782e37ae",
+      "target": "skills/statechart/scripts/lean/passes/blocks.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/passes/budget.ts",
+      "blob": "baad0230718c212f33410ea437119ab22838d471",
+      "target": "skills/statechart/scripts/lean/passes/budget.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/passes/check.ts",
+      "blob": "86c2fa7c05f7964b0d226f8768b3cddd5eb04c1c",
+      "target": "skills/statechart/scripts/lean/passes/check.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/passes/contract.ts",
+      "blob": "554ea1cdc59b6063c968f14fdef2ca3623843613",
+      "target": "skills/statechart/scripts/lean/passes/contract.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/passes/fold.ts",
+      "blob": "9d16bfb38596fb6b941eb590fe0bf7c091e4a74e",
+      "target": "skills/statechart/scripts/lean/passes/fold.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/passes/inline.ts",
+      "blob": "7abfcb0eb6500e8734ce8b4cc9efb3398e3e2109",
+      "target": "skills/statechart/scripts/lean/passes/inline.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/passes/mark.ts",
+      "blob": "24fd520fab22c5632877c76b375cd2c0cc8dea4f",
+      "target": "skills/statechart/scripts/lean/passes/mark.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/passes/reduce.ts",
+      "blob": "760d8ed7e93781a723945191d560485abfddd9e2",
+      "target": "skills/statechart/scripts/lean/passes/reduce.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/passes/trust.ts",
+      "blob": "ebd109de18b7465cfe33b756509378b82d3dbd9b",
+      "target": "skills/statechart/scripts/lean/passes/trust.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/passes/view-lemmas.ts",
+      "blob": "92e0b1d96aaa28395387db32b20e6c57505e9218",
+      "target": "skills/statechart/scripts/lean/passes/view-lemmas.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/pipeline.ts",
+      "blob": "ac791a1a0f22cf2634c066b1bed2641d669ef6b3",
+      "target": "skills/statechart/scripts/lean/pipeline.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/run.ts",
+      "blob": "447ba24ec57571eb7f53fe7f61c46ccdc514fa8a",
+      "target": "skills/statechart/scripts/lean/run.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/lean/toolchain.ts",
+      "blob": "509cf3e92114417c5012d18efbb92519806aedc9",
+      "target": "skills/statechart/scripts/lean/toolchain.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-attribute.test.ts",
+      "blob": "c515862b239757e1d3553bb053874485c0855b16",
+      "target": "skills/statechart/scripts/test/lean-attribute.test.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-cli.test.ts",
+      "blob": "f8d801283a3d9bfd49d3a0bcb8c96e3bcd2e8893",
+      "target": "skills/statechart/scripts/test/lean-cli.test.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/BranchFold/BranchFold.lean",
+      "blob": "88c1992bb8abb683986f6db3426c2615fea89d5c",
+      "target": "skills/statechart/scripts/test/lean-corpus/BranchFold/BranchFold.lean",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/BranchFold/expected.exit",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "skills/statechart/scripts/test/lean-corpus/BranchFold/expected.exit",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/BranchFold/facts.json",
+      "blob": "2f5eebbf8878871aef8a4d531cb80dc038deb0b2",
+      "target": "skills/statechart/scripts/test/lean-corpus/BranchFold/facts.json",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/BranchFold/lemmas.mmd",
+      "blob": "c600049829fc2129efb38e3e60ff2fa2cc14c52f",
+      "target": "skills/statechart/scripts/test/lean-corpus/BranchFold/lemmas.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/BranchFold/proof.mmd",
+      "blob": "8a619d8645e3e01e0245abd5efc44d7c3d5d8e8c",
+      "target": "skills/statechart/scripts/test/lean-corpus/BranchFold/proof.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/BranchFold/report.md",
+      "blob": "a657cc3d4c239877c5b4ca4db818c7bed9727738",
+      "target": "skills/statechart/scripts/test/lean-corpus/BranchFold/report.md",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Clean/Clean.lean",
+      "blob": "ea034d5c39470c286deb7f8a558f69637d9a9d34",
+      "target": "skills/statechart/scripts/test/lean-corpus/Clean/Clean.lean",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Clean/expected.exit",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "skills/statechart/scripts/test/lean-corpus/Clean/expected.exit",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Clean/facts.json",
+      "blob": "4f44a0ffdb405d06588fd4df45380ace929dc4e7",
+      "target": "skills/statechart/scripts/test/lean-corpus/Clean/facts.json",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Clean/lemmas.mmd",
+      "blob": "c648087a504c082fe085d65d757fe5d09f0b03e6",
+      "target": "skills/statechart/scripts/test/lean-corpus/Clean/lemmas.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Clean/proof.mmd",
+      "blob": "921e55f950e71288a2b660cca7e6dcfbef4191ff",
+      "target": "skills/statechart/scripts/test/lean-corpus/Clean/proof.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Clean/report.md",
+      "blob": "ebac96d2f7c5a4123ecaa6bf29fb0a7345a5ba48",
+      "target": "skills/statechart/scripts/test/lean-corpus/Clean/report.md",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/CustomAxiom/CustomAxiom.lean",
+      "blob": "691f0faa4a8a1af4b8d1b8beda5bbff1712d190e",
+      "target": "skills/statechart/scripts/test/lean-corpus/CustomAxiom/CustomAxiom.lean",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/CustomAxiom/expected.exit",
+      "blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "target": "skills/statechart/scripts/test/lean-corpus/CustomAxiom/expected.exit",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/CustomAxiom/facts.json",
+      "blob": "fac5ce376f8c2d8294cd367a1b3a2b85782b86fa",
+      "target": "skills/statechart/scripts/test/lean-corpus/CustomAxiom/facts.json",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/CustomAxiom/lemmas.mmd",
+      "blob": "9b7c2108590a76b787f4441ae5ac03f881677bb3",
+      "target": "skills/statechart/scripts/test/lean-corpus/CustomAxiom/lemmas.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/CustomAxiom/proof.mmd",
+      "blob": "70e0052829a6483800fb8fe80dff9c9107a56c7c",
+      "target": "skills/statechart/scripts/test/lean-corpus/CustomAxiom/proof.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/CustomAxiom/report.md",
+      "blob": "35b3d466800d2e7ef2d010c511877dd9b87e52a1",
+      "target": "skills/statechart/scripts/test/lean-corpus/CustomAxiom/report.md",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/EquationArms/EquationArms.lean",
+      "blob": "15a1933149f128fc5bbd83c55d375c46cbf9384b",
+      "target": "skills/statechart/scripts/test/lean-corpus/EquationArms/EquationArms.lean",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/EquationArms/expected.exit",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "skills/statechart/scripts/test/lean-corpus/EquationArms/expected.exit",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/EquationArms/facts.json",
+      "blob": "8a12e3d34d371686b37a5923b9ed47d6ab7b5288",
+      "target": "skills/statechart/scripts/test/lean-corpus/EquationArms/facts.json",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/EquationArms/lemmas.mmd",
+      "blob": "c600049829fc2129efb38e3e60ff2fa2cc14c52f",
+      "target": "skills/statechart/scripts/test/lean-corpus/EquationArms/lemmas.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/EquationArms/proof.mmd",
+      "blob": "fb4b86eb54ad06ecc7594e8a341dbcf241c0b4ff",
+      "target": "skills/statechart/scripts/test/lean-corpus/EquationArms/proof.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/EquationArms/report.md",
+      "blob": "dbf242d34e0229dcb7da0032f87e7eb1e0b1e457",
+      "target": "skills/statechart/scripts/test/lean-corpus/EquationArms/report.md",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/ErrorTactic/ErrorTactic.lean",
+      "blob": "52915cf699a2b4db2f96be46f15a7dd307487771",
+      "target": "skills/statechart/scripts/test/lean-corpus/ErrorTactic/ErrorTactic.lean",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/ErrorTactic/expected.exit",
+      "blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "target": "skills/statechart/scripts/test/lean-corpus/ErrorTactic/expected.exit",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/ErrorTactic/facts.json",
+      "blob": "deb60bb5f94f4c0ad75c2265771282b50a137fb9",
+      "target": "skills/statechart/scripts/test/lean-corpus/ErrorTactic/facts.json",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/ErrorTactic/lemmas.mmd",
+      "blob": "e244031e7f3983cfaa2ba14a442d730d6fde776d",
+      "target": "skills/statechart/scripts/test/lean-corpus/ErrorTactic/lemmas.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/ErrorTactic/proof.mmd",
+      "blob": "15f9e55e1b39580fce40e3e87f25475307a8d236",
+      "target": "skills/statechart/scripts/test/lean-corpus/ErrorTactic/proof.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/ErrorTactic/report.md",
+      "blob": "f5e0508099b42f886e0e90e4e82d03a146af9b6a",
+      "target": "skills/statechart/scripts/test/lean-corpus/ErrorTactic/report.md",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/InlineSubproof/InlineSubproof.lean",
+      "blob": "39a0179688248143ab04cdce73e6ded5949b2114",
+      "target": "skills/statechart/scripts/test/lean-corpus/InlineSubproof/InlineSubproof.lean",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/InlineSubproof/expected.exit",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "skills/statechart/scripts/test/lean-corpus/InlineSubproof/expected.exit",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/InlineSubproof/facts.json",
+      "blob": "9b230ac1e3aa29b09440218e8ecad3bd623e9ab4",
+      "target": "skills/statechart/scripts/test/lean-corpus/InlineSubproof/facts.json",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/InlineSubproof/lemmas.mmd",
+      "blob": "c600049829fc2129efb38e3e60ff2fa2cc14c52f",
+      "target": "skills/statechart/scripts/test/lean-corpus/InlineSubproof/lemmas.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/InlineSubproof/proof.mmd",
+      "blob": "0d946e8e511e958be866b891c88aa1d4b4e3040d",
+      "target": "skills/statechart/scripts/test/lean-corpus/InlineSubproof/proof.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/InlineSubproof/report.md",
+      "blob": "fec122e6f7e558b079066f40a0965021a0f81f58",
+      "target": "skills/statechart/scripts/test/lean-corpus/InlineSubproof/report.md",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Mutual/Mutual.lean",
+      "blob": "7001ece9890ac234a2895da5832b395fc302597f",
+      "target": "skills/statechart/scripts/test/lean-corpus/Mutual/Mutual.lean",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Mutual/expected.exit",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "skills/statechart/scripts/test/lean-corpus/Mutual/expected.exit",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Mutual/facts.json",
+      "blob": "290e8bdd9d9b353a4894715b93be681f7dbdd505",
+      "target": "skills/statechart/scripts/test/lean-corpus/Mutual/facts.json",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Mutual/lemmas.mmd",
+      "blob": "7008f9d43d5aca2ffcc250d14e9d3eff41566d87",
+      "target": "skills/statechart/scripts/test/lean-corpus/Mutual/lemmas.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Mutual/proof.mmd",
+      "blob": "7c13b49c023cc6d6921f52360d23cdd6ab158015",
+      "target": "skills/statechart/scripts/test/lean-corpus/Mutual/proof.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/Mutual/report.md",
+      "blob": "0d12a0b2bb3f430640dd1735769dc7722593e18a",
+      "target": "skills/statechart/scripts/test/lean-corpus/Mutual/report.md",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/NativeDecide/NativeDecide.lean",
+      "blob": "48939498bc753e02fee07d134c7a53143c8f51fd",
+      "target": "skills/statechart/scripts/test/lean-corpus/NativeDecide/NativeDecide.lean",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/NativeDecide/expected.exit",
+      "blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "target": "skills/statechart/scripts/test/lean-corpus/NativeDecide/expected.exit",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/NativeDecide/facts.json",
+      "blob": "f276503b71b63e46ada1f1146ebc4c138f3f6169",
+      "target": "skills/statechart/scripts/test/lean-corpus/NativeDecide/facts.json",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/NativeDecide/lemmas.mmd",
+      "blob": "b2197571f84ba8ef67ddadd75418ab4befd76eef",
+      "target": "skills/statechart/scripts/test/lean-corpus/NativeDecide/lemmas.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/NativeDecide/proof.mmd",
+      "blob": "cf2e27616325d54a9c68aaa8da244da9b170a96c",
+      "target": "skills/statechart/scripts/test/lean-corpus/NativeDecide/proof.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/NativeDecide/report.md",
+      "blob": "b06a585025adcbdd101a474370231123d3957e2d",
+      "target": "skills/statechart/scripts/test/lean-corpus/NativeDecide/report.md",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/TermMode/TermMode.lean",
+      "blob": "993f94d32200c0d02eedce6315f7835b6a90ae8d",
+      "target": "skills/statechart/scripts/test/lean-corpus/TermMode/TermMode.lean",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/TermMode/expected.exit",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "target": "skills/statechart/scripts/test/lean-corpus/TermMode/expected.exit",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/TermMode/facts.json",
+      "blob": "23a4700dc0e7dec185b9c28c22765ae02ed56c14",
+      "target": "skills/statechart/scripts/test/lean-corpus/TermMode/facts.json",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/TermMode/lemmas.mmd",
+      "blob": "048c1146628b298edb4b35fc3322f1cd112d62de",
+      "target": "skills/statechart/scripts/test/lean-corpus/TermMode/lemmas.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/TermMode/report.md",
+      "blob": "43d246fc26f2ed2410a1ba6eb40cb623d3adb163",
+      "target": "skills/statechart/scripts/test/lean-corpus/TermMode/report.md",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/WithSorry/WithSorry.lean",
+      "blob": "17e24ee6618ca23651580748531a56dc73cfc122",
+      "target": "skills/statechart/scripts/test/lean-corpus/WithSorry/WithSorry.lean",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/WithSorry/expected.exit",
+      "blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "target": "skills/statechart/scripts/test/lean-corpus/WithSorry/expected.exit",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/WithSorry/facts.json",
+      "blob": "0acc4e0fff6a41b44897b5f22e4562988e5525fd",
+      "target": "skills/statechart/scripts/test/lean-corpus/WithSorry/facts.json",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/WithSorry/lemmas.mmd",
+      "blob": "b1e27da331902985b562c3e0fbda132c0c215f22",
+      "target": "skills/statechart/scripts/test/lean-corpus/WithSorry/lemmas.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/WithSorry/proof.mmd",
+      "blob": "852f22b748dff3a0309f13f3e20c74bb5d7f2fe7",
+      "target": "skills/statechart/scripts/test/lean-corpus/WithSorry/proof.mmd",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-corpus/WithSorry/report.md",
+      "blob": "a0690e7fae65d4f60a23d5d0c3fadb66b046dade",
+      "target": "skills/statechart/scripts/test/lean-corpus/WithSorry/report.md",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-deps.test.ts",
+      "blob": "ff2863fa6227245d3b90f94e0b9f70623b7cf51c",
+      "target": "skills/statechart/scripts/test/lean-deps.test.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-live.test.ts",
+      "blob": "50080c5531131f9bb337076d87109980bb7b7105",
+      "target": "skills/statechart/scripts/test/lean-live.test.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-render.test.ts",
+      "blob": "a70a5c2336c06f681a88169794e444678f34d3df",
+      "target": "skills/statechart/scripts/test/lean-render.test.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-steps.test.ts",
+      "blob": "01a0f444f1d520335e6625cd2fc72c605fc951cf",
+      "target": "skills/statechart/scripts/test/lean-steps.test.ts",
+      "mode": "100644"
+    },
+    {
+      "source": "pstack/skills/statechart/scripts/test/lean-view.test.ts",
+      "blob": "255c5e77e78867939f3e26bb3135ce25d98178a9",
+      "target": "skills/statechart/scripts/test/lean-view.test.ts",
       "mode": "100644"
     }
   ]

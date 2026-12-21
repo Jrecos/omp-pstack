@@ -1,10 +1,10 @@
 # Skills reference
 
-The plugin ships 60 discoverable skills under `skills/`. The 36 direct workflow skills have bare `/<name>` commands. The 24 supporting `principle-*` skills do not have bare commands. OMP also exposes all 60 through `/skill:<name>`.
+The plugin ships 61 discoverable skills under `skills/`. The 37 direct workflow skills have bare `/<name>` commands. The 24 supporting `principle-*` skills do not have bare commands. OMP also exposes all 61 through `/skill:<name>`.
 
 A foreign command or an OMP built-in can own a bare name. In that case, use `/skill:<name>` for the plugin skill. Workflows that dispatch agents require configured model roles. `/setup-pstack` selects an approved model pool and saves the role map. An unset or unavailable role blocks dispatch rather than choosing another model.
 
-## Direct workflow skills (36)
+## Direct workflow skills (37)
 
 | Skill | Purpose and use case |
 |---|---|
@@ -29,6 +29,7 @@ A foreign command or an OMP built-in can own a bare name. In that case, use `/sk
 | [`maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md) | Compare a verification skill and its feature map with current source and one live pass, then correct proven drift. |
 | [`make-bot-ui`](../../skills/make-bot-ui/SKILL.md) | Build a bot interface whose buttons wake an agent routine through a webhook, with sender-key and Tailscale access. |
 | [`no-comments`](../../skills/no-comments/SKILL.md) | Have Comment Sicko challenge comments before review and fix accepted findings. |
+| [`no-prose`](../../skills/no-prose/SKILL.md) | Audit agent instructions, replace enforceable rules with checks, and compare blinded trials before pruning the rest. |
 | [`/poteto-help`](../../skills/poteto-help/SKILL.md) | Find the skill, playbook, or principle for your goal and return a prompt to send. It runs only when invoked and does not start the work. |
 | [`poteto-mode`](../../skills/poteto-mode/SKILL.md) | Route a nontrivial task through a matching playbook and supporting skills. The mode stays active until disabled. |
 | [`recall`](../../skills/recall/SKILL.md) | Rebuild recent working context from chat history and the shared record into a current-state brief. |
@@ -36,7 +37,7 @@ A foreign command or an OMP built-in can own a bare name. In that case, use `/sk
 | [`session-review`](../../skills/session-review/SKILL.md) | Review recent workspace sessions for supported repository navigation, setup, or documentation problems. |
 | [`setup-pstack`](../../skills/setup-pstack/SKILL.md) | Choose an approved model pool and save the role map used by delegated workflows. |
 | [`show-me-your-work`](../../skills/show-me-your-work/SKILL.md) | Keep a TSV decision trail with reasons and evidence during long or unattended work. |
-| [`statechart`](../../skills/statechart/SKILL.md) | Check TLA+ models with TLC, draw Mermaid statecharts, and report shortest paths to broken rules. |
+| [`statechart`](../../skills/statechart/SKILL.md) | Draw TLA+ models or Lean 4 proofs in Mermaid. Report paths to broken rules, proof gaps, and other audit findings. |
 | [`swarm`](../../skills/swarm/SKILL.md) | Assign parallel workers distinct slices, races, or checks and return one combined report. |
 | [`tdd`](../../skills/tdd/SKILL.md) | Write a failing test before the fix when TDD is requested or a cheap local test path is clear. |
 | [`teach`](../../skills/teach/SKILL.md) | Explain a change or subsystem in plain language by combining how it works with why it exists. |
