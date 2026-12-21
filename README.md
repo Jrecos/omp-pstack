@@ -57,7 +57,7 @@ updating replaces the plugin code (skills, CLI, runtime) but keeps your configur
 
 upgrading from a pre-0.15.0 config: the `how critics` role is retired and the 17-role parser rejects a config still carrying its line. before the next `/setup-pstack` save, edit `rules/pstack-models.md` to remove the `how critics:` role line, and any stale `# how critics[...]` address comments next to it. keep the approved model pool and every other role assignment. do not delete the whole config.
 
-This package ports P Stack 0.15.48. It adds `/reframe`, shorter design and investigation workflows, and native Windows support for `/statechart`. The port keeps OMP's approved model pools, persistent mode, native tasks, and workspace-scoped history. OMP still ships Orchestrate and `check-plan`, which upstream removed. The [Claude Code provenance assessment](./docs/harness/claude-code.md) explains why OMP records but does not install the upstream host artifacts.
+This package ports P Stack 0.15.51. It adds `/no-prose`, Lean 4 proof charts, and stronger controls for the [Eval playbook](./skills/poteto-mode/playbooks/eval.md). The port keeps OMP's approved model pools, persistent mode, native tasks, and workspace-scoped history. OMP still ships Orchestrate and `check-plan`, which upstream removed. The [Claude Code provenance assessment](./docs/harness/claude-code.md) explains why OMP records but does not install the upstream host artifacts.
 
 repo maintainers can verify manifest completeness, recorded source blobs, and byte-exact unadapted files against the pinned upstream commit with `bun scripts/check-upstream.ts <cursor/plugins checkout>`.
 
@@ -186,7 +186,7 @@ Invoking [`/poteto-mode`](./skills/poteto-mode/SKILL.md) turns on persistent mod
 /interrogate review this pr.
 ```
 
-The [complete skills reference](./docs/guide/skills.md) lists all 60 discoverable skills with their purposes and source files. It separates 36 direct workflow skills from 24 supporting principles. Bare `/<name>` commands are available for direct skills when no other command owns the name. OMP's `/skill:<name>` form reaches all 60.
+The [complete skills reference](./docs/guide/skills.md) lists all 61 discoverable skills with their purposes and source files. It separates 37 direct workflow skills from 24 supporting principles. Bare `/<name>` commands are available for direct skills when no other command owns the name. OMP's `/skill:<name>` form reaches all 61.
 
 | New skill | Use it when |
 |---|---|
@@ -198,11 +198,14 @@ The [complete skills reference](./docs/guide/skills.md) lists all 60 discoverabl
 | [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | Bring formal checks back in sync with changed code and distinguish verification drift from product bugs. |
 | [`/ketchup`](./skills/ketchup/SKILL.md) | Catch up on this chat with real visuals and every waiting user decision, including older waiting items. Do not replace an item list with a count. |
 | [`/correct`](./skills/correct/SKILL.md) | Fix repeated agent mistakes at the highest enforceable level, with architecture first and documentation last. Pair each rule with its enforcement. |
+| [`/no-prose`](./skills/no-prose/SKILL.md) | Audit agent instructions. Replace rules with checks where possible, then compare blinded trials to see which instructions help. |
 | [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | Vet a measured number for its limiter, tuning, errors, repeatability, end-to-end relevance, and whether the timed work ran. |
-| [`/statechart`](./skills/statechart/SKILL.md) | Check a TLA+ state model with TLC and draw a Mermaid chart. Mark each state that breaks a rule and give the shortest path to it. |
+| [`/statechart`](./skills/statechart/SKILL.md) | Draw a TLA+ model or Lean 4 proof in Mermaid. Inspect counterexamples, lemma dependencies, and proof gaps. |
 | [`/ketchup-video`](./skills/ketchup-video/SKILL.md) | Catch up with a short subtitled video and waiting decisions. Deliver a file link or attachment when the client cannot embed video. |
 
-Statechart now reads Windows CRLF output, cleans up TLC child processes across platforms, and renders nested-state edges in Mermaid. On Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 through 22.x, or 23.6 and later. The Statechart runtime and tests are unchanged from upstream. OMP adds a preflight that checks `mise` or `TLA2TOOLS` and asks before installing mise. The first run through mise may need the network to install TLC 1.7.4 and Temurin 25 Java. Setting `TLA2TOOLS` bypasses mise. Root `tsc` skips `skills/statechart/scripts` and leaves that directory's upstream `tsconfig.json` in place. `/ketchup-video` uses rendering tools outside this repository.
+On Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 through 22.x, or 23.6 and later. The statechart runtime and tests are unchanged from upstream. For TLA+ models, OMP checks `mise` or `TLA2TOOLS` and asks before installing mise. The first run through mise may need the network to install TLC 1.7.4 and Temurin 25 Java. Setting `TLA2TOOLS` bypasses mise. Root `tsc` skips `skills/statechart/scripts` and leaves that directory's upstream `tsconfig.json` in place. `/ketchup-video` uses rendering tools outside this repository.
+
+Lean proof charts require Lean 4.34.1. Use only trusted input. Lean runs package code, and Lake can write files in the project. Work on a temporary copy of the package. See [the Lean workflow](./skills/statechart/SKILL.md) for theorem selection, chart options, and audit results.
 
 `/session-review` reviews the last 10 sessions in the current workspace. Use `/session-review 25` to select the last 25, or `/session-review 25 --plugin-report` to add a separate, sanitized plugin-feedback section. The bare command rejects invalid counts and flags locally before dispatching a model turn. The `/skill:session-review` alternative is prompt-driven and has no host-side argument gate. The review uses the full available history window, not only the last seven days, and never edits the repository or sends a report elsewhere. Results appear in chat unless you explicitly request a private saved copy.
 
@@ -252,6 +255,7 @@ unslop:            can we unslop and tighten the new changes?
 reflect:           /reflect that took too long. capture what we learned so the next run doesn't
                    repeat it.
 correct:           /correct
+no-prose:          /no-prose
 show-me-your-work: /show-me-your-work keep a decision trail i can review when i'm back.
 automate-me:       /automate-me
 help:              /poteto-help which skill should i use to review this branch?
@@ -355,9 +359,13 @@ Use Node 22.23.2 for the imported statechart test suite, matching CI. Node is a 
 
 For the live TLC suite, set `TLA2TOOLS` to a local `tla2tools.jar` and use a full JDK's `java` executable. Set `JAVA` when that executable is not already `java` on `PATH`. The config-parser oracle compiles Java source, so a JRE alone is insufficient. Without `TLA2TOOLS`, the optional live TLC checks are skipped.
 
+Set `LEAN_SYSROOT` to the Lean 4.34.1 installation directory to include live Lean extraction tests. Without it, the suite skips those tests and still checks the recorded proof fixtures.
+
 For a focused Bun run with extra test arguments, invoke `bun test --parallel --path-ignore-patterns 'skills/statechart/scripts/test/**' <arguments>` directly. Do not append Bun options to the combined root script, where they would reach Node. A focused run does not replace `bun run test`.
 
 The Benny integration suites create private temporary OMP profiles and restore the previous profile after cleanup. They do not need an initialized developer profile. Docker-dependent suites rebuild their fixture image from current source with a bounded 10-minute setup hook.
+
+To regenerate `proofs/benny-runtime.json`, run `bun scripts/smoke-benny.ts` with Docker and an authenticated model. Set `PSTACK_SMOKE_MODEL` to choose a different model. The proof records the selector and checks local Slack, tracker, and GitHub fixtures, not live services.
 
 The Docker fixture image uses the invoking host's non-root POSIX UID and GID. Benny uses the same identity for sandbox processes, bounded storage, and seed ownership checks so private host snapshots remain accessible without broader permissions. The trusted control adapter remains root-owned and read-only. Run these fixtures as a non-root user with Docker access.
 
@@ -396,6 +404,6 @@ The token needs permission to write repository contents. Future branch rules mus
 
 ## credits and license
 
-Based on [P Stack](https://github.com/cursor/plugins/tree/main/pstack) by [Lauren Tan (poteto)](https://x.com/poteto), adapted from upstream version `0.15.48`. Exact upstream repository, commit, file lineage, and adaptation records are tracked in [`upstream.json`](./upstream.json).
+Based on [P Stack](https://github.com/cursor/plugins/tree/main/pstack) by [Lauren Tan (poteto)](https://x.com/poteto), adapted from upstream version `0.15.51`. Exact upstream repository, commit, file lineage, and adaptation records are tracked in [`upstream.json`](./upstream.json).
 
 Released under the [MIT License](./LICENSE). The original copyright notice is retained.

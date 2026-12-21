@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "capturedAt": "2026-11-29T06:33:44.276Z",
+  "capturedAt": "2026-12-21T07:33:45.084Z",
   "fixtureOnly": true,
   "expectedVersion": "19.3.0",
   "host": {
-    "resolvedBinary": "/home/jreco/.local/bin/omp",
+    "resolvedBinary": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
     "expectedVersion": "19.3.0",
     "versionCommand": {
       "argv": [
-        "/home/jreco/.local/bin/omp",
+        "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
         "--version"
       ],
-      "cwd": "/tmp/pstack-native-capabilities-5yYERF",
+      "cwd": "/tmp/pstack-native-capabilities-Bf7gbq",
       "code": 0,
       "signal": null,
       "timedOut": false,
       "overflow": false,
       "stdout": "omp/19.3.0\n",
       "stderr": "",
-      "durationMs": 19.572893999999998
+      "durationMs": 4086.318976
     },
-    "binarySha256": "426c08121237d300912ae86359bc3d5c56feb52e0b8b2159d7ec782468faed96",
+    "binarySha256": "10d143c6ca5350c94b02d80e9edf98e37ca319352fc512786a1b4410e02f9fbd",
     "actualVersion": "19.3.0"
   },
   "sdkPackages": {
@@ -67,7 +67,7 @@
   },
   "producerInputs": {
     "bun.lock": "f85b50aaf26710a847af162ff68da4f7b07122554f53e8cf024cbff383ffb547",
-    "package.json": "06ff7eab4a48870f0e750fdddca5829e9518df0a3620124cb83cc8c0c136b298",
+    "package.json": "c03867531db48529a12b7378aba082f39069301dae17b437f54752f78b26e908",
     "scripts/manifest-digest.ts": "f144020e961bc8b1fb07b7597f115994cdbdd024298a2f551db4e3947c95478d",
     "scripts/smoke-native-capabilities.ts": "b134d030e8ec751ea0076fdb20fdcefb621a3bcda7c856c9676080ebe8c04623",
     "sdk/pi-agent-core/package.json": "2034057b83b6e7542f20c815b7657186d9abde03c6a252f0e4ec42090987e972",
@@ -97,7 +97,7 @@
     "sdk/pi-tui/package.json": "9a151ff93ba9c5152dcef8c590fd4aa5a1e396bd3514e6f5be0982e020cf13f9",
     "sdk/pi-utils/package.json": "3cb4ed669f6de369c25afe88006ad822a33c9d0ab8f8fe5f7751c09bcc4c28b0"
   },
-  "producerDigest": "f1e06e8105d9a1c6252ce336e5a1367bdadbdb21716ca1c36cfb63c7adac0867",
+  "producerDigest": "b9d81df787b8bd18574649260125f0d08eaf50e2345f1d65ee5181e5b39da906",
   "privacy": {
     "realHistoriesRead": false,
     "authImportedOrExported": false,
@@ -130,27 +130,27 @@
           "raw": {
             "command": {
               "argv": [
-                "/home/jreco/.local/bin/omp",
+                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "worktree",
                 "add",
                 "-b",
                 "native-proof",
-                "/tmp/pstack-native-capabilities-5yYERF/worktree",
+                "/tmp/pstack-native-capabilities-Bf7gbq/worktree",
                 "HEAD"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "Preparing worktree (new branch 'native-proof')\nHEAD is now at 485cb2d fixture\n",
-              "stderr": "warning: worktree clone fell back to plain checkout: git worktree add: FICLONE unsupported for /tmp/pstack-native-capabilities-5yYERF/repository/tracked.txt -> /tmp/pstack-native-capabilities-5yYERF/worktree/tracked.txt: Operation not supported (os error 95)\n",
-              "durationMs": 656.2399849999999
+              "stdout": "Preparing worktree (new branch 'native-proof')\nHEAD is now at 8e4e732 fixture\n",
+              "stderr": "warning: worktree clone fell back to plain checkout: git worktree add: FICLONE unsupported for /tmp/pstack-native-capabilities-Bf7gbq/repository/tracked.txt -> /tmp/pstack-native-capabilities-Bf7gbq/worktree/tracked.txt: Operation not supported (os error 95)\n",
+              "durationMs": 6392.724206999999
             },
             "before": {
               "tracked": "365bbc197309687a64ee63ff74d06a4d2704240d00545096ad359c5a8c0192ab",
-              "artifact": "9c2987c23fbb47f5a40154ce641fe3fd49e4059b2edd100b042c281cd67d8639",
-              "head": "485cb2d6f3e27f026e352d13e4a5a537aa0f224c"
+              "artifact": "731087294f36ea5e9b37b8b3295dd1acf3b530383fd8d2263b93904c8342f1c7",
+              "head": "8e4e732963e2101f4a9bee51b42c53788fdf5b4b"
             },
             "settings": {
               "worktree": {
@@ -174,7 +174,7 @@
             "initialChildSha256": "cc2e4bb51f522b77c0c3ad04f7a87386a7e06d4fa287c004b6c066410c5c24dc",
             "childSha256": "b1bc5d359a36df977e1338dbbcc1cf516b34b9417c88367159d9041f3084bbd8",
             "sourceAfterChildEdit": "365bbc197309687a64ee63ff74d06a4d2704240d00545096ad359c5a8c0192ab",
-            "sourceHead": "485cb2d6f3e27f026e352d13e4a5a537aa0f224c"
+            "sourceHead": "8e4e732963e2101f4a9bee51b42c53788fdf5b4b"
           },
           "checks": {
             "branchCreated": true,
@@ -196,24 +196,24 @@
           "raw": {
             "command": {
               "argv": [
-                "/home/jreco/.local/bin/omp",
+                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "worktree",
                 "add",
                 "-b",
                 "native-proof",
-                "/tmp/pstack-native-capabilities-5yYERF/worktree",
+                "/tmp/pstack-native-capabilities-Bf7gbq/worktree",
                 "HEAD"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "Preparing worktree (new branch 'native-proof')\nHEAD is now at 485cb2d fixture\n",
-              "stderr": "warning: worktree clone fell back to plain checkout: git worktree add: FICLONE unsupported for /tmp/pstack-native-capabilities-5yYERF/repository/tracked.txt -> /tmp/pstack-native-capabilities-5yYERF/worktree/tracked.txt: Operation not supported (os error 95)\n",
-              "durationMs": 656.2399849999999
+              "stdout": "Preparing worktree (new branch 'native-proof')\nHEAD is now at 8e4e732 fixture\n",
+              "stderr": "warning: worktree clone fell back to plain checkout: git worktree add: FICLONE unsupported for /tmp/pstack-native-capabilities-Bf7gbq/repository/tracked.txt -> /tmp/pstack-native-capabilities-Bf7gbq/worktree/tracked.txt: Operation not supported (os error 95)\n",
+              "durationMs": 6392.724206999999
             },
-            "sourceSha256": "9c2987c23fbb47f5a40154ce641fe3fd49e4059b2edd100b042c281cd67d8639",
+            "sourceSha256": "731087294f36ea5e9b37b8b3295dd1acf3b530383fd8d2263b93904c8342f1c7",
             "settings": {
               "worktree": {
                 "clone": true
@@ -566,15 +566,15 @@
           "name": "persisted transcript fork",
           "evidence": "native-sdk-runtime",
           "raw": {
-            "oldFile": "/tmp/pstack-native-capabilities-5yYERF/transfer-source/2026-11-29T06-33-41-687Z_01a22602-6837-7026-9541-5879ac3961a0.jsonl",
-            "newFile": "/tmp/pstack-native-capabilities-5yYERF/transfer-source/2026-11-29T06-33-41-691Z_01a22602-683b-76c4-b9c9-120a905165bc.jsonl",
-            "oldId": "01a22602-6837-7026-9541-5879ac3961a0",
-            "newId": "01a22602-683b-76c4-b9c9-120a905165bc",
-            "oldCwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
-            "newCwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
-            "parentSession": "01a22602-6837-7026-9541-5879ac3961a0",
-            "sourceSha256Before": "530e2c27b3e4452ae27c581dd5d4e39ae4e1f0b4acfba83f43831e9ac1cbd1fd",
-            "sourceSha256After": "530e2c27b3e4452ae27c581dd5d4e39ae4e1f0b4acfba83f43831e9ac1cbd1fd"
+            "oldFile": "/tmp/pstack-native-capabilities-Bf7gbq/transfer-source/2026-12-21T07-33-34-561Z_01a29785-22e1-77c8-80f7-b57a747a3f7b.jsonl",
+            "newFile": "/tmp/pstack-native-capabilities-Bf7gbq/transfer-source/2026-12-21T07-33-34-587Z_01a29785-22fb-74ae-b24d-77dde206ce5a.jsonl",
+            "oldId": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
+            "newId": "01a29785-22fb-74ae-b24d-77dde206ce5a",
+            "oldCwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+            "newCwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+            "parentSession": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
+            "sourceSha256Before": "bb87173993c4b8e4dd98dd7bb3d9ff4e9baa844ad213404bac1c73c5595095ae",
+            "sourceSha256After": "bb87173993c4b8e4dd98dd7bb3d9ff4e9baa844ad213404bac1c73c5595095ae"
           },
           "checks": {
             "newIdentity": true,
@@ -626,20 +626,20 @@
                 "timeoutSeconds": 20
               }
             },
-            "command": "'/tmp/bun145/bun-linux-x64/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-finished\", \"unexpected completion\");'",
+            "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
             "jobId": "bg_1",
-            "pid": 2198104,
-            "readyMs": 27.347595000000183,
-            "cancelToSettlementMs": 25.644226000000344,
+            "pid": 2086898,
+            "readyMs": 34.22595100000035,
+            "cancelToSettlementMs": 51.34983700000157,
             "snapshot": {
               "running": [
                 {
                   "id": "bg_1",
                   "type": "bash",
                   "status": "running",
-                  "label": "'/tmp/bun145/bun-linux-x64/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-ready\", String(proces...",
-                  "command": "'/tmp/bun145/bun-linux-x64/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-finished\", \"unexpected completion\");'",
-                  "startTime": 1795934022982,
+                  "label": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-cap...",
+                  "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
+                  "startTime": 1797838423540,
                   "ownerId": "Main"
                 }
               ],
@@ -651,15 +651,15 @@
               }
             },
             "inspection": {
-              "command": "'/tmp/bun145/bun-linux-x64/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-finished\", \"unexpected completion\");'",
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+              "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
               "pids": [
-                2198104
+                2086898
               ],
               "output": "NATIVE_JOB_READY\n",
-              "outputModified": 1795934022992,
+              "outputModified": 1797838423562,
               "widget": {
-                "title": "'/tmp/bun145/bun-linux-x64/bun' -e 'await Bun.w…",
+                "title": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@o…",
                 "stage": "NATIVE_JOB_READY",
                 "blocks": [
                   {
@@ -677,7 +677,7 @@
                   }
                 ],
                 "state": "fallback",
-                "updatedAt": 1795934023010
+                "updatedAt": 1797838423577
               },
               "streams": []
             },
@@ -691,10 +691,10 @@
                   "id": "bg_1",
                   "type": "bash",
                   "status": "cancelled",
-                  "label": "'/tmp/bun145/bun-linux-x64/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-ready\", String(proces...",
-                  "command": "'/tmp/bun145/bun-linux-x64/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-finished\", \"unexpected completion\");'",
-                  "startTime": 1795934022982,
-                  "endTime": 1795934023012,
+                  "label": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-cap...",
+                  "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
+                  "startTime": 1797838423540,
+                  "endTime": 1797838423585,
                   "ownerId": "Main"
                 }
               ],
@@ -708,20 +708,20 @@
               "id": "bg_1",
               "type": "bash",
               "status": "cancelled",
-              "label": "'/tmp/bun145/bun-linux-x64/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-ready\", String(proces...",
-              "command": "'/tmp/bun145/bun-linux-x64/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-finished\", \"unexpected completion\");'",
-              "startTime": 1795934022982,
-              "endTime": 1795934023012,
+              "label": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-cap...",
+              "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
+              "startTime": 1797838423540,
+              "endTime": 1797838423585,
               "ownerId": "Main"
             },
             "finalInspection": {
-              "command": "'/tmp/bun145/bun-linux-x64/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-5yYERF/job-finished\", \"unexpected completion\");'",
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+              "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
               "pids": [],
               "output": "[cancelled]\nNATIVE_JOB_READY\n",
-              "outputModified": 1795934022992,
+              "outputModified": 1797838423562,
               "widget": {
-                "title": "'/tmp/bun145/bun-linux-x64/bun' -e 'await Bun.w…",
+                "title": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@o…",
                 "stage": "NATIVE_JOB_READY",
                 "blocks": [
                   {
@@ -739,7 +739,7 @@
                   }
                 ],
                 "state": "fallback",
-                "updatedAt": 1795934023010
+                "updatedAt": 1797838423577
               },
               "streams": []
             },
@@ -791,20 +791,20 @@
           "raw": {
             "command": {
               "argv": [
-                "/home/jreco/.local/bin/omp",
+                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "anonymize",
-                "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6.jsonl",
+                "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl",
                 "--out",
-                "/tmp/pstack-native-capabilities-5yYERF/anonymized"
+                "/tmp/pstack-native-capabilities-Bf7gbq/anonymized"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "Anonymized 2 transcripts → /tmp/pstack-native-capabilities-5yYERF/anonymized\nSkipped 1 malformed record in subagents/seg6.jsonl\nNot exported (no readable session header): subagents/seg5.jsonl\nTurn contents and error text are redacted and paths/literals replaced; metadata such as model names is kept — review before sharing.\n",
+              "stdout": "Anonymized 2 transcripts → /tmp/pstack-native-capabilities-Bf7gbq/anonymized\nSkipped 1 malformed record in subagents/seg6.jsonl\nNot exported (no readable session header): subagents/seg5.jsonl\nTurn contents and error text are redacted and paths/literals replaced; metadata such as model names is kept — review before sharing.\n",
               "stderr": "",
-              "durationMs": 82.25596099999984
+              "durationMs": 3916.099448000001
             },
             "syntheticFixture": true,
             "exportedMembers": [
@@ -827,129 +827,129 @@
             ],
             "sourceMetadata": [
               {
-                "id": "01a22602-66ec-7008-b823-64ab8f6e21f6",
+                "id": "01a29784-fb51-76be-9741-9c517052d499",
                 "type": "session"
               },
               {
-                "id": "85e44dc1",
+                "id": "73c533cc",
                 "type": "message",
                 "role": "user"
               },
               {
-                "id": "a87f8af5",
+                "id": "78d959ee",
                 "type": "custom"
               }
             ],
             "exportMetadata": [
               {
-                "id": "01a22602-66ec-7008-b823-64ab8f6e21f6",
+                "id": "01a29784-fb51-76be-9741-9c517052d499",
                 "type": "session"
               },
               {
-                "id": "85e44dc1",
+                "id": "73c533cc",
                 "type": "message",
                 "role": "user"
               },
               {
-                "id": "a87f8af5",
+                "id": "78d959ee",
                 "type": "custom"
               }
             ],
             "sourceChildMetadata": [
               {
-                "id": "01a22602-66f1-7780-a26f-6af240801347",
+                "id": "01a29784-fb69-766f-bae0-b01d40df3e43",
                 "type": "session"
               },
               {
-                "id": "2e4b34f7",
+                "id": "c5406695",
                 "type": "message",
                 "role": "user"
               },
               {
-                "id": "3919be1a",
+                "id": "1ea36ebe",
                 "type": "custom"
               }
             ],
             "exportChildMetadata": [
               {
-                "id": "01a22602-66f1-7780-a26f-6af240801347",
+                "id": "01a29784-fb69-766f-bae0-b01d40df3e43",
                 "type": "session"
               },
               {
-                "id": "2e4b34f7",
+                "id": "c5406695",
                 "type": "message",
                 "role": "user"
               },
               {
-                "id": "3919be1a",
+                "id": "1ea36ebe",
                 "type": "custom"
               }
             ],
             "sourceHashesBefore": {
-              "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/.2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-              "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6.jsonl": "4fe4147eae8c236eadaa6596031b3c7c9dd6f6356f09f5a9a1477b4d0016f6c9",
-              "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6/.2026-11-29T06-33-41-361Z_01a22602-66f1-7780-a26f-6af240801347.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-              "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6/2026-11-29T06-33-41-361Z_01a22602-66f1-7780-a26f-6af240801347.jsonl": "eac912f5ef28dac6a86c3e53e2b4a79ed0856c92e9cc590442ca3789ca01ccc1",
-              "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6/Unreadable.jsonl": "a136d343c724075b3e7dafdd290a8714d940ea08614339856d21799bd134ce0d"
+              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/.2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl": "4c15b7fe0d49efae3ad2f1ad1d22f461f982c762477d0d82fe69bb647e41edf0",
+              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/.2026-12-21T07-33-24-457Z_01a29784-fb69-766f-bae0-b01d40df3e43.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/2026-12-21T07-33-24-457Z_01a29784-fb69-766f-bae0-b01d40df3e43.jsonl": "858ead8d478a5b4de95af1eb63caa0e564a3b916cc67a4eb8fc8ee56d294302b",
+              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/Unreadable.jsonl": "a136d343c724075b3e7dafdd290a8714d940ea08614339856d21799bd134ce0d"
             },
             "sourceHashesAfter": {
-              "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/.2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-              "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6.jsonl": "4fe4147eae8c236eadaa6596031b3c7c9dd6f6356f09f5a9a1477b4d0016f6c9",
-              "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6/.2026-11-29T06-33-41-361Z_01a22602-66f1-7780-a26f-6af240801347.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-              "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6/2026-11-29T06-33-41-361Z_01a22602-66f1-7780-a26f-6af240801347.jsonl": "eac912f5ef28dac6a86c3e53e2b4a79ed0856c92e9cc590442ca3789ca01ccc1",
-              "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6/Unreadable.jsonl": "a136d343c724075b3e7dafdd290a8714d940ea08614339856d21799bd134ce0d"
+              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/.2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl": "4c15b7fe0d49efae3ad2f1ad1d22f461f982c762477d0d82fe69bb647e41edf0",
+              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/.2026-12-21T07-33-24-457Z_01a29784-fb69-766f-bae0-b01d40df3e43.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/2026-12-21T07-33-24-457Z_01a29784-fb69-766f-bae0-b01d40df3e43.jsonl": "858ead8d478a5b4de95af1eb63caa0e564a3b916cc67a4eb8fc8ee56d294302b",
+              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/Unreadable.jsonl": "a136d343c724075b3e7dafdd290a8714d940ea08614339856d21799bd134ce0d"
             },
             "refusals": [
               {
                 "argv": [
-                  "/home/jreco/.local/bin/omp",
+                  "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                   "anonymize",
-                  "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6.jsonl",
+                  "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl",
                   "--out",
-                  "/tmp/pstack-native-capabilities-5yYERF/anonymous-source"
+                  "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source"
                 ],
-                "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+                "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
                 "code": 2,
                 "signal": null,
                 "timedOut": false,
                 "overflow": false,
                 "stdout": "",
-                "stderr": "Error: --out /tmp/pstack-native-capabilities-5yYERF/anonymous-source would mix the export with raw session transcripts; choose another directory\nRun `omp --help` for available flags.\n",
-                "durationMs": 81.72943399999986
+                "stderr": "Error: --out /tmp/pstack-native-capabilities-Bf7gbq/anonymous-source would mix the export with raw session transcripts; choose another directory\nRun `omp --help` for available flags.\n",
+                "durationMs": 1853.91345
               },
               {
                 "argv": [
-                  "/home/jreco/.local/bin/omp",
+                  "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                   "anonymize",
-                  "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6.jsonl",
+                  "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl",
                   "--out",
-                  "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6"
+                  "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499"
                 ],
-                "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+                "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
                 "code": 2,
                 "signal": null,
                 "timedOut": false,
                 "overflow": false,
                 "stdout": "",
-                "stderr": "Error: --out /tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6 would mix the export with raw session transcripts; choose another directory\nRun `omp --help` for available flags.\n",
-                "durationMs": 77.72652900000003
+                "stderr": "Error: --out /tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499 would mix the export with raw session transcripts; choose another directory\nRun `omp --help` for available flags.\n",
+                "durationMs": 2505.7511879999984
               },
               {
                 "argv": [
-                  "/home/jreco/.local/bin/omp",
+                  "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                   "anonymize",
-                  "/tmp/pstack-native-capabilities-5yYERF/anonymous-source/2026-11-29T06-33-41-356Z_01a22602-66ec-7008-b823-64ab8f6e21f6.jsonl",
+                  "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl",
                   "--out",
-                  "/tmp/pstack-native-capabilities-5yYERF/nonempty-export"
+                  "/tmp/pstack-native-capabilities-Bf7gbq/nonempty-export"
                 ],
-                "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+                "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
                 "code": 2,
                 "signal": null,
                 "timedOut": false,
                 "overflow": false,
                 "stdout": "",
-                "stderr": "Error: --out /tmp/pstack-native-capabilities-5yYERF/nonempty-export is not empty; choose a new or empty directory\nRun `omp --help` for available flags.\n",
-                "durationMs": 77.22853600000008
+                "stderr": "Error: --out /tmp/pstack-native-capabilities-Bf7gbq/nonempty-export is not empty; choose a new or empty directory\nRun `omp --help` for available flags.\n",
+                "durationMs": 1807.8659550000011
               }
             ]
           },
@@ -987,80 +987,80 @@
           "raw": {
             "pack": {
               "argv": [
-                "/home/jreco/.local/bin/omp",
+                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "session",
                 "pack",
-                "/tmp/pstack-native-capabilities-5yYERF/transfer-source/2026-11-29T06-33-41-687Z_01a22602-6837-7026-9541-5879ac3961a0.jsonl",
-                "/tmp/pstack-native-capabilities-5yYERF/transfer.tar"
+                "/tmp/pstack-native-capabilities-Bf7gbq/transfer-source/2026-12-21T07-33-34-561Z_01a29785-22e1-77c8-80f7-b57a747a3f7b.jsonl",
+                "/tmp/pstack-native-capabilities-Bf7gbq/transfer.tar"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "/tmp/pstack-native-capabilities-5yYERF/transfer.tar\n",
+              "stdout": "/tmp/pstack-native-capabilities-Bf7gbq/transfer.tar\n",
               "stderr": "",
-              "durationMs": 80.10887899999989
+              "durationMs": 2203.5350530000032
             },
             "unpack": {
               "argv": [
-                "/home/jreco/.local/bin/omp",
+                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "session",
                 "unpack",
-                "/tmp/pstack-native-capabilities-5yYERF/transfer.tar",
+                "/tmp/pstack-native-capabilities-Bf7gbq/transfer.tar",
                 "--cwd",
-                "/tmp/pstack-native-capabilities-5yYERF/receiver-checkout"
+                "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/receiver-checkout",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "/tmp/pstack-native-capabilities-5yYERF/receiver-home/.omp/agent/sessions/--tmp-pstack-native-capabilities-5yYERF-receiver-checkout--/2026-11-29T06-33-41-687Z_01a22602-6837-7026-9541-5879ac3961a0.jsonl\n",
-              "stderr": "Unpacked session (01a22602-6837-7026-9541-5879ac3961a0).\n",
-              "durationMs": 619.988734
+              "stdout": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-home/.omp/agent/sessions/--tmp-pstack-native-capabilities-Bf7gbq-receiver-checkout--/2026-12-21T07-33-34-561Z_01a29785-22e1-77c8-80f7-b57a747a3f7b.jsonl\n",
+              "stderr": "Unpacked session (01a29785-22e1-77c8-80f7-b57a747a3f7b).\n",
+              "durationMs": 1851.3512359999986
             },
             "divergentUnpack": {
               "argv": [
-                "/home/jreco/.local/bin/omp",
+                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "session",
                 "unpack",
-                "/tmp/pstack-native-capabilities-5yYERF/transfer.tar",
+                "/tmp/pstack-native-capabilities-Bf7gbq/transfer.tar",
                 "--cwd",
-                "/tmp/pstack-native-capabilities-5yYERF/receiver-checkout"
+                "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/receiver-checkout",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "/tmp/pstack-native-capabilities-5yYERF/receiver-home/.omp/agent/sessions/--tmp-pstack-native-capabilities-5yYERF-receiver-checkout--/2026-11-29T06-33-42-477Z_01a22602-6b4d-739c-b30d-deee6fa37eb4.jsonl\n",
-              "stderr": "The local copy of this session diverged; unpacked as a fork (01a22602-6b4d-739c-b30d-deee6fa37eb4).\n",
-              "durationMs": 92.65784499999972
+              "stdout": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-home/.omp/agent/sessions/--tmp-pstack-native-capabilities-Bf7gbq-receiver-checkout--/2026-12-21T07-33-40-251Z_01a29785-391a-7643-bb22-0ca212cc1323.jsonl\n",
+              "stderr": "The local copy of this session diverged; unpacked as a fork (01a29785-391a-7643-bb22-0ca212cc1323).\n",
+              "durationMs": 1613.0008309999976
             },
             "moved": {
               "argv": [
-                "/home/jreco/.local/bin/omp",
+                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "session",
                 "moved",
-                "/tmp/pstack-native-capabilities-5yYERF/moved-copy.jsonl",
+                "/tmp/pstack-native-capabilities-Bf7gbq/moved-copy.jsonl",
                 "--to",
                 "fixture-recipient"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
               "stdout": "",
               "stderr": "",
-              "durationMs": 78.67695300000014
+              "durationMs": 1639.425353999999
             },
             "syntheticFixture": true,
             "manifest": {
               "version": 1,
-              "id": "01a22602-6837-7026-9541-5879ac3961a0",
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+              "id": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
               "omp": "19.3.0"
             },
             "archiveMembers": [
@@ -1068,43 +1068,43 @@
               "manifest.json",
               "session.jsonl"
             ],
-            "archiveSha256": "4aa55b7056beac478d07b0ac4e989311690f173140b0695d5e8cf08f8ddfe88b",
+            "archiveSha256": "c95740058f067a08a0a81cedeffad3fadcec75c94833159d882e532eb883f39a",
             "before": {
-              "transcript": "530e2c27b3e4452ae27c581dd5d4e39ae4e1f0b4acfba83f43831e9ac1cbd1fd",
-              "artifact": "9c2987c23fbb47f5a40154ce641fe3fd49e4059b2edd100b042c281cd67d8639"
+              "transcript": "bb87173993c4b8e4dd98dd7bb3d9ff4e9baa844ad213404bac1c73c5595095ae",
+              "artifact": "731087294f36ea5e9b37b8b3295dd1acf3b530383fd8d2263b93904c8342f1c7"
             },
             "after": {
-              "transcript": "530e2c27b3e4452ae27c581dd5d4e39ae4e1f0b4acfba83f43831e9ac1cbd1fd",
-              "artifact": "9c2987c23fbb47f5a40154ce641fe3fd49e4059b2edd100b042c281cd67d8639"
+              "transcript": "bb87173993c4b8e4dd98dd7bb3d9ff4e9baa844ad213404bac1c73c5595095ae",
+              "artifact": "731087294f36ea5e9b37b8b3295dd1acf3b530383fd8d2263b93904c8342f1c7"
             },
-            "sourceId": "01a22602-6837-7026-9541-5879ac3961a0",
-            "sourceCwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
-            "receivedId": "01a22602-6837-7026-9541-5879ac3961a0",
-            "receivedCwd": "/tmp/pstack-native-capabilities-5yYERF/receiver-checkout",
-            "receivedArtifactSha256": "9c2987c23fbb47f5a40154ce641fe3fd49e4059b2edd100b042c281cd67d8639",
+            "sourceId": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
+            "sourceCwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+            "receivedId": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
+            "receivedCwd": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout",
+            "receivedArtifactSha256": "731087294f36ea5e9b37b8b3295dd1acf3b530383fd8d2263b93904c8342f1c7",
             "arrived": {
               "kind": "arrived",
-              "fromCwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/receiver-checkout"
+              "fromCwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout"
             },
-            "divergentId": "01a22602-6b4d-739c-b30d-deee6fa37eb4",
-            "divergentParent": "01a22602-6837-7026-9541-5879ac3961a0",
-            "divergentOriginalSha256Before": "03eeb0838b81219dfd68327c030d0cb94c0eacaa032f9fb49dd51a28c4089824",
-            "divergentOriginalSha256After": "03eeb0838b81219dfd68327c030d0cb94c0eacaa032f9fb49dd51a28c4089824",
+            "divergentId": "01a29785-391a-7643-bb22-0ca212cc1323",
+            "divergentParent": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
+            "divergentOriginalSha256Before": "3c81a5938404e3750cbc4d4d6ca21d57069b92700979656eae75e7123981daa2",
+            "divergentOriginalSha256After": "3c81a5938404e3750cbc4d4d6ca21d57069b92700979656eae75e7123981daa2",
             "departed": {
               "kind": "departed",
               "to": "fixture-recipient"
             },
             "originalEntryIds": [
-              "2525751a",
-              "f4757bd7"
+              "d5ef718f",
+              "6ed05cad"
             ],
             "receivedOriginalEntryIds": [
-              "2525751a",
-              "f4757bd7"
+              "d5ef718f",
+              "6ed05cad"
             ],
-            "movedId": "01a22602-6837-7026-9541-5879ac3961a0",
-            "movedCwd": "/tmp/pstack-native-capabilities-5yYERF/repository"
+            "movedId": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
+            "movedCwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository"
           },
           "checks": {
             "packedIdCwdAndHost": true,
@@ -1230,7 +1230,7 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 47.18204400000013
+                    "wallTimeMs": 267.35129600000073
                   }
                 },
                 "before": "04272f95a756d943cccafea7b689e16bc7196b6fbb5d6d293408683894d9951a",
@@ -1245,13 +1245,13 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "HEAD is now at 485cb2d fixture\n"
+                      "text": "HEAD is now at 8e4e732 fixture\n"
                     }
                   ],
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 5.712135000000217
+                    "wallTimeMs": 8.264616000000387
                   }
                 },
                 "before": "04272f95a756d943cccafea7b689e16bc7196b6fbb5d6d293408683894d9951a",
@@ -1272,7 +1272,7 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 2.953197000000273
+                    "wallTimeMs": 4.129206999998132
                   }
                 },
                 "before": "04272f95a756d943cccafea7b689e16bc7196b6fbb5d6d293408683894d9951a",
@@ -1287,13 +1287,13 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "HEAD is now at 485cb2d fixture\n"
+                      "text": "HEAD is now at 8e4e732 fixture\n"
                     }
                   ],
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 2.8258719999998902
+                    "wallTimeMs": 9.278516999998828
                   }
                 },
                 "before": "04272f95a756d943cccafea7b689e16bc7196b6fbb5d6d293408683894d9951a",
@@ -1314,7 +1314,7 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 3.2191720000000714
+                    "wallTimeMs": 20.37473399999726
                   }
                 },
                 "before": "04272f95a756d943cccafea7b689e16bc7196b6fbb5d6d293408683894d9951a",
@@ -1329,14 +1329,14 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "HEAD is now at 485cb2d fixture\n\n\n[next call: cwd → /tmp/pstack-native-capabilities-5yYERF/repository]"
+                      "text": "HEAD is now at 8e4e732 fixture\n\n\n[next call: cwd → /tmp/pstack-native-capabilities-Bf7gbq/repository]"
                     }
                   ],
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 16.596804999999677,
-                    "cwd": "/tmp/pstack-native-capabilities-5yYERF",
+                    "wallTimeMs": 71.47947600000043,
+                    "cwd": "/tmp/pstack-native-capabilities-Bf7gbq",
                     "cdSeparator": ";"
                   }
                 },
@@ -1358,7 +1358,7 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 1.705923999999868,
+                    "wallTimeMs": 22.4548519999953,
                     "exitCode": 1
                   },
                   "isError": true
@@ -1381,7 +1381,7 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 0.7466650000001209,
+                    "wallTimeMs": 8.06950499999948,
                     "exitCode": 1
                   },
                   "isError": true
@@ -1404,7 +1404,7 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 1.3366000000000895,
+                    "wallTimeMs": 13.322896999998193,
                     "exitCode": 1
                   },
                   "isError": true
@@ -1427,7 +1427,7 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 0.9441619999997783,
+                    "wallTimeMs": 7.973606999999902,
                     "exitCode": 1
                   },
                   "isError": true
@@ -1450,7 +1450,7 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 0.7275700000000143,
+                    "wallTimeMs": 3.3204879999975674,
                     "exitCode": 1
                   },
                   "isError": true
@@ -1467,15 +1467,15 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "git reset is blocked: this form (--hard / --force / --discard-changes, or a whole-tree pathspec like `.`, `:/`, `*`) discards the working tree/index wholesale, and other sessions may be using this checkout (it is not a private checkout) — being mid-conflict does not make it safe.\nResolve conflicts with targeted forms instead: git checkout/restore --ours|--theirs <path>. Unstage with git reset <path> or git restore --staged <path>.\nIn a worktree of your own (git worktree add <path> [<branch>]) it runs, and uncommitted changes it would discard are saved first.\n\n\n[next call: cwd → /tmp/pstack-native-capabilities-5yYERF/repository]\n\n[exit code 1]"
+                      "text": "git reset is blocked: this form (--hard / --force / --discard-changes, or a whole-tree pathspec like `.`, `:/`, `*`) discards the working tree/index wholesale, and other sessions may be using this checkout (it is not a private checkout) — being mid-conflict does not make it safe.\nResolve conflicts with targeted forms instead: git checkout/restore --ours|--theirs <path>. Unstage with git reset <path> or git restore --staged <path>.\nIn a worktree of your own (git worktree add <path> [<branch>]) it runs, and uncommitted changes it would discard are saved first.\n\n\n[next call: cwd → /tmp/pstack-native-capabilities-Bf7gbq/repository]\n\n[exit code 1]"
                     }
                   ],
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 0.861569000000145,
+                    "wallTimeMs": 6.813646000002336,
                     "exitCode": 1,
-                    "cwd": "/tmp/pstack-native-capabilities-5yYERF",
+                    "cwd": "/tmp/pstack-native-capabilities-Bf7gbq",
                     "cdSeparator": ";"
                   },
                   "isError": true
@@ -1496,7 +1496,7 @@
               "details": {
                 "wallTimeNoticeEmitted": false,
                 "timeoutSeconds": 5,
-                "wallTimeMs": 2.8031299999997827
+                "wallTimeMs": 10.593476000001829
               }
             },
             "cached": {
@@ -1506,14 +1506,14 @@
                 "--cached",
                 "--name-only"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-5yYERF/repository",
+              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
               "stdout": "",
               "stderr": "",
-              "durationMs": 1.794738999999936
+              "durationMs": 6.761748999997508
             },
             "beforeUnstage": "fff2ec3d159fa985cabaf62319c6576e2950301e7865386094063b079c3ab6cb",
             "afterUnstage": "fff2ec3d159fa985cabaf62319c6576e2950301e7865386094063b079c3ab6cb"

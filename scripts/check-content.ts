@@ -8,15 +8,15 @@ import { manifestDigest } from "./manifest-digest.ts";
 
 const EXPECTED_HEADER = {
   repository: "https://github.com/cursor/plugins",
-  commit: "41e400932eca14f289e7db717a70455256b6d388",
-  version: "0.15.48",
-  subtree: "971573532de6714a4ddff8ec39b52d021ebf161a",
+  commit: "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+  version: "0.15.51",
+  subtree: "defc4895e1ba72b7192d051a9560ee9d0c6ad363",
 };
 
 const DIRECT_SKILLS = [
   "architect", "arena", "automate-me", "benchmark-checklist", "blast-radius", "bro",
   "correct", "create-formal-verification-skill", "create-verification-skill", "figure-it-out", "how", "in-your-own-words", "interrogate", "ketchup", "ketchup-video",
-  "maintain-formal-verification-skill", "maintain-verification-skill", "make-bot-ui", "no-comments", "poteto-help", "poteto-mode",
+  "maintain-formal-verification-skill", "maintain-verification-skill", "make-bot-ui", "no-comments", "no-prose", "poteto-help", "poteto-mode",
   "recall", "reflect", "reframe", "session-review", "setup-pstack", "sharpen", "show-me-your-work", "statechart", "swarm", "tdd",
   "teach", "technical-writing", "typescript-best-practices", "unslop", "why",
 ];
@@ -233,6 +233,13 @@ const VERIFICATION_CLASSES: VerificationClass[] = [
     contract: "Generated-skill placement and source-backed verification instructions are prose; honest claim is link health and inventory integrity.",
   },
   {
+    id: "no-prose-audit",
+    pattern: /^skills\/no-prose\/SKILL\.md$/,
+    kind: "pinned-byte/link inspection",
+    artifacts: ["scripts/check-content.ts"],
+    contract: "Check the audit instructions and their Eval link against the inventory. This does not run a blinded experiment.",
+  },
+  {
     id: "help-skill-prose",
     pattern: /^skills\/poteto-help\/(SKILL|references\/(prompting|recipes))\.md$/,
     kind: "pinned-byte/link inspection",
@@ -313,11 +320,11 @@ const VERIFICATION_CLASSES: VerificationClass[] = [
     authorizesAbsence: true,
   },
   {
-    id: "statechart-toolchain-preflight",
-    pattern: /^skills\/statechart\/SKILL\.md$/,
+    id: "statechart-guidance",
+    pattern: /^skills\/statechart\/(?:SKILL|references\/render)\.md$/,
     kind: "pinned-byte/link inspection",
     artifacts: ["scripts/check-content.ts"],
-    contract: "The mise preflight is agent instruction prose. This class checks inventory integrity and links; the ask-then-install behavior is proven by headless OMP sessions recorded in the pull request, not by TLC.",
+    contract: "Check inventory integrity and links for the toolchain, chart, and rendering instructions. The upstream statechart tests exercise the renderer and CLI separately.",
   },
   {
     id: "claude-code-source-only",
@@ -1070,7 +1077,7 @@ async function main(): Promise<void> {
   } else {
     checkHeader(inv);
     const digest = inventoryDigest(inv.files);
-    const pinnedDigest = "a9cc99fc9ccf6a40c032ad893cd34e0fbd94eee58e782c8b9ef0c0bb68aa10dd";
+    const pinnedDigest = "a6689f8182754a60eaa5714e4cdc6f661edb9532f7c37d761d9f5397835ba575";
     if (digest !== pinnedDigest) {
       fail(`upstream.json: pinned integrity digest mismatch (computed ${digest}, pinned ${pinnedDigest}) — source rows, targets, modes, or adaptation verification metadata (kind/artifacts) were changed without repinning`);
     }

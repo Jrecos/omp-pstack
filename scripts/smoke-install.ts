@@ -78,6 +78,7 @@ try {
   assert(discovered.skills.find((skill: { name: string; hide: boolean }) => skill.name === "poteto-mode")?.hide);
   assert(discovered.skills.find((skill: { name: string; hide: boolean }) => skill.name === "session-review")?.hide, "session-review must be discovered without model invocation");
   assert(discovered.skills.find((skill: { name: string; hide: boolean }) => skill.name === "reframe")?.hide, "reframe must be discoverable for explicit invocation");
+  assert(discovered.skills.find((skill: { name: string; hide: boolean }) => skill.name === "no-prose")?.hide, "no-prose must be discoverable for explicit invocation");
   assert(existsSync(join(installedRoot, "skills", "poteto-mode", "worker.md")), "delegated workers must be able to read their kickoff reference");
   console.log(JSON.stringify({ ok: true, projectInstallation: true, bennyPackInstalled: true, destinationOnlyFilePreserved: true, cliDependenciesInstalled: true, sanitizedLogPreserved: true, skills: discovered.skills.length, upstreamAgents: 2, bennyDiscovered: false, modelInvocationDisabledPreserved: true }));
 } finally {

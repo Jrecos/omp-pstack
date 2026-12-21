@@ -46,7 +46,7 @@ try {
   await writeFile(join(target, ".omp", "benny", "routing.md"), "# Routing\n\nCounter reports stay with the configured repository.\n");
 
   const template = Bun.YAML.parse(await Bun.file(join(packageRoot, "automations", "benny", "templates", "configuration.example.yaml")).text()) as BennyConfig;
-  const model = "openai-codex/gpt-6-astra:high";
+  const model = process.env.PSTACK_SMOKE_MODEL ?? "openai-codex/gpt-6-astra:high";
   template.slack = {
     ...template.slack,
     source_channel_id: "C_SOURCE",
