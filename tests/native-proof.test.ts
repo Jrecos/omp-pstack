@@ -14,20 +14,28 @@ afterEach(async () => {
 });
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 
+const runtimeInputs = ["src/extension.ts", "src/models.ts", "src/mode.ts", "src/history.ts", "src/install.ts", "src/speckit.ts", "skills/setup-pstack/SKILL.md"];
+const capabilities = await Bun.file(join(import.meta.dir, "../proofs/native-capabilities.json")).json();
+const models = await Bun.file(join(import.meta.dir, "../proofs/native-models.json")).json();
+const pin = capabilities.expectedVersion;
+const sdkInputs = [
+  ...["pi-coding-agent", "pi-agent-core", "pi-ai", "pi-catalog", "pi-tui", "pi-utils", "pi-natives"].map(pkg => `sdk/${pkg}/package.json`),
+  "sdk/pi-coding-agent/src/sdk.ts",
+];
+
 async function fixture() {
   const directory = await mkdtemp(join(tmpdir(), "native-proof-"));
   temporary.push(directory);
   const root = join(directory, "repo");
   const sources: Record<string, string> = {
-    "package.json": JSON.stringify({ version: "1.7.0", dependencies: { "@oh-my-pi/pi-coding-agent": "18.10.2" }, scripts: { test: "bun test" }, metadata: { version: "nested" } }, null, 2),
+    "package.json": JSON.stringify({ version: "1.7.0", dependencies: { "@oh-my-pi/pi-coding-agent": pin }, scripts: { test: "bun test" }, metadata: { version: "nested" } }, null, 2),
     "bun.lock": "fixture dependency lock\n",
     "scripts/smoke-native-capabilities.ts": "export const capabilities = true;\n",
     "scripts/smoke-models.ts": "export const models = true;\n",
     "scripts/manifest-digest.ts": "export const digest = true;\n",
-    "src/extension.ts": "export const extension = true;\n",
-    "src/models.ts": "export const model = true;\n",
-    "src/mode.ts": "export const mode = true;\n",
-    "node_modules/@oh-my-pi/pi-coding-agent/src/sdk.ts": "export const sdk = true;\n",
+    ...Object.fromEntries(runtimeInputs.map(path => [path, `fixture for ${path}\n`])),
+    ...Object.fromEntries(sdkInputs.map(path => [path.replace(/^sdk\//, "node_modules/@oh-my-pi/"),
+      path.endsWith("/package.json") ? JSON.stringify({ name: `@oh-my-pi/${path.split("/")[1]}`, version: pin }) : `fixture for ${path}\n`])),
   };
   for (const [path, contents] of Object.entries(sources)) {
     await mkdir(dirname(join(root, path)), { recursive: true });
@@ -37,19 +45,21 @@ async function fixture() {
   const sdkHash = hash(sources["node_modules/@oh-my-pi/pi-coding-agent/src/sdk.ts"]!);
   const proofs: Record<Name, Record<string, unknown>> = {
     capabilities: {
-      ok: true, fixtureOnly: true, expectedVersion: "18.10.2",
-      measurements: [{ name: "UI", status: "withheld" }], deferred: [{ status: "deferred" }],
+      ...structuredClone(capabilities),
       producerInputs: Object.fromEntries([
         ...["package.json", "bun.lock", "scripts/manifest-digest.ts", "scripts/smoke-native-capabilities.ts"].map(path => [path, path === "package.json" ? manifestDigest(sources[path]!) : hash(sources[path]!)]),
-        [sdkPath, sdkHash],
+        ...sdkInputs.map(path => [path, hash(sources[path.replace(/^sdk\//, "node_modules/@oh-my-pi/")]!)]),
       ]),
     },
     models: {
-      ok: true, fixtureOnly: true, sdkVersion: "18.10.2",
-      producerInputs: ["package.json", "bun.lock", "scripts/manifest-digest.ts", "scripts/smoke-models.ts", "src/extension.ts", "src/models.ts", "src/mode.ts"]
+      modelCoverage: "distinct-models",
+      ...structuredClone(models),
+      producerInputs: ["package.json", "bun.lock", "scripts/manifest-digest.ts", "scripts/smoke-models.ts", ...runtimeInputs]
         .map(path => ({ path, sha256: path === "package.json" ? manifestDigest(sources[path]!) : hash(sources[path]!) })),
     },
   };
+  proofs.capabilities.producerDigest = hash(Object.entries(proofs.capabilities.producerInputs as Record<string, string>)
+    .sort(([a], [b]) => a.localeCompare(b)).map(([path, digest]) => `${path}\0${digest}\n`).join(""));
   await mkdir(join(root, "proofs"));
   const save = async (name: Name) => writeFile(join(root, `proofs/native-${name}.json`), JSON.stringify(proofs[name]));
   await save("capabilities");
@@ -58,6 +68,134 @@ async function fixture() {
   await writeFile(outside, sources["node_modules/@oh-my-pi/pi-coding-agent/src/sdk.ts"]!);
   return { root, proofs, save, outside, sdkPath, sdkHash, sources };
 }
+
+describe("native fixture execution evidence", () => {
+  test.each(["capabilities", "models"] as const)("%s rejects a fresh but unobserved success", async name => {
+    const fx = await fixture();
+    expect(await checkNativeFixtureProofs(fx.root)).toEqual([]);
+    const { ok, fixtureOnly, expectedVersion, sdkVersion, producerInputs, producerDigest } = fx.proofs[name];
+    fx.proofs[name] = { ok, fixtureOnly, expectedVersion, sdkVersion, producerInputs, producerDigest };
+    await fx.save(name);
+    expect(await checkNativeFixtureProofs(fx.root)).toContainEqual(expect.stringContaining(`${name}.json: [evidence]`));
+  });
+
+  test("capabilities reject contradictory observations even with passing summaries", async () => {
+    const fx = await fixture();
+    expect(await checkNativeFixtureProofs(fx.root)).toEqual([]);
+    const baseline = fx.proofs.capabilities;
+    for (const mutate of [
+      p => p.host.actualVersion = "0.0.0",
+      p => p.host.versionCommand.code = 1,
+      p => p.host.versionCommand.stdout = "omp/0.0.0",
+      p => p.producerDigest = "0".repeat(64),
+      p => p.proposals[0].subcapabilities[1].status = "deferred",
+      p => p.sdkPackages["pi-ai"].version = "0.0.0",
+      p => p.requestGuards.credentialRequests++,
+      p => p.privacy.realHistoriesRead = true,
+      p => p.cleanupErrors.push("failed"),
+      p => p.checks = {},
+      p => p.proposals = [],
+      p => p.proposals[0] = null,
+      p => p.proposals[1].subcapabilities[0].checks = { fourSessionBoundGates: true },
+      p => p.proposals[1].subcapabilities[0].raw.rows.pop(),
+      p => p.proposals[1].subcapabilities[0].raw.rows[0].schema.properties.tasks.items.properties.model = {},
+      p => p.proposals[2].subcapabilities[0].raw.rows[0].schemaSha256 = "f".repeat(64),
+      p => p.proposals[2].subcapabilities[0].raw = {},
+      p => p.proposals[3].subcapabilities[0].errors.push("failed"),
+      p => p.proposals[4].subcapabilities[0].raw.accepted = false,
+      p => p.proposals[5].status = "passed",
+      p => p.proposals[5].subcapabilities[0].status = "passed",
+      p => p.proposals[6].subcapabilities[0].raw.refusals[0].code = 0,
+      p => p.proposals[7].subcapabilities[0].checks.divergenceForks = false,
+      p => p.proposals[8].subcapabilities[0].raw.diffMismatch = null,
+      p => p.proposals[9].subcapabilities[0].raw.samples = [],
+      p => p.proposals[9].subcapabilities[0].raw.unstage.isError = true,
+      p => p.proposals[9].subcapabilities[0].raw.unstage.details.exitCode = 1,
+      p => p.proposals[9].subcapabilities[0].raw.samples[0].result.isError = true,
+      p => p.proposals[9].subcapabilities[0].raw.samples[0].result.details.exitCode = 1,
+      p => p.proposals[9].subcapabilities[0].raw.samples[0].result.details.trace.status = 1,
+      p => p.proposals[9].subcapabilities[0].raw.samples[6].result.content[0].text = "unrelated failure",
+      p => {
+        for (const sample of p.proposals[9].subcapabilities[0].raw.samples) {
+          if (sample.command === "git restore tracked.txt") sample.command = sample.result.details.trace.script = "git status";
+        }
+      },
+    ] as ((p: typeof capabilities) => unknown)[]) {
+      const proof = fx.proofs.capabilities = structuredClone(baseline);
+      mutate(proof);
+      await fx.save("capabilities");
+      expect(await checkNativeFixtureProofs(fx.root), String(mutate)).toContainEqual(expect.stringContaining("capabilities.json: [evidence]"));
+    }
+  });
+
+  test.each([true, false])("both rounds must follow the declared parent identities (same model %s)", async same => {
+    const fx = await fixture();
+    const proof: typeof models = fx.proofs.models;
+    const { first } = proof.models;
+    proof.models.second = same ? first : { ...first, id: `${first.id}-second` };
+    const parent = `${first.provider}/${first.id}`;
+    const second = `${first.provider}/${proof.models.second.id}`;
+    proof.modelCoverage = same ? "same-model" : "distinct-models";
+    proof.limits = same ? ["Same-model replay only. Parent model switching was not exercised."] : ["Authenticated fixture only."];
+    proof.recommendedRule = proof.recommendedRule.replace(/^pool: .+$/m, `pool: ${same ? parent : `${parent}, ${second}`}, inherit-parent, auto`);
+    proof.nativeBatches[0][2].resolvedModel = second;
+    for (const result of [...proof.nativeBatches[2], ...proof.nativeBatches[3]]) result.resolvedModel = second;
+    await fx.save("models");
+    expect(await checkNativeFixtureProofs(fx.root)).toEqual([]);
+    if (same) proof.limits = ["Authenticated fixture only."];
+    else proof.nativeBatches[3][0].resolvedModel = parent;
+    await fx.save("models");
+    expect(await checkNativeFixtureProofs(fx.root)).toContainEqual(expect.stringContaining("models.json: [evidence]"));
+  });
+
+  test("models require both literal rounds and actual patch effects", async () => {
+    const fx = await fixture();
+    expect(await checkNativeFixtureProofs(fx.root)).toEqual([]);
+    const baseline = fx.proofs.models;
+    for (const mutate of [
+      p => p.cancellationUnchanged = false,
+      p => p.modelCoverage = "unknown",
+      p => p.models.first = null,
+      p => p.recommendedRule = p.recommendedRule.match(/^pool: .+$/m)[0],
+      p => p.recommendedRule = p.recommendedRule.replace(/^bug-fix: .+$/m, ""),
+      p => p.recommendedRule = p.recommendedRule.replace(/^pool: .+$/m, "$&, other/model"),
+      p => p.recommendedRule = p.recommendedRule.replace(/^(pool: .+), auto$/m, "$1"),
+      p => p.recommendedRule = p.recommendedRule.replace(/^bug-fix: .+$/m, "bug-fix: other/model:high"),
+      p => p.recommendedRule = p.recommendedRule.replace(/:high/g, ":medium"),
+      p => p.recommendedRule = p.recommendedRule.replace(/^([^#:\n]+): .*:high.*$/gm, "$1: auto"),
+      p => p.nativeBatches = [],
+      p => p.nativeBatches[0][0] = null,
+      p => p.nativeBatches[0][1].exitCode = 1,
+      p => p.nativeBatches[0][1].error = "failed",
+      p => p.nativeBatches[0][2].resolvedModel = "other/model:high",
+      p => p.nativeBatches[1][0].output += "\n",
+      p => p.nativeBatches[2].pop(),
+      p => p.nativeBatches[3][0].resolvedModel += ":fake",
+      p => p.nativeBatches[4][0].exitCode = "0",
+      p => p.nativeBatches[5][0].agent = "different",
+      p => p.isolationCases = [],
+      p => p.isolationCases[0].parentTools.push("write"),
+      p => p.isolationCases[0].parentTools.push("bash"),
+      p => p.isolationCases[0].parentTools.splice(p.isolationCases[0].parentTools.indexOf("wait"), 1),
+      p => p.isolationCases[0].independentlyApplied = false,
+      p => p.isolationCases[0].parentMarkerPresent = true,
+      p => p.isolationCases[0].retainedPatch.bytes = 0,
+      p => p.isolationCases[0].retainedPatch.sha256 = "not-a-digest",
+      p => p.isolationCases[0].parentModel.api = "not-the-parent-api",
+      p => p.isolationCases[0].elapsedMs = -1,
+      p => p.isolationCases[0].result.exitCode = 1,
+      p => p.isolationCases[1].result.hasRootChanges = false,
+      p => p.isolationCases[1].verifiedBytes = p.isolationCases[1].expectedBytes = "wrong",
+      p => p.isolationCases[1].schema.modelOverridePresent = true,
+      p => p.isolationCases[1].settings["task.isolation.apply"] = false,
+    ] as ((p: typeof models) => unknown)[]) {
+      const proof = fx.proofs.models = structuredClone(baseline);
+      mutate(proof);
+      await fx.save("models");
+      expect(await checkNativeFixtureProofs(fx.root), String(mutate)).toContainEqual(expect.stringContaining("models.json: [evidence]"));
+    }
+  });
+});
 
 describe("native fixture listed-input freshness", () => {
   test("two actual releases and an idempotent retry keep native proofs fresh in fresh release trees", async () => {
@@ -145,7 +283,7 @@ describe("native fixture listed-input freshness", () => {
     }
   });
 
-  test.each(["src/extension.ts", "src/models.ts", "src/mode.ts"])("models binds %s", async path => {
+  test.each(runtimeInputs)("models binds %s", async path => {
     const fx = await fixture();
     expect(await checkNativeFixtureProofs(fx.root)).toEqual([]);
     await writeFile(join(fx.root, path), "changed plugin source\n");
@@ -249,7 +387,7 @@ describe("native fixture listed-input freshness", () => {
     fx.proofs[name][version] = "18.10.1";
     await fx.save(name);
     expect((await checkNativeFixtureProofs(fx.root)).some(error => error.includes(`native-${name}.json`) && error.includes("[version]"))).toBe(true);
-    fx.proofs[name][version] = "18.10.2";
+    fx.proofs[name][version] = pin;
     fx.proofs[name].producerInputs = name === "models" ? {} : [];
     await fx.save(name);
     expect((await checkNativeFixtureProofs(fx.root)).some(error => error.includes(`native-${name}.json`) && error.includes("[inputs]"))).toBe(true);

@@ -15,7 +15,7 @@ omp plugin marketplace add https://github.com/Jrecos/omp-pstack
 omp plugin install omp-pstack@omp-pstack
 ```
 
-Use OMP 19.3.0 with this checkout. The SDK is pinned to 19.3.0. Native task completion uses final text, and writable workers can use schema-gated isolation.
+Use OMP 19.9.0 and Bun 1.5.0 with this checkout. The OMP dependencies, including the effort catalog, are pinned to 19.9.0. See [native capabilities](./docs/guide/native-capabilities.md) for compatibility checks and limits.
 
 ### running the `pstack` CLI after install
 
@@ -53,7 +53,7 @@ omp plugin marketplace update omp-pstack
 omp plugin install omp-pstack@omp-pstack --force
 ```
 
-updating replaces the plugin code (skills, CLI, runtime) but keeps your configuration: the managed rule `rules/pstack-models.md`, your approved model pool, and the prepared agent profiles under `agents/` are regenerated on the next `/setup-pstack` save or `pstack prepare`, not by the update itself. after a breaking change to agent naming or profile layout, run `/setup-pstack` once and save to restage fresh profiles and sweep stale ones.
+An update keeps your model pool, managed rule and prepared agents. Run `/setup-pstack` after a change to agent naming or layout. Saving prepares agents before publishing the rule. It leaves earlier descriptors in place so a failed or concurrent save cannot break the active rule. A retained file does not authorize a model outside the current pool.
 
 upgrading from a pre-0.15.0 config: the `how critics` role is retired and the 17-role parser rejects a config still carrying its line. before the next `/setup-pstack` save, edit `rules/pstack-models.md` to remove the `how critics:` role line, and any stale `# how critics[...]` address comments next to it. keep the approved model pool and every other role assignment. do not delete the whole config.
 
@@ -209,6 +209,8 @@ Lean proof charts require Lean 4.34.1. Use only trusted input. Lean runs package
 
 `/session-review` reviews the last 10 sessions in the current workspace. Use `/session-review 25` to select the last 25, or `/session-review 25 --plugin-report` to add a separate, sanitized plugin-feedback section. The bare command rejects invalid counts and flags locally before dispatching a model turn. The `/skill:session-review` alternative is prompt-driven and has no host-side argument gate. The review uses the full available history window, not only the last seven days, and never edits the repository or sends a report elsewhere. Results appear in chat unless you explicitly request a private saved copy.
 
+Call the OMP tool `pstack_history` with `{"action":"select","limit":3}` for up to three slots, the eligible count and skipped files. Read each with `{"action":"read","slot":"<returned slot>"}` in the same session. A new selection expires the slots. If a selected session becomes unreadable, its slot is not replaced. Ordinary history queries use seven days by default. An explicit `until` without `since` searches all earlier dates.
+
 The repository report names the selected sessions and cites entry IDs for supported findings, recoveries, and counterexamples. It checks relevant current files before suggesting a small change. Fewer available sessions, unreadable records, partial history, and uncertain causes stay visible in the coverage and limits. The optional plugin section is written to stand alone without session IDs, private paths, or transcript excerpts; inspect it yourself before sharing. History lives locally, but the configured model and provider process the selected content through your normal account. The history reader does not supply exact timing, cost, or full subagent traces.
 
 Maintainers can exercise the command with `PSTACK_SMOKE_MODEL=<authenticated-selector> bun scripts/smoke-session-review.ts`. The smoke uses synthetic sessions in a disposable profile and records the observed reports in `proofs/session-review.json`.
@@ -335,11 +337,19 @@ models are configurable too. type [`/setup-pstack`](./skills/setup-pstack/SKILL.
 
 Rerunning setup keeps your approved pool and role identities unless you change them. It infers your current reasoning budget from saved effort suffixes. Removing a role line makes that role unconfigured. Run `/setup-pstack` to assign it again.
 
+The OMP tool `pstack_models` with `{"action":"list"}` reports unavailable agents, including shadowed descriptors and conflicting overrides. Remove the conflict before dispatch. Saving a new rule leaves old descriptors on disk. Their presence alone does not authorize a dispatch. Pass the agent from `pstack_agent` to `task` without a model override. A preset can change the parent’s defaults, not the approved pool.
+
+Call the OMP tool `pstack_mode` with `{"action":"context"}` to check token use and remaining room before compaction. A missing threshold means OMP did not supply a distance. Keep the decision log current before a long operation.
+
 ## automations
 [![Illustrated Jrecos supervises an autonomous plan, build, verify, review, and ship loop.](./assets/readme-automation.webp)](./docs/guide/07-overnight.md)
 
 
 pstack also ships a dormant [benny automation pack](./automations/benny/). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
+
+Before upgrading, finish in-flight runs. Benny scopes new Docker resources to the profile, checkout and run. Check ownership manually for old resources labeled only by run number. Do not assume that a matching number belongs to the current checkout.
+
+If Slack accepts a post but the readback fails, reconcile delivery against the action journal before resending or canceling an issue. A timeout does not establish rejection. A tracker write without a matching readback is not a verified receipt.
 
 to set it up, run the CLI from the installed root (see [running the `pstack` CLI after install](#running-the-pstack-cli-after-install)): `bun "$PSTACK_ROOT/src/cli.ts" benny setup --target <repo>` (intent documented in [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md)). setup copies the pack into the target repository at `.omp/automations/benny/`, installs omp-pstack there at project scope for the shared skills, and keeps user configuration outside the copied pack under `.omp/benny/`. deployment is gated: `pstack benny check` (every check except `canary`), then a passing `pstack benny canary`, then a rerun of `pstack benny check` (all checks pass, including `canary`), before `pstack benny enable`.
 
@@ -379,7 +389,9 @@ The mount probe checks namespace destinations and Docker's mount and bind record
 
 Dependabot uses `ci(deps):` titles so action-update pull requests pass the same title check. Merging an action update intentionally produces a patch release under the per-pull-request policy.
 
-After release checks pass, each pull request merged into `main` gets a GitHub release. [`.github/workflows/release.yml`](./.github/workflows/release.yml) handles merged pull requests, including fork contributions, and queues release runs. It runs type checking, release regression tests, and content integrity checks on trusted `main`, then passes the verified commit to [`scripts/release.ts`](./scripts/release.ts). If `main` changes before publication, the run fails rather than releasing unchecked code. The first release is `1.0.0`. Later releases use the pull request title and breaking-change footer in its body, independent of the squash commit message:
+After release checks pass, each pull request merged into `main` gets a GitHub release. [The release workflow](./.github/workflows/release.yml) checks types, release behavior, content, and the installed plugin on trusted `main`. It passes the verified commit to [the release script](./scripts/release.ts). If `main` changes before publication, the run fails rather than releasing unchecked code.
+
+The first release is `1.0.0`. Later releases take the largest bump among the pull requests added since the latest managed tag. A queued pull request already included in that tag gets a patch release if nothing else changed. Every new first-parent commit must match a merged pull request against `main` by exact merge SHA. Direct pushes and intermediate rebase commits without that evidence block publication. The title and breaking-change footer determine each pull request's impact:
 
 | pull request | bump |
 | --- | --- |

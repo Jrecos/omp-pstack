@@ -5,14 +5,53 @@ import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AgentRegistry, createAgentSession, discoverAuthStorage, loadSkillsFromDir, ModelRegistry, SessionManager, Settings } from "@oh-my-pi/pi-coding-agent";
-import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
+import type { AgentSession, ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { initializeExtensions } from "@oh-my-pi/pi-coding-agent/modes/runtime-init";
-import type { TaskToolDetails } from "@oh-my-pi/pi-coding-agent/task";
+import type { AgentProgress, SingleResult, TaskToolDetails } from "@oh-my-pi/pi-coding-agent/task";
 import { getAgentDir, getConfigDirName, refreshDirsFromEnv } from "@oh-my-pi/pi-utils";
 import pstack from "../src/extension.ts";
-import { ROLES, parseConfig, resolvePaths, saveRoles } from "../src/models.ts";
+import { type AgentDescriptor, ROLES, parseConfig, resolvePaths, saveRoles } from "../src/models.ts";
 
 import { manifestDigest } from "./manifest-digest.ts";
+export type ObservedTask = Pick<SingleResult, "index" | "id" | "agent" | "agentSource" | "task" | "exitCode" | "output" |
+  "resolvedModel" | "resolvedModelIsFallback" | "error" | "stderr" | "isolated" | "patchPath" | "hasRootChanges"> & { jobId?: string };
+
+export async function settledTasks(session: AgentSession, batches: TaskToolDetails[], start = 0): Promise<ObservedTask[][]> {
+  // Idle can be a pause between the spawn and the turn that receives its result.
+  await session.waitForRunEnd();
+  const manager = session.asyncJobManager;
+  const ownerId = session.getAgentId();
+  return Promise.all(batches.slice(start).map(async batch => {
+    const results: ObservedTask[] = [...batch.results];
+    if (batch.async) {
+      assert(manager && ownerId, "Background tasks require an owner and a job manager");
+      for (const jobId of batch.async.jobIds ?? [batch.async.jobId]) {
+        const job = manager.getJob(jobId);
+        assert(job?.type === "task" && job.ownerId === ownerId && job.agentId, `Missing owned task ${jobId}`);
+        assert.equal(job.status, "completed", job.errorText ?? job.resultText ?? jobId);
+        const progress = job.latestDetails?.progress as AgentProgress[] | undefined;
+        const item: AgentProgress | undefined = progress?.find(row => row.id === job.agentId);
+        assert(item?.status === "completed", `Missing completed native progress for ${jobId}`);
+        const { outputPath, patchPath }: Pick<SingleResult, "outputPath" | "patchPath"> = AgentRegistry.global().get(job.agentId)?.history ?? {};
+        assert(outputPath, `No native output artifact for ${jobId}`);
+        // OMP marks a job completed only for a non-aborted, error-free exit 0.
+        results.push({
+          index: item.index, id: item.id, jobId, agent: item.agent, agentSource: item.agentSource,
+          task: item.task, exitCode: 0, stderr: job.errorText ?? "", output: await readFile(outputPath, "utf8"),
+          resolvedModel: item.resolvedModel, resolvedModelIsFallback: item.resolvedModelIsFallback,
+          ...(patchPath && { patchPath, isolated: true, hasRootChanges: Bun.file(patchPath).size > 0 }),
+        });
+      }
+    }
+    for (const result of results) {
+      assert.equal(result.agentSource, "user", "Native task must use a prepared profile agent");
+      assert.notEqual(result.resolvedModelIsFallback, true, "Native task must not fall back");
+    }
+    return results.sort((a, b) => a.index - b.index);
+  }));
+}
+
+if (import.meta.main) {
 const root = join(import.meta.dir, "..");
 const temporary = process.env.PSTACK_SMOKE_HOME ?? await mkdtemp(join(tmpdir(), "pstack-model-smoke-"));
 const profile = join(temporary, getConfigDirName(), "agent");
@@ -73,21 +112,103 @@ const firstName = process.env.PSTACK_SMOKE_MODEL ?? "openai-codex/gpt-6-astra";
 const secondName = process.env.PSTACK_SMOKE_SECOND_MODEL ?? "openai-codex/gpt-5.6-luna";
 const first = modelRegistry.getAvailable().find((model) => `${model.provider}/${model.id}` === firstName);
 const second = modelRegistry.getAvailable().find((model) => `${model.provider}/${model.id}` === secondName);
-assert(first && second && firstName !== secondName, "Two explicitly selected authenticated models are required.");
+assert(first && second && modelRegistry.hasConfiguredAuth(first) && modelRegistry.hasConfiguredAuth(second), "Both selected models must be authenticated.");
+const sameModel = firstName === secondName;
+assert(!sameModel || (process.env.PSTACK_SMOKE_MODEL && process.env.PSTACK_SMOKE_SECOND_MODEL), "Same-model replay requires both selectors explicitly.");
 const taskBatches: TaskToolDetails[] = [];
+const nativeBatches: ObservedTask[][] = [];
 let isolationFailureRecorded = false;
-const observer = (pi: ExtensionAPI) => {
-  pi.on("tool_execution_end", (event) => {
-    if (event.isError) console.error(JSON.stringify({ tool: event.toolName, error: event.result }));
-    if (event.toolName !== "task" || event.isError) return;
-    const result = event.result;
-    assert(result && typeof result === "object" && "details" in result);
-    // This is the installed native task tool's declared result, not model-authored JSON.
-    const details = result.details as TaskToolDetails;
-    assert(Array.isArray(details.results));
-    taskBatches.push(details);
-  });
-};
+type ExpectedLookup = Pick<AgentDescriptor, "role" | "index" | "kind" | "model">;
+function observeDispatch() {
+  let expected: ExpectedLookup[] = [];
+  const lookups: { id: string; descriptor?: AgentDescriptor }[] = [];
+  let dispatched = false;
+  let violation: string | undefined;
+  const reject = (reason: string) => {
+    violation ??= reason;
+    return { block: true, reason };
+  };
+  const observer = (pi: ExtensionAPI) => {
+    pi.on("tool_call", event => {
+      if (event.toolName === "pstack_agent") {
+        // Setup inspects saved roles before the first measured batch.
+        if (!expected.length) return;
+        const next = expected[lookups.length];
+        const { input } = event;
+        if (!next || dispatched || input.role !== next.role || (input.index ?? undefined) !== next.index ||
+            input.model != null || input.kind != null || lookups.some(row => row.id === event.toolCallId)) {
+          return reject("Expected one saved-role lookup per assigned position in order, without overrides.");
+        }
+        lookups.push({ id: event.toolCallId });
+        return;
+      }
+      if (event.toolName !== "task") return;
+      const { input } = event;
+      if (violation || dispatched || !expected.length || typeof input.context !== "string" || !input.context.trim() ||
+          "model" in input || "tools" in input || !Array.isArray(input.tasks) || input.tasks.length !== expected.length ||
+          input.tasks.some((item, index) => !item || typeof item !== "object" || typeof item.agent !== "string" ||
+            item.agent !== lookups[index]?.descriptor?.agent || "model" in item || "tools" in item)) {
+        return reject("Dispatch exactly the ordered pstack_agent receipts once with shared context and no overrides.");
+      }
+      dispatched = true;
+    });
+    pi.on("tool_execution_end", event => {
+      if (event.toolName === "pstack_agent" && !expected.length) return;
+      const result = event.result;
+      if (event.isError || (result && typeof result === "object" && "isError" in result && result.isError)) {
+        console.error(JSON.stringify({ tool: event.toolName, isError: true }));
+        if (event.toolName === "pstack_agent" || event.toolName === "task") reject(`${event.toolName} failed`);
+        return;
+      }
+      if (event.toolName === "pstack_agent") {
+        const position = lookups.findIndex(row => row.id === event.toolCallId);
+        const row = lookups[position];
+        const slot = expected[position];
+        const descriptor = result && typeof result === "object" && "details" in result ? result.details as AgentDescriptor : undefined;
+        if (!row || row.descriptor || !slot || !descriptor || typeof descriptor.agent !== "string" || !descriptor.agent ||
+            descriptor.role !== slot.role || descriptor.index !== slot.index || descriptor.kind !== slot.kind || descriptor.model !== slot.model) {
+          reject("Unexpected or duplicate pstack_agent receipt");
+          return;
+        }
+        row.descriptor = descriptor;
+      }
+      if (event.toolName !== "task") return;
+      assert(result && typeof result === "object" && "details" in result);
+      const details = result.details as TaskToolDetails;
+      assert(Array.isArray(details.results));
+      taskBatches.push(details);
+    });
+  };
+  return {
+    observer,
+    begin(slots: ExpectedLookup[]) {
+      if (violation) throw new Error(violation);
+      expected = slots;
+      lookups.length = 0;
+      dispatched = false;
+      return taskBatches.length;
+    },
+    async collect(owner: AgentSession, start: number) {
+      const settled = await settledTasks(owner, taskBatches, start);
+      if (violation) throw new Error(violation);
+      assert(dispatched, "Missing ordered native dispatch");
+      assert.equal(settled.length, 1, "Expected one native task call");
+      const results = settled[0]!;
+      assert.equal(results.length, expected.length);
+      for (const [index, result] of results.entries()) {
+        const descriptor = lookups[index]?.descriptor;
+        assert(descriptor, `Missing receipt for position ${index + 1}`);
+        assert.equal(result.index, index);
+        assert.equal(result.agent, descriptor.agent);
+        assert(result.resolvedModel === descriptor.model || result.resolvedModel?.startsWith(`${descriptor.model}:`),
+          `${result.resolvedModel} must resolve to ${descriptor.model}`);
+      }
+      nativeBatches.push(results);
+      return results;
+    },
+  };
+}
+const rootDispatch = observeDispatch();
 try {
   await mkdir(profile, { recursive: true });
   await mkdir(cwd);
@@ -98,19 +219,16 @@ try {
   const paths = resolvePaths();
   const roles: Record<string, string | string[]> = Object.fromEntries(ROLES.map((role) => [role, "inherit-parent"]));
   roles["interrogate reviewers"] = ["inherit-parent", "auto", secondName];
-  // Approved pool: the concrete identities actually routed plus explicit alias
-  // permission. gpt-6-astra is kept even though no role uses it concretely, so
-  // the smoke also exercises unused-pool persistence.
-  const pool = [`${first.provider}/${first.id}`, `${second.provider}/${second.id}`, "inherit-parent", "auto"];
+  const pool = [...new Set([firstName, secondName, "inherit-parent", "auto"])];
   const loaded = await loadSkillsFromDir({ dir: join(root, "skills"), source: "omp-pstack:smoke" });
   const manager = SessionManager.create(cwd, join(temporary, "sessions"));
   const { session } = await createAgentSession({
     cwd, agentDir: profile, authStorage, modelRegistry, model: first, sessionManager: manager,
     agentRegistry: new AgentRegistry(),
-    settings: Settings.isolated({ "memory.backend": "off", "autolearn.enabled": false, "async.enabled": false, "task.maxConcurrency": 3, "task.structured": false }),
-    extensions: [pstack, observer], disableExtensionDiscovery: true,
+    settings: Settings.isolated({ "memory.backend": "off", "autolearn.enabled": false, "task.maxConcurrency": 3, "task.structured": false, "task.batch": true }),
+    extensions: [pstack, rootDispatch.observer], disableExtensionDiscovery: true,
     skills: loaded.skills, rules: [], contextFiles: [], promptTemplates: [],
-    toolNames: ["task", "pstack_agent", "pstack_models"], enableMCP: false, enableLsp: false,
+    toolNames: ["task", "wait", "pstack_agent", "pstack_models"], enableMCP: false, enableLsp: false,
   });
   try {
     await initializeExtensions(session, { reportSendError: (_action, error) => { throw error; }, reportRuntimeError: (error) => { throw new Error(error.error); } });
@@ -121,8 +239,9 @@ try {
     await session.promptCustomMessage({
       customType: "skill-prompt", attribution: "user", display: false,
       details: { name: "setup-pstack", path: setup.filePath },
-      content: `${(await readFile(setup.filePath, "utf8")).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")}\n\nComplete setup now; there is no human to confirm with, so proceed autonomously. Detect models with pstack_models list. The approved pool is EXACTLY: ${pool.join(", ")}. Persist all four members even though no role uses ${first.provider}/${first.id} concretely (it stays routed for later). The user chose the budget "medium — high reasoning". Recommend a value for all 17 roles from that pool, routing at least the judgment roles to concrete pool models, apply the budget, then save with pstack_models (action "save", pool, and all 17 roles). Never use a model outside the pool. Do not ask questions; after saving, print a one-line confirmation.`,
+      content: `${(await readFile(setup.filePath, "utf8")).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")}\n\nComplete setup now; there is no human to confirm with, so proceed autonomously. Detect models with pstack_models list. The approved pool is EXACTLY: ${pool.join(", ")}. Persist all ${pool.length} members. ${sameModel ? "Use the single approved concrete model for all concrete routes." : `Keep ${firstName} in the pool without routing any role to it concretely.`} The user chose the budget "medium — high reasoning". Recommend a value for all 17 roles from that pool, routing at least the judgment roles to concrete pool models, apply the budget, then save with pstack_models (action "save", pool, and all 17 roles). Never use a model outside the pool. Do not ask questions; after saving, print a one-line confirmation.`,
     });
+    await session.waitForRunEnd();
     const recommendedRule = await readFile(paths.rulePath, "utf8");
     const recommended = parseConfig(recommendedRule);
     assert(recommended.exists, "completed setup must have written the pstack-models rule");
@@ -145,33 +264,29 @@ try {
       details: { name: "setup-pstack", path: setup.filePath },
       content: `${(await readFile(setup.filePath, "utf8")).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")}\n\nThe user CANCELS setup. Do not save or prepare anything. Confirm cancellation only.`,
     });
+    await session.waitForRunEnd();
     assert.equal(await readFile(paths.rulePath, "utf8"), beforeCancel);
     const runPanel = async (label: string, expectedParent: string) => {
-      const start = taskBatches.length;
-      await session.prompt(`Call pstack_agent with exactly {"role":"interrogate reviewers","index":1,"kind":null,"model":null}, then index 2, then index 3. Use the saved role/index, not remembered setup defaults. Call native task once with the three returned agent names, preserving both alias entries and that order. Give each item solutionSpace "One literal final response; no files or implementation." Item N must ask its child to return exactly PSTACK_${label}_INDEX_N, with N replaced by its numeric index. Use names ${label}One, ${label}Two, ${label}Three. Shared context is "Return the assigned literal as the final message. No files, research, edits, tests, output schemas, or yield tool." Wait for all three. Do not omit or deduplicate a member. Afterwards say PANEL_COMPLETE.`);
-      const results = taskBatches.slice(start).flatMap((batch) => batch.results);
-      assert.equal(results.length, 3, `${label}: exactly three native tasks must settle`);
+      const start = rootDispatch.begin([expectedParent, expectedParent, secondName].map((model, index) => ({
+        role: "interrogate reviewers", index: index + 1, kind: "readonly", model,
+      })));
+      await session.prompt(`Call pstack_agent with exactly {"role":"interrogate reviewers","index":1,"kind":null,"model":null}, then index 2, then index 3. Use the saved role/index, not remembered setup defaults. Call native task once with top-level context "Return the assigned literal as the final message. No files, research, edits, tests, output schemas, or yield tool." and three tasks items with the returned agent names, preserving both alias entries and that order. Give each item solutionSpace "One literal final response; no files or implementation." Item N must ask its child to return exactly PSTACK_${label}_INDEX_N, with N replaced by its numeric index. Use names ${label}One, ${label}Two, ${label}Three. Use wait until all three settle. Do not omit or deduplicate a member. Afterwards say PANEL_COMPLETE.`);
+      const results = await rootDispatch.collect(session, start);
       for (const [index, result] of results.entries()) {
         assert.equal(result.exitCode, 0, result.error ?? result.stderr);
-        const expected = index < 2 ? expectedParent : secondName;
-        assert(result.resolvedModel === expected || result.resolvedModel?.startsWith(`${expected}:`), `${result.resolvedModel} must resolve to ${expected}`);
         assert.equal(result.output, `PSTACK_${label}_INDEX_${index + 1}`, "native task must return the assigned final text");
       }
     };
     const runArchitect = async (label: string, expectedParent: string) => {
-      const start = taskBatches.length;
-      await session.prompt(`Call pstack_agent with exactly {"role":"architect runners","index":1,"kind":null,"model":null}. Call native task once with the returned agent name and solutionSpace "One literal final response; no files or implementation." Use name ${label}Architect. Ask the child to return exactly PSTACK_${label}_ARCH as its final message. Shared context is "No files, research, edits, tests, output schemas, or yield tool." Wait for the result. Afterwards say ARCHITECT_COMPLETE.`);
-      const results = taskBatches.slice(start).flatMap((batch) => batch.results);
-      assert.equal(results.length, 1, `${label}: exactly one architect task must settle`);
-      const result = results[0];
+      const start = rootDispatch.begin([{ role: "architect runners", index: 1, kind: "poteto", model: expectedParent }]);
+      await session.prompt(`Call pstack_agent with exactly {"role":"architect runners","index":1,"kind":null,"model":null}. Call native task once with top-level context "No files, research, edits, tests, output schemas, or yield tool." and one tasks item with the returned agent name and solutionSpace "One literal final response; no files or implementation." Use name ${label}Architect. Ask the child to return exactly PSTACK_${label}_ARCH as its final message. Use wait until it settles. Afterwards say ARCHITECT_COMPLETE.`);
+      const [result] = await rootDispatch.collect(session, start);
       assert.equal(result.exitCode, 0, result.error ?? result.stderr);
       assert.equal(result.output, `PSTACK_${label}_ARCH`, "native architect task must return the assigned final text");
-      // The alias must follow the live parent after a model change.
-      assert(result.resolvedModel === expectedParent || result.resolvedModel?.startsWith(`${expectedParent}:`), `${result.resolvedModel} must resolve to ${expectedParent}`);
     };
     await runPanel("First", firstName);
     await runArchitect("First", firstName);
-    await session.setModelTemporary(second);
+    if (!sameModel) await session.setModelTemporary(second);
     await runPanel("Second", secondName);
     await runArchitect("Second", secondName);
     const sdkManifest = join(root, "node_modules", "@oh-my-pi", "pi-coding-agent", "package.json");
@@ -187,11 +302,12 @@ try {
       const expectedBytes = `PSTACK_${label}_MARKER\n`;
       const expectedFinal = `PSTACK_${label}_ISOLATED`;
       const commands = [];
-      const start = taskBatches.length;
+      const isolatedDispatch = observeDispatch();
+      const start = isolatedDispatch.begin([{ role: "judgment and prose", index: undefined, kind: "general", model: firstName }]);
       const taskCalls: Record<string, unknown>[] = [];
       const descriptorReceipts: unknown[] = [];
       const settings = {
-        "memory.backend": "off", "autolearn.enabled": false, "async.enabled": false,
+        "memory.backend": "off", "autolearn.enabled": false,
         "task.structured": false, "task.batch": true, "task.maxConcurrency": 1,
         "task.maxRuntimeMs": 180_000, "task.isolation.enabled": true,
         "task.isolation.apply": apply, "task.isolation.merge": "patch",
@@ -231,9 +347,9 @@ try {
         ({ session: isolatedSession } = await createAgentSession({
           cwd: repo, agentDir: profile, authStorage, modelRegistry, model: first, sessionManager: isolatedManager,
           agentRegistry: new AgentRegistry(), settings: Settings.isolated(settings),
-          extensions: [pstack, observer, capture], disableExtensionDiscovery: true,
+          extensions: [pstack, isolatedDispatch.observer, capture], disableExtensionDiscovery: true,
           skills: [], rules: [], contextFiles: [], promptTemplates: [],
-          toolNames: ["task", "pstack_agent"], enableMCP: false, enableLsp: false,
+          toolNames: ["task", "wait", "pstack_agent"], enableMCP: false, enableLsp: false,
         }));
         await initializeExtensions(isolatedSession, { reportSendError: (_action, error) => { throw error; }, reportRuntimeError: (error) => { throw new Error(error.error); } });
         const parentTools = isolatedSession.getEnabledToolNames();
@@ -252,9 +368,8 @@ try {
         assert(itemProperties && typeof itemProperties === "object" && Array.isArray(itemSchema.required));
         const started = performance.now();
         await isolatedSession.prompt(`Call pstack_agent with exactly {"role":"judgment and prose","index":null,"kind":null,"model":null}. This saved role resolves a generated general worker. Then call native task once with context "Write only the assigned marker in your isolated checkout. Do not edit the parent checkout, commit, run tests, spawn tasks, or use output schemas or yield. Return only the assigned final literal." and one tasks item. Use the returned agent, name "${label}Worker", isolated true, and solutionSpace "One new UTF-8 marker file with exact given bytes; no design choices." The task must tell the child to create relative file "${marker}" with exact UTF-8 bytes ${JSON.stringify(expectedBytes)} and finish with exactly "${expectedFinal}". Do not pass model or tools overrides. Wait for the native result. Afterwards say ISOLATION_COMPLETE. The parent has no file-writing tool and must not create the marker itself.`);
+        const results = await isolatedDispatch.collect(isolatedSession, start);
         const elapsedMs = performance.now() - started;
-        const nativeBatches = taskBatches.slice(start);
-        const results = nativeBatches.flatMap(batch => batch.results);
         assert.equal(taskCalls.length, 1);
         assert.equal(descriptorReceipts.length, 1);
         const receipt = descriptorReceipts[0];
@@ -318,7 +433,7 @@ try {
         });
       } catch (error) {
         await writeFile(join(root, "proofs", "native-models-failure.json"), JSON.stringify({
-          case: label, entries: isolatedManager.getEntries(), taskCalls, descriptorReceipts,
+          case: label, entries: isolatedManager.getEntries().map(({ type }) => ({ type })), taskCalls, descriptorReceipts,
           nativeBatches: taskBatches.slice(start), commands,
         }, null, 2) + "\n");
         isolationFailureRecorded = true;
@@ -335,12 +450,18 @@ try {
     const proof = {
       ok: true, cancellationUnchanged: true, recommendedRule, sdkVersion,
       capturedAt: new Date().toISOString(), fixtureOnly: true,
-      producerInputs: await Promise.all(["scripts/smoke-models.ts", "scripts/manifest-digest.ts", "package.json", "bun.lock", "src/extension.ts", "src/models.ts", "src/mode.ts"].map(async path => ({
+      producerInputs: await Promise.all(["scripts/smoke-models.ts", "scripts/manifest-digest.ts", "package.json", "bun.lock", "src/extension.ts", "src/models.ts", "src/mode.ts", "src/history.ts", "src/install.ts", "src/speckit.ts", "skills/setup-pstack/SKILL.md"].map(async path => ({
         path, sha256: path === "package.json" ? manifestDigest(await readFile(join(root, path))) : createHash("sha256").update(await readFile(join(root, path))).digest("hex"),
       }))),
       models: { first: { provider: first.provider, id: first.id, api: first.api }, second: { provider: second.provider, id: second.id, api: second.api } }, isolationCases,
-      limits: ["Authenticated fixture samples only. No accuracy or performance gain is claimed.", "Native checkout isolation is not the Benny Docker security boundary.", "The inputs bind the listed producer and P Stack files, not a complete transitive-source release gate."],
-      nativeBatches: taskBatches.map((batch) => batch.results.map(({ id, agent, task, exitCode, output, resolvedModel }) => ({ id, agent, task, exitCode, output, resolvedModel }))),
+      modelCoverage: sameModel ? "same-model" : "distinct-models",
+      limits: [
+        ...(sameModel ? ["Same-model replay only. Parent model switching and unused concrete pool membership were not exercised."] : []),
+        "Authenticated fixture samples only. No accuracy or performance gain is claimed.",
+        "Native checkout isolation is not the Benny Docker security boundary.",
+        "The inputs bind the listed producer and P Stack files, not a complete transitive-source release gate.",
+      ],
+      nativeBatches: nativeBatches.map(batch => batch.map(({ id, jobId, agent, task, exitCode, output, resolvedModel }) => ({ id, jobId, agent, task, exitCode, output, resolvedModel }))),
     };
     await rm(join(root, "proofs", "native-models-failure.json"), { force: true });
     await writeFile(join(root, "proofs", "native-models.json"), JSON.stringify(proof, null, 2) + "\n");
@@ -348,7 +469,7 @@ try {
   } catch (error) {
     if (!isolationFailureRecorded) {
       await writeFile(join(root, "proofs", "native-models-failure.json"), JSON.stringify({
-        case: "RootModelSmoke", entries: manager.getEntries(), nativeBatches: taskBatches,
+        case: "RootModelSmoke", entries: manager.getEntries().map(({ type }) => ({ type })), nativeBatches: taskBatches,
       }, null, 2) + "\n");
     }
     throw error;
@@ -364,4 +485,5 @@ try {
   if (previousHome === undefined) delete process.env.HOME;
   else process.env.HOME = previousHome;
   refreshDirsFromEnv();
+}
 }
