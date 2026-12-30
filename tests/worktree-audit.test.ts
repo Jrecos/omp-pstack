@@ -159,7 +159,8 @@ describe("worktree-audit", () => {
 		expect(clean!.merged).toBe("YES");
 		expect(clean!.remote).toBe("pushed"); // branch ref equals origin ref
 		expect(clean!.lastChat).not.toBe("-");
-		expect(clean!.bucket).toBe("safe"); // six-day-old chat is outside the four-day window
+		expect(clean!.pr).toBe("unknown");
+		expect(clean!.bucket).toBe("review");
 
 		expect(recent).toBeDefined();
 		expect(recent!.merged).toBe("YES");
@@ -202,7 +203,7 @@ describe("worktree-audit", () => {
 		expect(rows.find((row) => row.worktree === wipWt)!.bucket).toBe("hold-wip");
 		// gh never queries: a local path remote is not a valid repo identity
 		// and the ambient GH_HOST redirect is dropped.
-		for (const row of rows) expect(row.pr).toBe("-");
+		for (const row of rows) expect(row.pr).toBe("unknown");
 		// Nothing executed and nothing leaked through a helper.
 		expect(fired(markFsmonitor)).toBe(false);
 		expect(fired(markCred)).toBe(false);
@@ -332,7 +333,7 @@ describe("worktree-audit", () => {
 		expect(fetchArgLines()).toHaveLength(0);
 		expect(logLines().some((line) => line.startsWith("GH ARGS:"))).toBe(false);
 		expect(warnings.join("\n")).toContain("could not fetch origin/main");
-		for (const row of rows) expect(row.pr).toBe("-");
+		for (const row of rows) expect(row.pr).toBe("unknown");
 	});
 
 
@@ -475,7 +476,7 @@ echo '[{"number":21,"status":"draft","headRef":"feature-clean"},{"number":22,"st
 		]);
 		for (const row of rows) {
 			expect(row.size).toMatch(/^[\d.?]+[KMG]?$/);
-			expect(row.pr).toBe("-"); // gh unavailable/unauthenticated stays best-effort
+			expect(row.pr).toBe("unknown");
 		}
 	});
 });
@@ -525,6 +526,34 @@ function worktreeColumns(stdout: string, worktree: string): string[] {
 }
 
 describe("worktree-audit CLI base selection", () => {
+	test.each(["notes", ".env"])("holds %s even when Git hides untracked files", (file) => {
+		const fixture = auditFixture("main");
+		git(["remote", "add", "origin", "https://github.com/octo/repo.git"], fixture.repo);
+		git(["config", "status.showUntrackedFiles", "no"], fixture.repo);
+		writeFileSync(join(fixture.repo, ".git/info/exclude"), ".env\n");
+		writeFileSync(join(fixture.worktree, file), "owner data");
+		const result = runAuditCli(["-b", "main"], fixture.repo);
+		expect(result.code).toBe(0);
+		const row = worktreeColumns(result.stdout, fixture.worktree);
+		expect(row[2]).toBe("YES");
+		expect(row[3]).toBe("untracked:1");
+		expect(row[5]).toBe("-");
+		expect(row[7]).toBe("hold-wip");
+	});
+
+	test("a failed status read cannot certify a merged worktree as clean", () => {
+		const fixture = auditFixture("main");
+		git(["remote", "add", "origin", "https://github.com/octo/repo.git"], fixture.repo);
+		writeFileSync(git(["rev-parse", "--absolute-git-dir"], fixture.worktree).trim() + "/index", "broken");
+		const result = runAuditCli(["-b", "main"], fixture.repo);
+		expect(result.code).toBe(0);
+		const row = worktreeColumns(result.stdout, fixture.worktree);
+		expect(row[2]).toBe("YES");
+		expect(row[3]).toBe("unknown");
+		expect(row[5]).toBe("-");
+		expect(row[7]).toBe("review");
+	});
+
 	test("main and master fallback select only existing refs", () => {
 		for (const branch of ["main", "master"]) {
 			const fixture = auditFixture(branch);

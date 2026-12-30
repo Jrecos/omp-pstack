@@ -705,7 +705,17 @@
       "source": "pstack/skills/poteto-mode/playbooks/autopilot-stack.md",
       "blob": "2cca41205ce59089b2a61f9691e0f46c572a0e04",
       "target": "skills/poteto-mode/playbooks/autopilot-stack.md",
-      "mode": "100644"
+      "mode": "100644",
+      "adaptation": {
+        "reason": "Use exact base and head tree identities to decide whether a verification verdict survives a restack. Whitespace-insensitive patch IDs can hide changes to strings and indentation.",
+        "verification": {
+          "kind": "omp/cli scenario",
+          "artifacts": [
+            "scripts/check-content.ts",
+            "scripts/smoke-workflow-guidance.ts"
+          ]
+        }
+      }
     },
     {
       "source": "pstack/skills/poteto-mode/playbooks/babysit.md",
