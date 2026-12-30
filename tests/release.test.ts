@@ -82,6 +82,56 @@ describe("releasing a merged pull request", () => {
 		expect(fx.packageVersionAt("main")).toBe("2.0.2");
 	});
 
+	test("an older fix ships a later breaking PR once, even when its squash message claims a patch", () => {
+		const fx = fixture();
+		fx.mergePullRequest({ number: 1, title: "feat: bootstrap" });
+		expect(fx.run({ PR_NUMBER: "1" }).status).toBe(0);
+		fx.mergePullRequest({ number: 2, title: "fix: repair setup" });
+		fx.mergePullRequest({ number: 3, title: "feat: new option" });
+		fx.mergePullRequest({ number: 4, title: "docs: update options", body: "BREAKING CHANGE: remove the old flag", squashMessage: "fix: typo (#2)" });
+		fx.failReleaseCreation(true);
+		expect(fx.run({ PR_NUMBER: "2" }).status).not.toBe(0);
+		expect(fx.tags()).toEqual(["v1.0.0", "v2.0.0"]);
+		fx.failReleaseCreation(false);
+		for (const number of [4, 3, 2, 4]) {
+			expect(fx.run({ PR_NUMBER: String(number) }).status).toBe(0);
+		}
+		expect(fx.releases()).toEqual(["v1.0.0", "v2.0.0", "v2.0.1", "v2.0.2"]);
+		expect(fx.tags().map(tag => parseReleaseRecord(fx.tagMessage(tag))?.pr.number)).toEqual([1, 2, 4, 3]);
+		expect(fx.packageVersionAt("main")).toBe("2.0.2");
+	});
+
+	test("a later fix cannot hide an earlier feature and a queued feature cannot bump twice", () => {
+		const fx = fixture();
+		fx.mergePullRequest({ number: 1, title: "fix: bootstrap" });
+		expect(fx.run({ PR_NUMBER: "1" }).status).toBe(0);
+		const feature = fx.mergePullRequest({ number: 2, title: "feat(cli): add setup" });
+		fx.mergePullRequest({ number: 3, title: "fix: typo" });
+		fx.setAssociatedPulls(feature, [1, 2]);
+		expect(fx.run({ PR_NUMBER: "3" }).status).toBe(0);
+		expect(fx.packageVersionAt("v1.1.0")).toBe("1.1.0");
+		fx.mergePullRequest({ number: 4, title: "fix: another typo", squashMessage: "feat!: misleading subject" });
+		expect(fx.run({ PR_NUMBER: "2" }).status).toBe(0);
+		expect(fx.tags()).toEqual(["v1.0.0", "v1.1.0", "v1.1.1"]);
+	});
+
+	test("missing or mismatched PR evidence blocks a patch without consuming a version", () => {
+		const fx = fixture();
+		fx.mergePullRequest({ number: 1, title: "fix: bootstrap" });
+		expect(fx.run({ PR_NUMBER: "1" }).status).toBe(0);
+		const breaking = fx.mergePullRequest({ number: 2, title: "feat!: remove legacy setup" });
+		fx.mergePullRequest({ number: 3, title: "fix: typo" });
+		for (const associations of [[], [1], [3], [99]]) {
+			fx.setAssociatedPulls(breaking, associations);
+			expect(fx.run({ PR_NUMBER: "3" }).status).not.toBe(0);
+			expect(fx.tags()).toEqual(["v1.0.0"]);
+			expect(fx.releases()).toEqual(["v1.0.0"]);
+		}
+		fx.setAssociatedPulls(breaking, [2]);
+		expect(fx.run({ PR_NUMBER: "3" }).status).toBe(0);
+		expect(fx.tags()).toEqual(["v1.0.0", "v2.0.0"]);
+	});
+
 	test("a rerun of a released pull request reuses its tag without a bump", () => {
 		const fx = fixture();
 		fx.mergePullRequest({ number: 2, title: "feat: add the release workflow" });

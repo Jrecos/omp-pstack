@@ -8,12 +8,14 @@ export interface PullFixture {
 	number: number;
 	title: string;
 	body?: string;
+	squashMessage?: string;
 }
 
 export interface ReleaseFixture {
 	readonly root: string;
 	readonly repo: string;
 	mergePullRequest(pull: PullFixture): string;
+	setAssociatedPulls(sha: string, numbers: number[]): void;
 	pushAnnotatedTag(tag: string, message: string): void;
 	pushUnmanagedTag(tag: string): void;
 	tags(): string[];
@@ -43,6 +45,7 @@ case "\${1:-}" in
       case "$1" in
         --method|-X) method="$2"; shift 2 ;;
         --input) input="$2"; shift 2 ;;
+        --paginate|--slurp) shift ;;
         -*) echo "gh: unsupported flag $1" >&2; exit 1 ;;
         *) path="$1"; shift ;;
       esac
@@ -55,11 +58,15 @@ case "\${1:-}" in
       exit 0
     fi
     case "$path" in
+      repos/*/commits/*/pulls)
+        commit="\${path%/pulls}"
+        cat "$state/associated-\${commit##*/}.json"
+        ;;
       repos/*/pulls/*)
         number="\${path##*/}"
-        if [ "$(cat "$state/pull.number")" != "$number" ]; then echo "gh: Not Found (HTTP 404)" >&2; exit 1; fi
+        if [ ! -f "$state/pull-$number.json" ]; then echo "gh: Not Found (HTTP 404)" >&2; exit 1; fi
         if [ -f "$state/on-pull-fetch" ]; then bash "$state/on-pull-fetch"; fi
-        cat "$state/pull.json"
+        cat "$state/pull-$number.json"
         ;;
       repos/*/releases/tags/*)
         tag="\${path##*/}"
@@ -155,10 +162,15 @@ export function createReleaseFixture(options: { version?: string; files?: Record
 			git(seed, "add", "-A");
 			git(seed, "commit", "-q", "-m", `work for pull request #${pull.number}`);
 			git(seed, "checkout", "-q", "main");
-			git(seed, "merge", "-q", "--no-ff", "-m", `Merge pull request #${pull.number} from ${branch}`, branch);
+			if (pull.squashMessage) {
+				git(seed, "merge", "-q", "--squash", branch);
+				git(seed, "commit", "-q", "-m", pull.squashMessage);
+			} else {
+				git(seed, "merge", "-q", "--no-ff", "-m", `Merge pull request #${pull.number} from ${branch}`, branch);
+			}
 			git(seed, "push", "-q", "origin", "main");
 			const mergeCommitSha = git(seed, "rev-parse", "HEAD");
-			writeFileSync(join(state, "pull.json"), `${JSON.stringify({
+			writeFileSync(join(state, `pull-${pull.number}.json`), `${JSON.stringify({
 				number: pull.number,
 				title: pull.title,
 				body: pull.body ?? "",
@@ -167,8 +179,14 @@ export function createReleaseFixture(options: { version?: string; files?: Record
 				base: { ref: "main" },
 				merge_commit_sha: mergeCommitSha,
 			}, null, 2)}\n`);
-			writeFileSync(join(state, "pull.number"), String(pull.number));
+			this.setAssociatedPulls(mergeCommitSha, [pull.number]);
 			return mergeCommitSha;
+		},
+
+		setAssociatedPulls(sha, numbers) {
+			writeFileSync(join(state, `associated-${sha}.json`), JSON.stringify(numbers.map(number => [{
+				number, merge_commit_sha: sha, base: { ref: "main" }, merged_at: "2026-01-01T00:00:00Z",
+			}])));
 		},
 
 		pushAnnotatedTag(tag, message) {
@@ -251,6 +269,7 @@ export function createReleaseFixture(options: { version?: string; files?: Record
 				stdout: "pipe",
 				stderr: "pipe",
 			});
+			if (result.exitCode === null) throw new Error(`release terminated without an exit code (${result.signalCode})`);
 			return { status: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
 		},
 
