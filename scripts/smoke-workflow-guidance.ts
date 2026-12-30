@@ -265,7 +265,7 @@ try {
     const { session } = await createAgentSession({
       cwd: temporary, authStorage, modelRegistry, model, sessionManager: manager,
       agentRegistry: new AgentRegistry(), deadline: Date.now() + 300_000,
-      settings: Settings.isolated({ "memory.backend": "off", "autolearn.enabled": false, "async.enabled": false }),
+      settings: Settings.isolated({ "memory.backend": "off", "autolearn.enabled": false }),
       extensions: [pstack, (pi) => {
         pi.on("tool_execution_start", (event) => {
           assert.equal(event.toolName, "read", `${scenario.name} may only read`);
@@ -298,6 +298,7 @@ try {
         })(),
         completion.promise,
       ]);
+      await session.waitForRunEnd();
       const response = session.getLastAssistantText();
       assert(response, `${scenario.name} returned no response`);
       const missingReads = scenario.files.filter((file) => !reads.some((args) => {

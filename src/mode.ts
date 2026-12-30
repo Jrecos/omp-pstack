@@ -121,12 +121,27 @@ export function registerMode(pi: ExtensionAPI, anchorFor: (ctx: ExtensionContext
 		const current = replay(ctx);
 		if (current.active && current.source === "native") pi.appendEntry(MODE_ENTRY, { version: 1, active: true });
 	});
+	pi.on("session.compacting", (_event, ctx) => {
+		if (status(ctx)) return {
+			context: ["Retain the user's constraints, decisions and their evidence, unfinished checks, and the decision log path if one exists."],
+		};
+	});
 	pi.registerTool({
 		name: "pstack_mode",
 		label: "P Stack mode",
-		description: "Turn persistent Poteto mode on or off, or inspect this session branch's state. Clear natural-language opt-out requires action off.",
-		parameters: pi.zod.object({ action: pi.zod.enum(["on", "off", "status"]) }),
+		description: "Turn persistent Poteto mode on or off, inspect branch status, or use context for token usage and room before compaction. Clear natural-language opt-out requires action off.",
+		parameters: pi.zod.object({ action: pi.zod.enum(["on", "off", "status", "context"]) }),
 		async execute(_id, { action }, _signal, _update, ctx) {
+			if (action === "context") {
+				const usage = await ctx.getContextBreakdown();
+				if (!usage) return { content: [{ type: "text", text: "Context usage unavailable for this session." }], details: { active: status(ctx) } };
+				const { usedTokens, contextWindow, thresholdTokens, categories } = usage;
+				const details = {
+					active: status(ctx), usedTokens, contextWindow, categories,
+					tokensUntilCompaction: thresholdTokens === undefined ? null : Math.max(0, thresholdTokens - usedTokens),
+				};
+				return { content: [{ type: "text", text: JSON.stringify(details) }], details };
+			}
 			const value = action === "status" ? status(ctx) : set(action === "on", ctx);
 			return { content: [{ type: "text", text: `Poteto mode ${value ? "active" : "inactive"}.` }], details: { active: value } };
 		},

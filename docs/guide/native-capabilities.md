@@ -1,14 +1,21 @@
 # Native capabilities and evidence
 
-OMP 19.3.0 supplies checkout isolation, job controls, diagnostic exports, and session transfer without P Stack wrappers. P Stack adopts these where an existing workflow needs them. The receiving chat still owns the playbook, approved model pool, dispatch, review, and integration.
+OMP 19.9.0 supplies checkout isolation, job controls, diagnostic exports and session transfer. The receiving chat still owns the playbook, approved model pool, dispatch, review and integration.
 
 Main-session worktrees, isolated task workers, transcript forks, and Docker solve different problems. A main worktree separates the active checkout from its source. Each isolated worker separates its own edits from sibling edits. A transcript fork shares cwd. Benny's Docker boundary constrains processes and network access. None replaces the others.
 
 ## What the measurements mean
 
-The [native capability proof](../../proofs/native-capabilities.json) records actual host and SDK 19.3.0 versions, producer inputs, commands, checks, and limitations. The [producer](../../scripts/smoke-native-capabilities.ts) uses generated fixtures rather than real user histories. Its command is `bun scripts/smoke-native-capabilities.ts` from the plugin checkout.
+| Surface | Check | Scope |
+|---|---|---|
+| Standalone OMP 19.9.0, Linux x64 | `PSTACK_COMPILED_OMP="$(command -v omp)" bun scripts/smoke-install.ts` | The standalone binary cold-loads the project plugin installed by the npm CLI. It checks extension tools and a command before plugin dependencies are installed. CI checks the executable digest. |
+| npm CLI and SDK 19.9.0, Bun 1.5.0 | `bun scripts/smoke-install.ts` | Project RPC catalog before and after a session switch, context breakdown and compaction thresholds. `plugin doctor` alone checks the global directory. |
+| Live and parked agents | `bun scripts/smoke-agent-lifecycle.ts` | SDK operations behind `/reload tree`, not a TUI keystroke test. Refreshes live children, parks the oldest idle agent at a limit of one and checks its transcript. |
+| Authenticated task dispatch | [Model proof](../../proofs/native-models.json) | Two rounds on one model plus isolated writes. No cross-family comparison. |
 
-The content gate recomputes listed input hashes and checks the exact SDK pin. It does not authenticate execution or cover the complete transitive input tree. The aggregate digest, SDK package metadata, and host binary details are captured observations, not separately authenticated fields.
+The [native capability proof](../../proofs/native-capabilities.json) records host and SDK 19.9.0 versions, inputs, commands, checks and limitations. Run `bun scripts/smoke-native-capabilities.ts` in the plugin checkout. The [producer](../../scripts/smoke-native-capabilities.ts) uses generated fixtures rather than user histories.
+
+The content gate checks listed input hashes, SDK pins and recorded outcomes. A success flag with missing observations is insufficient. These consistency checks cannot authenticate execution or cover every transitive input.
 
 If the installed host has moved to another release, select the frozen native CLI explicitly with `PSTACK_NATIVE_PROOF_OMP="$PWD/node_modules/.bin/omp" bun scripts/smoke-native-capabilities.ts`. The producer resolves the executable and requires its exact version to match the SDK pin. It does not accept a major/minor-only match.
 
@@ -16,9 +23,11 @@ The headless producer exercises native CLI and SDK operations without model disp
 
 These are individual fixtures, not statistical guarantees. One cancellation duration is not a latency improvement. Zero seeded leaks is not general anonymization accuracy. A schema gate is not worker execution. The filesystem rejected FICLONE, so the worktree fixture used a plain-checkout fallback and did not retain the ignored artifact in the child. It proves tracked-edit independence, not cloning speed or dependency availability.
 
-The producer blocks and counts SDK constructor preconnect hints separately from HTTP requests. On 19.3.0 it records zero preconnect hints, zero model dispatches, zero credential requests, and zero HTTP fetches. Its aggregate checks pass. This fetch guard is not an OS-level network sandbox.
+The producer records zero preconnect hints, model dispatches, credential requests and HTTP fetches. Its fetch guard is not an OS-level network sandbox.
 
-A separate 19.3.0 model smoke passes ten actual tasks. Eight produce exact literal results across Astra and Luna. Two Astra workers produce exact marker bytes in isolated checkouts. Apply-off leaves the entire parent checkout unchanged, and its retained patch applies successfully in a distinct verification worktree. Apply-on produces the exact bytes in the parent without parent write-tool authority. These are ten scoped cases, not an accuracy score. `bun scripts/smoke-models.ts` produces the authenticated report.
+Set both `PSTACK_SMOKE_MODEL` and `PSTACK_SMOKE_SECOND_MODEL` to `openai-codex/gpt-6.3-astra` and run `bun scripts/smoke-models.ts` to reproduce the same-model check. Eight workers return assigned literals. Two write exact marker bytes in isolated checkouts. Apply-off preserves the parent and produces a separately applicable patch. Apply-on integrates the marker without giving the parent a write tool. This checks dispatch and isolation, not model switching.
+
+For a paid or quota-consuming comparison, run `bun scripts/eval-astra.ts` from a checkout with the v1.12.0 commit available. It runs five decisions each on bare OMP, v1.12.0 and the candidate. Both plugin arms invoke Poteto mode. Each sample requires a complete fixture read, the expected answer, model identity and reported usage. Timing excludes installation. Cost is OMP's estimate, not an invoice. This small test does not measure full coding workflows.
 
 The [source port measurement](../../proofs/upstream-port.json) uses `o200k_base`.
 
@@ -75,9 +84,9 @@ The guidance belongs in [Control CLI](../../skills/poteto-mode/references/omp-co
 
 ### 6. Browser target adoption
 
-Adopt only conditional host guidance. Native `action: "targets"` is available through Tern, the relay, or a CDP endpoint, not ordinary local or headless browser mode. Select a page with explicit `app.target` URL or title criteria and confirm an app marker. Never close user-owned tabs.
+In JavaScript eval, use `browser.targets({ app })` with the authorized relay, Tern or CDP connection. Pass the returned `target` to `browser.open({ name, app, target })` and confirm an app marker. Never guess a target or navigate a user tab without authorization.
 
-Defer runtime success until a connected Tern, relay, or CDP host is available. The current proof has no successful target enumeration or selection fixture. Reject a generic target-ID wrapper and any claim that headless Chromium proves this behavior.
+For an independent fixture, use `app: "own"` and `headed: false`. The checked-in native proof does not exercise a live user's browser or establish relay and Tern compatibility.
 
 The guidance belongs in [Control UI](../../skills/poteto-mode/references/omp-control-ui.md).
 
@@ -119,7 +128,11 @@ The receiving chat owns native todo updates and playbook sequencing. Prepared ag
 
 ## Release boundary
 
-The implemented and measured baseline is SDK and CLI 19.3.0. OMP 19 removed the old-API `@oh-my-pi/pi-tui` subpaths, remapping only a few helpers, and refuses to load an extension that imports a removed one, even for types only.
+Target SDK and CLI 19.9.0 together. A passing npm CLI check does not establish that the standalone executable can load the same imports. Recheck both distributions when changing the pins.
+
+`pstack_agent` reports the requested selector, the estimated descriptor effort after the parent cap and the separate ceiling for explicit task hints. The native worker result is the execution evidence. `task.maxEffortByModel` constrains a hint, not a descriptor suffix by itself. With a single model family, omit the cross-family judge rather than reporting a same-family review as independent vendor coverage.
+
+`pstack_mode context` reports categories and remaining room before compaction when OMP supplies a threshold. Active mode asks the compactor to retain decisions and unfinished checks. Keep the decision log separately. For idle background waits use `wait.idleTimeout`, not `wait.watchdog`, which is absent from the 19.9.0 settings registry. Do not assume that enabling prompt-cache fanout makes an unsupported provider route eligible.
 
 The [18.10.3 release notes](https://raw.githubusercontent.com/can1357/oh-my-pi/v18.10.3/packages/coding-agent/CHANGELOG.md) add named-agent soft request budgets, `o200k` tokenizer overrides, and crash restoration with `omp --restore`. They also change compaction and shared prompt-cache behavior.
 

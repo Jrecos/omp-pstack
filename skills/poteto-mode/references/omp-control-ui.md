@@ -28,16 +28,16 @@ Use local browser automation to verify UI behavior with evidence. First reuse th
 
 ## Native OMP Browser Tool
 
-In an OMP session the built-in browser is the first-class harness: `browser.open` a named tab, drive it with the direct helpers (`observe`, `click`, `type`, `fill`, `press`, `scroll`, `select`, `screenshot`, `extract`), and run custom JavaScript through `tab.run`. It launches real Chromium, so screenshots and ARIA snapshots are genuine evidence.
+When browser eval is enabled, read `help://eval/browser` for the active API. In JavaScript eval, open a named tab with `const tab = await browser.open({ name: "probe", app: "own", headed: false, url })`. Set `url` to the local app URL. `"own"` avoids the user's browser and can use WebKit or Chromium. `headed: false` works without a display. Request `app: "chromium"` for managed Chromium. Without `app`, OMP may select a live user session.
 
-- `tab.observe()` maps interactive elements to stable ids; act on `tab.id(...)` handles rather than CSS guessing.
-- `tab.ariaSnapshot()` is the accessibility-snapshot evidence.
-- `tab.run(code)` executes arbitrary JavaScript in the page for probes the helpers do not cover.
-- Close tabs you opened with `browser.close` when done.
+- Use `await tab.observe()` and act on a current element with `await tab.id(id).click()`. Observe again after structural changes.
+- Capture accessibility evidence with `await tab.ariaSnapshot()` and visual evidence with `await tab.screenshot()`.
+- Use `await tab.evaluate(() => document.title)` for page JavaScript. `tab.run` runs outside the page with full Bun, Node and tool access. Never pass it untrusted code.
+- Close only tabs you opened for the probe with `await tab.close()`.
 
 Prefer the native browser over a bespoke Playwright script for a single probe. Reach for a checked-in Playwright/Cypress harness or raw CDP when the repo's own suite, a persistent multi-page flow, or a profile capture needs it.
 
-On OMP 19.3.0, native `action: "targets"` is available only through Tern, the relay, or a CDP endpoint (`app: "http://127.0.0.1:9222"` or the `browser.cdpUrl` setting). Select an existing page with explicit `app.target` URL or title criteria. Verify a stable app marker after selection. Ordinary local or headless browser mode does not support target enumeration. Tern, relay, and CDP target success remain unexercised in the native proof. Do not close user-owned tabs.
+For an authorized existing page, set `app` to `"relay"`, `"tern"` or the CDP endpoint URL. Call `await browser.targets({ app })` and use the returned `target` for the intended page in `await browser.open({ name: "borrowed", app, target })`. Never guess a target. Verify a stable app marker. Do not navigate a borrowed tab without authorization or close a user-owned tab. Report only actions the page performed. Never change page state with a script to simulate success.
 
 The SDK accepts anchored text and diff notes through `ctx.annotations.submit` without UI when `deliver: "none"`. Quote and raw-diff-line mismatches reject. The native proof covers two valid anchors and two rejections, not overlay collection or composer delivery. No current plugin consumer needs another review tool. Defer custom annotation integration and live overlay claims until a concrete caller and a supported TUI are available.
 
@@ -60,7 +60,7 @@ Do not add Playwright as a project dependency just for this probe unless the use
 
 ## Generic CDP Harness
 
-For Electron or a Chromium app launched with `--remote-debugging-port=<port>`, connect over CDP. The native OMP browser can attach to an existing CDP endpoint (`app.cdp_url`); a Playwright script attaching directly looks like:
+For Electron or a Chromium app launched with `--remote-debugging-port=<port>`, connect over CDP. Pass the endpoint as `app: "http://127.0.0.1:<port>"` in OMP. A Playwright script attaching directly looks like:
 
 ```javascript
 import { chromium } from "playwright";

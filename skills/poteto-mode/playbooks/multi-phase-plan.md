@@ -32,14 +32,14 @@ Tests alone are not sufficient verification. A PR is verified only when its unit
 ### Arm the program
 
 - [ ] State the protocol and this plan to the operator, then stop. Start execution only on the operator's explicit go.
-- [ ] Read these from trunk at program start. Re-read them at every tick.
-  - [ ] `git show origin/main:skills/poteto-mode/playbooks/<execution playbook>.md`
-  - [ ] `git show origin/main:skills/swarm/SKILL.md`
-  - [ ] `git show origin/main:<control skill path>`
-  - [ ] `git show origin/main:skills/poteto-mode/playbooks/opening-a-pr.md`
-  - [ ] `git show origin/main:skills/<each other leaf skill the program uses>`
+- [ ] Resolve the installed P Stack package root with the README's `PSTACK_ROOT` resolver. Read these paths relative to that root at program start and at every tick. Do not look for packaged skills on the project's trunk.
+  - [ ] `skills/poteto-mode/playbooks/<execution playbook>.md`
+  - [ ] `skills/swarm/SKILL.md`
+  - [ ] `skills/poteto-mode/references/omp-control-ui.md` or `skills/poteto-mode/references/omp-control-cli.md` for the surface under test
+  - [ ] `skills/poteto-mode/playbooks/opening-a-pr.md`
+  - [ ] `skills/<each other leaf skill the program uses>/SKILL.md`
 - [ ] On the operator's go, arm the hourly audit tick with a native background task sentinel that waits for a supervised 3600-second timer and returns the tick prompt below. Re-arm after each audit. Cancel on stand-down. Native `/loop` bounds total duration, not the interval between ticks. Never leave the cadence to memory.
-- [ ] Use this tick prompt, verbatim. "Re-read the execution playbook from trunk. Audit the operation against it and fix drift in this tick. Probe every active lane and judge progress by side effects only. Stand down a stuck lane and dispatch its replacement now. Then post a short status message to the operator in chat only when the audit found a tracked change that no earlier status message reported, such as a PR opened, a code-ready head, a round launched or closed, a verdict, a merge, a stuck agent and the action taken, a blocker added or cleared, or a decision only the operator can make. Name every such change and nothing else. Do not repeat a table, the merged list, or an unchanged blocker. If the audit found none, end the turn with no reply text. Either way, log this tick's row in your decision trail. The row names the items reported, or none."
+- [ ] Use this tick prompt, verbatim. "Re-read the execution playbook from the installed P Stack package. Audit the operation against it and fix drift in this tick. Probe every active lane and judge progress by side effects only. Stand down a stuck lane and dispatch its replacement now. Then post a short status message to the operator in chat only when the audit found a tracked change that no earlier status message reported, such as a PR opened, a code-ready head, a round launched or closed, a verdict, a merge, a stuck agent and the action taken, a blocker added or cleared, or a decision only the operator can make. Name every such change and nothing else. Do not repeat a table, the merged list, or an unchanged blocker. If the audit found none, end the turn with no reply text. Either way, log this tick's row in your decision trail. The row names the items reported, or none."
 - [ ] On the operator's hold or stand-down, send every owner a zero-writes order at once.
 
 ### Spawn owners
@@ -62,9 +62,9 @@ Tests alone are not sufficient verification. A PR is verified only when its unit
 
 ### Verdict and merge, for every PR
 
-- [ ] A full swarm runs once, at the code-ready head. Another full swarm runs only for new behavior, a redesign, or a large new diff. A rebase, a merge-conflict resolution, or a minor fix gets a single verifier at the new head, and a wording-only change gets none. Run each full swarm per `skills/swarm/SKILL.md`. One gates lane. The ten live lanes from the PR's **Verify, live** block. The perf lane from its **Verify, perf** block. Two or more audit lanes, each with its own focus, that read the diff and the receipts and distrust the PR body. The root audits the receipts in the merge-ready report before the verdict.
-- [ ] Judge every finding by the execution playbook's blocking rule. The verdict is clean when none blocks. A failure on trunk behavior in a lane marked `Regression lane against trunk.` is recorded against trunk and does not block the PR. A new head gets a fresh verdict, except for results that stay valid under the patch-id rule in `playbooks/shipping.md`.
-- [ ] <The merge or handoff rule from the execution playbook, with the patch-id rule from `playbooks/shipping.md`.>
+- [ ] A full swarm runs once, at the code-ready head. Another full swarm runs only for new behavior, a redesign, or a large new diff. For other changes that require a fresh verdict under `playbooks/shipping.md` step 3, use one independent verifier at the new head. Run each full swarm per `skills/swarm/SKILL.md`. One gates lane. The ten live lanes from the PR's **Verify, live** block. The perf lane from its **Verify, perf** block. Two or more audit lanes, each with its own focus, that read the diff and the receipts and distrust the PR body. The root audits the receipts in the merge-ready report before the verdict.
+- [ ] Judge every finding by the execution playbook's blocking rule. The verdict is clean when none blocks. A failure on trunk behavior in a lane marked `Regression lane against trunk.` is recorded against trunk and does not block the PR. A new base or head requires a fresh verdict unless both trees match under `playbooks/shipping.md` step 3.
+- [ ] <The merge or handoff rule from the execution playbook, with the tree checks from `playbooks/shipping.md` step 3.>
 
 ### Boot recipe, for every live lane
 
@@ -127,7 +127,7 @@ Each live lane runs as its own native task agent in its own worktree at the PR h
 
 - [ ] Root's clean verdict at the exact head SHA.
 - [ ] Bugbot triage done.
-- [ ] Owner rebased onto the current parent branch for a stack child, or current trunk for a stack root or independent PR, after the verdict. Patch-id unchanged.
+- [ ] Owner rebased onto the current parent branch for a stack child, or current trunk for a stack root or independent PR, after the verdict. Both tree IDs still match or an independent reviewer passed the new pair.
 - [ ] <The owner squash-merges its own PR under the merge grant, or owners keep dependent PRs stacked and hand the verified PRs to the operator to land bottom-up. After handoff, nobody pushes without the operator's go.>
 
 ## Close the program

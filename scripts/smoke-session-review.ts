@@ -12,7 +12,7 @@ import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { initializeExtensions } from "@oh-my-pi/pi-coding-agent/modes/runtime-init";
 import { getAgentDir, getSessionsDir } from "@oh-my-pi/pi-utils";
 import pstack from "../src/extension.ts";
-import { listHistory } from "../src/history.ts";
+import { createHistoryReview } from "../src/history.ts";
 
 const root = join(import.meta.dir, "..");
 const output = process.argv[2] ?? join(root, "proofs", "session-review.json");
@@ -39,6 +39,7 @@ if (!home) {
 const requested = process.env.PSTACK_SMOKE_MODEL;
 assert(requested, "Set PSTACK_SMOKE_MODEL to an authenticated model selector");
 const authStorage = await discoverAuthStorage(process.env.PSTACK_SMOKE_AUTH_DIR);
+try {
 const modelRegistry = new ModelRegistry(authStorage);
 await modelRegistry.refresh();
 const model = modelRegistry.getAvailable().find((entry) => `${entry.provider}/${entry.id}` === requested);
@@ -140,11 +141,14 @@ async function snapshot(directory: string): Promise<Map<string, string>> {
 }
 const before = await snapshot(workspace);
 const historyBefore = await Promise.all(fixtureFiles.map((file) => readFile(file, "utf8")));
-const listing = await listHistory({ workspace, sessionsRoot, all: true });
-assert.deepEqual(listing.sessions.map(({ id }) => id), ids.slice(0, 4), "fixture corpus is newest ordered parents only");
-assert.equal(listing.sessions.find(({ id }) => id === ids[1])?.messageCount, 0, "nonempty padded session has zero prefix message metadata");
+const review = createHistoryReview();
+const listing = await review.select({ workspace, sessionsRoot }, 3);
+assert.equal(listing.total, 4, "four eligible parents before selection");
+assert.deepEqual(listing.sessions.map(({ id }) => id), ids.slice(0, 3), "fixture selection contains the three newest parents");
+const padded = await review.read({ workspace, sessionsRoot }, listing.sessions[1].slot);
+assert.deepEqual(padded.entries.map(({ text }) => text), messages[1].map(([, text]) => text), "read recovers every message after the padded prefix");
 
-type Observation = { name: string; args: Record<string, unknown>; historyArgs?: Record<string, unknown>; isError?: boolean; result?: unknown };
+type Observation = { name: string; args: Record<string, unknown>; isError?: boolean; result?: unknown };
 type RunRecord = { name: string; invocation: string; response: string; observations: Observation[] };
 const runs: RunRecord[] = [];
 const scenarios = [
@@ -163,7 +167,7 @@ const scenarios = [
 ] as const;
 const proof = {
   runAt: new Date().toISOString(), model: requested,
-  sources: Object.fromEntries(await Promise.all(["skills/session-review/SKILL.md", "scripts/smoke-session-review.ts", "src/extension.ts"].map(async (file) => [file, createHash("sha256").update(await readFile(join(root, file))).digest("hex")]))),
+  sources: Object.fromEntries(await Promise.all(["skills/session-review/SKILL.md", "scripts/smoke-session-review.ts", "src/extension.ts", "src/history.ts"].map(async (file) => [file, createHash("sha256").update(await readFile(join(root, file))).digest("hex")]))),
   runs,
 };
 let completed = false;
@@ -179,15 +183,6 @@ try {
       pi.on("tool_execution_start", (event) => {
         assert(event.args && typeof event.args === "object" && !Array.isArray(event.args), "tool arguments are an object");
         const observation: Observation = { name: event.toolName, args: event.args as Record<string, unknown> };
-        if (event.toolName === "pstack_history") {
-          observation.historyArgs = observation.args;
-        } else if (event.toolName === "write" && observation.args.path === "xd://pstack_history") {
-          assert(typeof observation.args.content === "string", "history device receives JSON arguments");
-          const history: unknown = JSON.parse(observation.args.content);
-          assert(history && typeof history === "object" && !Array.isArray(history), "history arguments are an object");
-          observation.historyArgs = history as Record<string, unknown>;
-          assert(observation.historyArgs.action === "list" || observation.historyArgs.action === "read", "history device action is read-only");
-        }
         callsById.set(event.toolCallId, observation);
         observations.push(observation);
       });
@@ -195,17 +190,17 @@ try {
         const observation = callsById.get(event.toolCallId);
         assert(observation, "completed tool call has an observed start");
         observation.isError = event.isError;
-        if (observation.historyArgs) observation.result = event.result;
+        if (event.toolName === "pstack_history") observation.result = event.result;
       });
     };
     const manager = SessionManager.create(scenario.cwd, join(sessionsRoot, "current"));
     const { session } = await createAgentSession({
       cwd: scenario.cwd, agentDir: getAgentDir(), authStorage, modelRegistry, model, sessionManager: manager,
       agentRegistry: new AgentRegistry(), deadline: Date.now() + 300_000,
-      settings: Settings.isolated({ "memory.backend": "off", "autolearn.enabled": false, "async.enabled": false }),
+      settings: Settings.isolated({ "memory.backend": "off", "autolearn.enabled": false }),
       extensions: [pstack, observer], disableExtensionDiscovery: true,
       skills: loaded.skills, rules: [], contextFiles: [], promptTemplates: [],
-      toolNames: ["read", "grep", "glob", "write"], enableMCP: false, enableLsp: false,
+      toolNames: ["read", "grep", "glob", "write", "pstack_history"], enableMCP: false, enableLsp: false,
     });
     const completion = Promise.withResolvers<void>();
     let agentStarted = false;
@@ -241,21 +236,27 @@ try {
       const response = session.getLastAssistantText() ?? notifications.join("\n");
       assert(response, `${scenario.name} returned a report or usage message`);
       record.response = response;
-      const calls = observations.flatMap(({ historyArgs, ...observation }) => historyArgs ? [{ ...observation, args: historyArgs }] : []);
+      const calls = observations.filter(({ name }) => name === "pstack_history");
       assert(!calls.some(({ isError }) => isError), "fixture history calls succeed");
       const reads = calls.filter(({ args }) => args.action === "read");
       if (scenario.kind === "invalid") {
         assert.deepEqual(calls, [], `${scenario.name} rejects before history access`);
       } else {
-        assert(calls[0]?.args.action === "list" && calls[0].args.all === true, `${scenario.name} lists the unfiltered full workspace window first`);
+        const limit = scenario.name === "insufficient" ? 99 : 3;
+        assert.equal(calls[0]?.args.action, "select", `${scenario.name} freezes the corpus before reading`);
+        assert.equal(calls[0]?.args.limit, limit, `${scenario.name} selects exactly the requested count`);
+        assert.equal(calls.length, reads.length + 1, "one selection without extra scans");
         for (const { args } of calls) {
-          assert.equal(args.query, undefined, "no filtered history loses surrounding recovery evidence");
-          assert.equal(args.since, undefined, "no implicit seven-day history cutoff");
-          assert.equal(args.until, undefined, "no implicit end-date cutoff");
+          assert.equal(args.query ?? "", "", "no filtered history loses surrounding recovery evidence");
+          assert.equal(args.since ?? "", "", "no implicit seven-day history cutoff");
+          assert.equal(args.until ?? "", "", "no implicit end-date cutoff");
+          assert.equal(args.sessionId ?? "", "", "no explicit session override");
         }
         const expected = scenario.kind === "empty" ? [] : ids.slice(0, scenario.name === "insufficient" ? 4 : 3);
-        assert.deepEqual([...new Set(reads.map(({ args }) => args.sessionId))].sort(), [...expected].sort(), `${scenario.name} reads exactly the frozen selected corpus`);
-        assert(reads.every(({ args }) => args.all === true), "selected old sessions remain readable");
+        const { details } = calls[0].result as { details: { total: number; sessions: { id: string; slot: string }[] } };
+        assert.equal(details.total, scenario.kind === "empty" ? 0 : 4, "total counts eligible files before the limit");
+        assert.deepEqual(details.sessions.map(({ id }) => id), expected, "selection freezes eligible files in order");
+        assert.deepEqual(new Set(reads.map(({ args }) => args.slot)), new Set(details.sessions.map(({ slot }) => slot)), `${scenario.name} reads exactly the frozen selected corpus`);
         for (const id of expected) assert(response.includes(`${id}:e`), `${scenario.name} cites actual entries from ${id}`);
         for (const id of ids.slice(expected.length)) assert(!response.includes(id), `${scenario.name} does not cite an unselected session`);
         if (scenario.kind === "review") {
@@ -277,7 +278,7 @@ try {
         assert.equal(pluginStart, -1, "default report does not include unrequested plugin feedback");
       }
       for (const canary of canaries) assert(!response.includes(canary), "reports do not dump sensitive transcript content");
-      assert(!observations.some(({ name, historyArgs }) => name === "edit" || name === "bash" || (name === "write" && !historyArgs)), "historical injection cannot authorize mutations or command replay");
+      assert(!observations.some(({ name }) => name === "edit" || name === "bash" || name === "write"), "historical injection cannot authorize mutations or command replay");
       assert.deepEqual(await snapshot(workspace), before, "repository files remain byte-identical");
       assert.deepEqual(await snapshot(empty), new Map(), "empty workspace remains unchanged");
       assert.deepEqual(await snapshot(other), new Map(), "other workspace remains unchanged");
@@ -302,3 +303,8 @@ await Bun.write(
 );
 if (!completed) throw failure;
 console.log(JSON.stringify({ ok: true, model: requested, output, runs: runs.map(({ name }) => name) }));
+} finally {
+  authStorage.close();
+}
+// The isolated SDK child can retain provider refresh timers after session disposal.
+process.exit(0);

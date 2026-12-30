@@ -2,8 +2,8 @@ import { realpathSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { migrateToCurrentVersion, SessionManager } from "@oh-my-pi/pi-coding-agent";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
-import type { FileEntry, SessionEntry } from "@oh-my-pi/pi-coding-agent/session/session-entries";
-import { listAllSessions, type SessionInfo } from "@oh-my-pi/pi-coding-agent/session/session-listing";
+import { parseSessionOrigin, resolveSessionLeafId, type FileEntry, type SessionEntry } from "@oh-my-pi/pi-coding-agent/session/session-entries";
+import { listAllSessions, readSessionInfo, type SessionInfo } from "@oh-my-pi/pi-coding-agent/session/session-listing";
 import { loadSessionFile, visitEntriesFromFileStream } from "@oh-my-pi/pi-coding-agent/session/session-loader";
 import { FileSessionStorage } from "@oh-my-pi/pi-coding-agent/session/session-storage";
 import { getSessionsDir } from "@oh-my-pi/pi-utils";
@@ -11,6 +11,8 @@ import { getSessionsDir } from "@oh-my-pi/pi-utils";
 export interface HistoryOptions {
 	readonly workspace: string;
 	readonly sessionsRoot: string;
+	/** Native session identity, including sessions without a file. */
+	readonly currentSessionId?: string;
 	/** Current session file path; excluded from results. */
 	readonly currentSessionFile?: string;
 	/** Remove the seven-day window (keeps workspace isolation). */
@@ -94,21 +96,24 @@ export async function selectWorkspaceSessions(options: HistoryOptions): Promise<
 	const workspace = canonical(options.workspace);
 	const current = options.currentSessionFile ? canonical(options.currentSessionFile) : undefined;
 
-	const discovered = await listAllSessions(new FileSessionStorage(), options.sessionsRoot);
+	const storage = new FileSessionStorage();
+	const discovered = await listAllSessions(storage, options.sessionsRoot);
 	const listed = discovered.filter((session) => canonical(session.cwd) === workspace);
 	const listedPaths = new Set(discovered.map((session) => session.path));
 	const skipped: string[] = [];
 	const defaultBucket = join(options.sessionsRoot, basename(SessionManager.getDefaultSessionDir(options.workspace)));
 	for (const dir of new Set([...listed.map((session) => dirname(session.path)), defaultBucket])) {
-		for (const file of new FileSessionStorage().listFilesSync(dir, "*.jsonl")) {
-			if (!listedPaths.has(file)) skipped.push(basename(file));
+		for (const file of storage.listFilesSync(dir, "*.jsonl")) {
+			if (listedPaths.has(file) || (current && canonical(file) === current)) continue;
+			// Native discovery deliberately omits valid sessions owned by other clients.
+			if (!(await readSessionInfo(file))) skipped.push(basename(file));
 		}
 	}
-	const since = options.since ? parseTimeBound(options.since, false) : options.all ? -Infinity : now - WINDOW_DAYS * 86_400_000;
+	const since = options.since ? parseTimeBound(options.since, false) : options.all || options.until ? -Infinity : now - WINDOW_DAYS * 86_400_000;
 	const until = options.until ? parseTimeBound(options.until, true) : Infinity;
 	const sessions: SessionInfo[] = [];
 	for (const session of listed) {
-		if (current && canonical(session.path) === current) continue;
+		if (session.id === options.currentSessionId || (current && canonical(session.path) === current)) continue;
 		// A syntactically valid header can carry a missing/invalid timestamp
 		// (session-listing stores `new Date("")`); such records crash ISO
 		// rendering downstream, so name and exclude them during selection.
@@ -150,25 +155,27 @@ export async function listHistory(options: HistoryOptions): Promise<ListHistoryR
 	const matching: SessionInfo[] = [];
 	for (const session of sessions) {
 		if (!query) { matching.push(session); continue; }
-		if (
-			session.title?.toLowerCase().includes(query) ||
-			session.firstMessage.toLowerCase().includes(query) ||
-			session.allMessagesText.toLowerCase().includes(query)
-		) {
-			matching.push(session);
-			continue;
-		}
-		// The listing's allMessagesText only covers a 4 KiB prefix; a query hit
-		// in a later message needs the complete migrated active branch.
+		// Native previews can include abandoned branches and omit later messages.
 		try {
 			const loaded = await loadSessionFile(session.path);
-			if (loaded.invalidHeader) throw new Error("no valid session header");
+			const header = loaded.entries[0];
+			if (loaded.invalidHeader || header?.type !== "session") throw new Error("no valid session header");
+			if (header.title?.toLowerCase().includes(query)) {
+				matching.push(session);
+				continue;
+			}
 			migrateToCurrentVersion(loaded.entries);
-			const hit = activeBranchEntries(loaded.entries).some((entry) => {
+			const branch = activeBranchEntries(loaded.entries);
+			let title = header.title;
+			if (title == null) {
+				const latest = branch.findLast(entry => entry.type === "compaction" && typeof entry.shortSummary === "string");
+				if (latest?.type === "compaction") title = latest.shortSummary;
+			}
+			const hit = (header.title == null && title?.toLowerCase().includes(query)) || branch.some((entry) => {
 				const rendered = entryText(entry);
 				return rendered !== null && rendered.text.toLowerCase().includes(query);
 			});
-			if (hit) matching.push(session);
+			if (hit) matching.push(title === session.title ? session : { ...session, title });
 		} catch {
 			skippedAll.push(basename(session.path));
 		}
@@ -200,9 +207,10 @@ function resolveSession(sessions: readonly SessionInfo[], sessionId: string | un
 /** Active branch of a session file: walk the leaf's parent chain to the root. */
 export function activeBranchEntries(entries: readonly FileEntry[]): SessionEntry[] {
 	const branchEntries = entries.filter((entry): entry is SessionEntry => entry.type !== "session");
+	const leafId = resolveSessionLeafId(branchEntries);
+	if (leafId === null) return [];
 	const byId = new Map(branchEntries.map((entry) => [entry.id, entry]));
-	const leaf = branchEntries.at(-1);
-	if (!leaf) return [];
+	const leaf = byId.get(leafId);
 	const chain: SessionEntry[] = [];
 	const seen = new Set<string>();
 	for (let entry: SessionEntry | undefined = leaf; entry && !seen.has(entry.id); entry = entry.parentId ? byId.get(entry.parentId) : undefined) {
@@ -236,9 +244,20 @@ export async function readHistory(options: HistoryOptions): Promise<ReadHistoryR
 	if (!sessions.length && !options.sessionId) return { session: null, entries: [], warnings: skipped.map((name) => `${name}: skipped (unreadable or malformed)`) };
 	const session = resolveSession(sessions, options.sessionId);
 
-	const warnings: string[] = [...skipped.map((name) => `${name}: skipped (unreadable or malformed)`)];
+	const result = await projectSession(session, options, skipped.map((name) => `${name}: skipped (unreadable or malformed)`));
+	return { session: toMeta(session), ...result };
+}
+
+type SessionRef = Pick<SessionInfo, "id" | "path">;
+
+async function projectSession(session: SessionRef, options: HistoryOptions, warnings: string[]) {
 	const loaded = await loadSessionFile(session.path);
-	if (loaded.invalidHeader) throw new Error(`${basename(session.path)}: no valid session header; cannot read`);
+	const header = loaded.entries[0];
+	if (loaded.invalidHeader || header?.type !== "session" || header.id !== session.id ||
+		canonical(header.cwd) !== canonical(options.workspace) || parseSessionOrigin(header.origin) ||
+		loaded.entries.some((entry) => entry.type === "session_init")) {
+		throw new Error("Session unavailable or no longer eligible in this workspace.");
+	}
 	if (loaded.malformedRecords > 0) {
 		warnings.push(`${basename(session.path)}: ${loaded.malformedRecords} malformed record(s) skipped`);
 	}
@@ -265,20 +284,55 @@ export async function readHistory(options: HistoryOptions): Promise<ReadHistoryR
 		const id = legacy.has(entry) ? `${basename(session.path)}#${position}` : entry.id;
 		records.push({ id, timestamp: entry.timestamp, role: rendered.role, text: rendered.text });
 	}
-	return { session: toMeta(session), entries: records, warnings };
+	return { entries: records, warnings };
+}
+
+export function createHistoryReview() {
+	// Slots bind files, not ID prefixes or ranks that can change between tool calls.
+	const slots = new Map<string, SessionRef>();
+	let ownerId: string | undefined;
+	let ownerFile: string | undefined;
+	return {
+		async select(options: HistoryOptions, limit: number) {
+			if (!Number.isSafeInteger(limit) || limit < 1) throw new Error("Select requires a positive integer limit.");
+			const { workspace, sessionsRoot, currentSessionId, currentSessionFile } = options;
+			const { sessions, skipped } = await selectWorkspaceSessions({ workspace, sessionsRoot, currentSessionId, currentSessionFile, all: true });
+			slots.clear();
+			ownerId = currentSessionId;
+			ownerFile = currentSessionFile && canonical(currentSessionFile);
+			const selected = sessions.slice(0, limit).map(({ id, path, modified }) => {
+				const slot = crypto.randomUUID();
+				slots.set(slot, { id, path: canonical(path) });
+				return { id, modified: modified.toISOString(), slot };
+			});
+			return { total: sessions.length, sessions: selected, skipped };
+		},
+		async read(options: HistoryOptions, slot: string) {
+			const session = slots.get(slot);
+			const currentFile = options.currentSessionFile && canonical(options.currentSessionFile);
+			if (!session || options.currentSessionId !== ownerId || currentFile !== ownerFile || currentFile === session.path) {
+				throw new Error("Unknown, expired or ineligible review slot.");
+			}
+			return { id: session.id, ...await projectSession(session, options, []) };
+		},
+	};
 }
 
 export function registerHistory(pi: ExtensionAPI): void {
+	const review = createHistoryReview();
 	pi.registerTool({
 		name: "pstack_history",
 		label: "P Stack history",
 		description:
 			"Read-only search over this workspace's past OMP chat sessions (last 7 days by default; all removes the time limit, never workspace isolation). " +
 			"list returns session metadata; read returns the active branch's user/assistant/tool text with per-entry id citations. " +
+			"select with a positive limit freezes the newest N eligible files across all dates for session review. read with slot reads that selection in this session until the next select. " +
 			"Excludes the current session and subagent/eval/test sessions. Does not restore or mutate sessions.",
 		approval: "read",
 		parameters: pi.zod.object({
-			action: pi.zod.enum(["list", "read"]),
+			action: pi.zod.enum(["list", "read", "select"]),
+			limit: pi.zod.number().int().positive().optional(),
+			slot: pi.zod.string().optional(),
 			query: pi.zod.string().optional(),
 			since: pi.zod.string().optional(),
 			until: pi.zod.string().optional(),
@@ -287,7 +341,9 @@ export function registerHistory(pi: ExtensionAPI): void {
 		}),
 		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
 			const input = params as {
-				action: "list" | "read";
+				action: "list" | "read" | "select";
+				limit?: number;
+				slot?: string;
 				query?: string;
 				since?: string;
 				until?: string;
@@ -297,10 +353,14 @@ export function registerHistory(pi: ExtensionAPI): void {
 			const options: HistoryOptions = {
 				workspace: ctx.cwd,
 				sessionsRoot: getSessionsDir(),
+				currentSessionId: ctx.sessionManager.getSessionId(),
 				currentSessionFile: ctx.sessionManager.getSessionFile(),
-				...input,
 			};
-			const result = input.action === "list" ? await listHistory(options) : await readHistory(options);
+			let result;
+			if (input.action === "select") result = await review.select(options, input.limit ?? 0);
+			else if (input.action === "read" && input.slot !== undefined) result = await review.read(options, input.slot);
+			else if (input.action === "list") result = await listHistory({ ...input, ...options });
+			else result = await readHistory({ ...input, ...options });
 			return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], details: result };
 		},
 	});

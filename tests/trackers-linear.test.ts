@@ -8,15 +8,15 @@ import type { TrackerOperationContext } from "../src/trackers/contract.ts";
  * a guessed wall-clock delay. One test needs a short real delay (commented
  * there): the backoff wait is internal state with no observable entry event.
  */
-function gqlServer(handler: () => Response): { url: string; calls: () => number; served: Promise<void>; close: () => Promise<void> } {
+function gqlServer(handler: (request: Request) => Response | Promise<Response>): { url: string; calls: () => number; served: Promise<void>; close: () => Promise<void> } {
   let calls = 0;
   const { promise: served, resolve: markServed } = Promise.withResolvers<void>();
   const server = Bun.serve({
     port: 0,
-    async fetch() {
+    async fetch(request) {
       calls += 1;
       markServed();
-      return handler();
+      return handler(request);
     },
   });
   return { url: `http://localhost:${server.port}/graphql`, calls: () => calls, served, close: () => server.stop(true) };
@@ -32,20 +32,6 @@ function makeTracker(url: string): LinearTracker {
     status: "Intake",
   });
 }
-
-const successBody = Response.json({
-  data: {
-    issue: {
-      id: "ISS-1",
-      identifier: "BEN-1",
-      title: "t",
-      url: "u",
-      state: { id: "S", name: "Intake", type: "unstarted" },
-      labels: { nodes: [] },
-      comments: { nodes: [] },
-    },
-  },
-});
 
 /** Body that sends headers plus one chunk and then stalls forever. */
 function stalledBody(): Response {
@@ -156,11 +142,17 @@ test("an advertised oversized GraphQL body is rejected before any body consumpti
   await fx.close();
 }, 10_000);
 test("a 429 honors a bounded Retry-After and retries on a fresh transport", async () => {
-  const fx = gqlServer(() => (fx.calls() === 1 ? new Response(null, { status: 429, headers: { "retry-after": "0" } }) : successBody));
+  let reads = 0;
+  const fx = gqlServer(async (request) => {
+    const { operationName } = await request.json() as { operationName: string };
+    if (operationName !== "BennyIssue") return Response.json(RESOLVE_RESPONSES[operationName]);
+    if (++reads === 1) return new Response(null, { status: 429, headers: { "retry-after": "0" } });
+    return Response.json({ data: { issue: issueRead() } });
+  });
   const ctx: TrackerOperationContext = { signal: new AbortController().signal, deadline: Date.now() + 10_000 };
   const receipt = await makeTracker(fx.url).read("ISS-1", ctx);
   expect(receipt.id).toBe("ISS-1");
-  expect(fx.calls()).toBe(2);
+  expect(reads).toBe(2);
   await fx.close();
 }, 10_000);
 
@@ -260,16 +252,16 @@ test("a persistently rate-limiting server is capped at the fixed attempt budget 
  * can prove the verification issue query was issued independently.
  */
 function opServer(
-  respond: (operation: string) => unknown,
+  respond: (operation: string, variables: Record<string, unknown>) => unknown,
 ): { url: string; operations: string[]; close: () => Promise<void> } {
   const operations: string[] = [];
   const server = Bun.serve({
     port: 0,
     async fetch(request) {
-      const body = (await request.json()) as { operationName?: string };
+      const body = (await request.json()) as { operationName?: string; variables: Record<string, unknown> };
       const operation = body.operationName ?? "";
       operations.push(operation);
-      return Response.json(respond(operation));
+      return Response.json(respond(operation, body.variables));
     },
   });
   return { url: `http://localhost:${server.port}/graphql`, operations, close: () => server.stop(true) };
@@ -290,6 +282,7 @@ function issueRead(overrides: Record<string, unknown> = {}): Record<string, unkn
     description: "d",
     url: "u",
     state: { id: "S", name: "Intake", type: "unstarted" },
+    team: { id: "TM" },
     project: { id: "PR", name: "P" },
     labels: { nodes: [{ id: "L1", name: "Bug" }, { id: "L3", name: "Intake" }, { id: "L4", name: "Repro" }] },
     comments: { nodes: [] },
@@ -300,6 +293,93 @@ function issueRead(overrides: Record<string, unknown> = {}): Record<string, unkn
 function trackerCtx(): TrackerOperationContext {
   return { signal: new AbortController().signal, deadline: Date.now() + 60_000 };
 }
+
+test("Linear search constrains both dimensions on every page and returns later matches", async () => {
+  const filters: unknown[] = [];
+  const fx = opServer((operation, variables) => {
+    if (operation !== "BennyIssueSearch") return RESOLVE_RESPONSES[operation];
+    filters.push(variables.filter);
+    const more = variables.after !== "next";
+    return { data: { issues: {
+      nodes: [issueRead({ id: more ? "ISS-1" : "ISS-2" })],
+      pageInfo: { hasNextPage: more, endCursor: more ? "next" : null },
+    } } };
+  });
+  try {
+    expect((await makeTracker(fx.url).search("export", trackerCtx())).map((r) => r.id)).toEqual(["ISS-1", "ISS-2"]);
+    for (const filter of filters) expect(filter).toMatchObject({ team: { id: { eq: "TM" } }, project: { id: { eq: "PR" } } });
+  } finally {
+    await fx.close();
+  }
+});
+
+test("Linear search refuses incomplete pages and out-of-scope results", async () => {
+  for (const issues of [
+    { nodes: [], pageInfo: { hasNextPage: true } },
+    { nodes: [] },
+    { nodes: [issueRead({ team: { id: "other" } })], pageInfo: { hasNextPage: false } },
+    { nodes: [issueRead({ project: null })], pageInfo: { hasNextPage: false } },
+  ]) {
+    const fx = opServer((operation) => operation === "BennyIssueSearch" ? { data: { issues } } : RESOLVE_RESPONSES[operation]);
+    try {
+      await expect(makeTracker(fx.url).search("export", trackerCtx())).rejects.toBeInstanceOf(LinearError);
+    } finally {
+      await fx.close();
+    }
+  }
+});
+
+test("Linear recurrence refuses a moved issue before commenting", async () => {
+  for (const override of [{ team: { id: "other" } }, { project: null }, { id: "other" }]) {
+    const fx = opServer((operation) => operation === "BennyIssue" ? { data: { issue: issueRead(override) } } : RESOLVE_RESPONSES[operation]);
+    try {
+      await expect(makeTracker(fx.url).recurrence("act", "ISS-1", "again", trackerCtx())).rejects.toBeInstanceOf(LinearError);
+      expect(fx.operations).not.toContain("BennyCommentCreate");
+    } finally {
+      await fx.close();
+    }
+  }
+});
+
+test("Linear compensation refuses a moved or substituted issue before updating", async () => {
+  for (const drift of [{ team: { id: "other" } }, { project: null }, { id: "ISS-2" }]) {
+    const fx = opServer((op) => op === "BennyIssue" ? { data: { issue: issueRead(drift) } } : RESOLVE_RESPONSES[op] ?? { errors: [{ message: "unexpected update" }] });
+    try {
+      await expect(makeTracker(fx.url).compensate("cancel", "ISS-1", trackerCtx())).rejects.toBeInstanceOf(LinearError);
+      expect(fx.operations).not.toContain("BennyIssueUpdate");
+    } finally {
+      await fx.close();
+    }
+  }
+});
+
+test("Linear compensation requires a successful matching update and scoped canceled readback", async () => {
+  const canceled = { id: "CX", name: "Done", type: "canceled" };
+  for (const [success, id, drift] of [
+    [false, "ISS-1", {}],
+    [true, "ISS-2", {}],
+    [true, "ISS-1", { id: "ISS-2" }],
+    [true, "ISS-1", { project: { id: "other" } }],
+    [true, "ISS-1", { state: { ...canceled, id: "other" } }],
+    [true, "ISS-1", { state: { ...canceled, type: "started" } }],
+  ] as const) {
+    let updated = false;
+    const fx = opServer((op) => {
+      if (op === "BennyIssueUpdate") {
+        updated = true;
+        return { data: { issueUpdate: { success, issue: { id, state: canceled } } } };
+      }
+      if (op === "BennyIssue") return { data: { issue: issueRead(updated ? { state: canceled, ...drift } : {}) } };
+      return RESOLVE_RESPONSES[op];
+    });
+    try {
+      await expect(makeTracker(fx.url).compensate("cancel", "ISS-1", trackerCtx())).rejects.toBeInstanceOf(LinearError);
+      expect(updated).toBe(true);
+    } finally {
+      await fx.close();
+    }
+  }
+});
 
 test("create issues an independent readback and returns the read's receipt, never the mutation echo", async () => {
   // The create echo LIES about the title; verification must re-query and
@@ -340,6 +420,8 @@ test("create fails closed when the independent read does not match the exact tit
 test("verifyCreated (the create-reconcile readback) rejects any omission of title, state, project or a required label", async () => {
   for (const [what, override] of [
     ["title", { title: "OTHER" }],
+    ["source link", { description: "body\n\nSource: wrong\nbenny-run-action: expected" }],
+    ["action marker", { description: "body\n\nSource: correct\nbenny-run-action: expected-extra" }],
     ["state", { state: { id: "S2", name: "Started", type: "started" } }],
     ["project", { project: { id: "OTHER", name: "OTHER" } }],
     ["missing project", { project: null }],
@@ -348,13 +430,13 @@ test("verifyCreated (the create-reconcile readback) rejects any omission of titl
     ["category label", { labels: { nodes: [{ id: "L3", name: "Intake" }, { id: "L4", name: "Repro" }] } }],
   ] as Array<[string, Record<string, unknown>]>) {
     const fx = opServer((operation) => {
-      if (operation === "BennyIssue") return { data: { issue: issueRead(override) } };
+      if (operation === "BennyIssue") return { data: { issue: issueRead({ description: "body\n\nSource: correct\nbenny-run-action: expected", ...override }) } };
       return RESOLVE_RESPONSES[operation] ?? { errors: [{ message: `unknown op ${operation}` }] };
     });
     try {
       const tracker = makeTracker(fx.url);
       const error = await tracker
-        .verifyCreated("ISS-1", { title: "t", category: "bug" }, trackerCtx())
+        .verifyCreated("ISS-1", { title: "t", description: "Source: correct\nbenny-run-action: expected", category: "bug" }, trackerCtx())
         .then(() => null, (caught: unknown) => caught);
       expect(error).toBeInstanceOf(LinearError);
       expect((error as Error).message).toMatch(/readback mismatch/);
@@ -372,7 +454,7 @@ test("verifyCreated returns the verified receipt when the independent read match
   });
   try {
     const tracker = makeTracker(fx.url);
-    const receipt = await tracker.verifyCreated("ISS-1", { title: "t", category: "bug" }, trackerCtx());
+    const receipt = await tracker.verifyCreated("ISS-1", { title: "t", description: "d", category: "bug" }, trackerCtx());
     expect(receipt.verified).toBe(true);
     expect(receipt.id).toBe("ISS-1");
     expect(receipt.observed).toMatchObject({ title: "t", state: "Intake", stateType: "unstarted", project: "P" });

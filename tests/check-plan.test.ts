@@ -96,7 +96,7 @@ Screenshots archived.
 `;
 }
 
-function runPlan(markdown: string): { exitCode: number; stdout: string; stderr: string } {
+function runPlan(markdown: string) {
 	const dir = mkdtempSync(join(tmpdir(), "check-plan-"));
 	try {
 		const file = join(dir, "plan.md");
@@ -142,7 +142,7 @@ function cappedEventJson(): string {
 }
 
 /** Runs the real CLI entrypoint in a subprocess (the only way to exercise its file/stdin readers end to end). */
-function runPstack(args: string[]): { exitCode: number; stdout: string; stderr: string } {
+function runPstack(args: string[]) {
 	const result = Bun.spawnSync(["bun", PSTACK_CLI, ...args], { stdout: "pipe", stderr: "pipe" });
 	return { exitCode: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
 }

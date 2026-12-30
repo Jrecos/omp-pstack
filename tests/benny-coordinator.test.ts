@@ -57,9 +57,9 @@ import {
 	type SetupResult,
 } from "../src/benny.ts";
 import { assertBennyEndpointPolicy } from "../src/benny.ts";
-import { createBennyWorkspace, resolveImageId, WorkspaceBlockError } from "../src/benny-workspace.ts";
+import { bennyResourceRunId, createBennyWorkspace, resolveImageId, WorkspaceBlockError } from "../src/benny-workspace.ts";
 import { createProofRepo, ensureImage, proofConfig, PROOF_IMAGE } from "../scripts/fixtures/benny-workspace/proof.ts";
-import { BennyError, freshOperationsReplies, gitBounded, persistedRunResult, recordCanary, existingFixCredentialScript, retainPublishSnapshot, resumeDraft, freshTerminalResult, trialMediaViolation } from "../src/benny-run.ts";
+import { BennyError, freshOperationsReplies, gitBounded, persistedRunResult, recordCanary, existingFixCredentialScript, retainPublishSnapshot, resumeBenny, resumeDraft, freshTerminalResult, trialMediaViolation } from "../src/benny-run.ts";
 import { MAX_SOCKET_FRAME_BYTES, oversizedFrame, type BennySocket } from "../src/benny-socket.ts";
 import type { BennyRunResult, BennyOutcome } from "../src/benny-run.ts";
 import { bennyExit } from "../src/cli.ts";
@@ -400,6 +400,82 @@ test("canary admission requires both phases before reading configuration", async
 	});
 });
 
+test("a stale recovery scan cannot interrupt a requeued or reclaimed phase", () => {
+	const root = tempRoot("stale-recovery");
+	const db = openRunStore(root);
+	try {
+		openBennyStore(db);
+		admitBennyEvent(db, report("EvStale"), ["triage"], Date.now() + 60_000, bind());
+		const claimed = claimBennyRun(db, bind())!;
+		db.run("UPDATE benny_runs SET owner_pid = NULL, owner_boot = NULL WHERE id = ?", [claimed.id]);
+		db.run("UPDATE runs SET owner_pid = NULL, owner_boot = NULL WHERE id = ?", [claimed.run_id]);
+		const stale = { ...claimed, owner_pid: null, owner_boot: null };
+		expect(reconcileBennyRuns(db)).toEqual([claimed.id]);
+		settleBennyRun(db, stale, "interrupted");
+		expect(persistedRunResult(db, claimed).status).toBe("queued");
+		const reclaimed = claimBennyRun(db, bind())!;
+		expect(reclaimed.id).toBe(claimed.id);
+		settleBennyRun(db, stale, "interrupted");
+		expect(persistedRunResult(db, claimed).status).toBe("running");
+		expect(db.query("SELECT status, owner_pid FROM runs WHERE id = ?").get(claimed.run_id)).toEqual({ status: "running", owner_pid: process.pid });
+	} finally {
+		db.close();
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+test("resume and claim expire only queued work while a past-deadline checkout is running", async () => {
+	const root = tempRoot("resume-expiry");
+	const db = openRunStore(root);
+	try {
+		git(root, "init", "-b", "main");
+		openBennyStore(db);
+		admitBennyEvent(db, report("EvRunning"), ["triage"], Date.now() + 60_000, bind());
+		const owner = claimBennyRun(db, bind())!;
+		db.run("UPDATE benny_runs SET deadline_ms = 0 WHERE id = ?", [owner.id]);
+		const expired = admitBennyEvent(db, report("EvResume", "200.002"), ["triage"], Date.now() - 1, bind()).rows[0]!.run;
+		expect(await resumeBenny(writeBennyConfig(root))).toEqual({ reconciled: 0, resumed: 0, results: [] });
+		expect(persistedRunResult(db, expired).status).toBe("blocked");
+		const next = admitBennyEvent(db, report("EvClaim", "300.003"), ["triage"], Date.now() - 1, bind()).rows[0]!.run;
+		expect(claimBennyRun(db, bind())).toBeNull();
+		expect(persistedRunResult(db, next).status).toBe("blocked");
+		for (const run of [expired, next]) {
+			expect(db.query("SELECT status FROM runs WHERE id = ?").get(run.run_id)).toEqual({ status: "blocked" });
+		}
+		expect(persistedRunResult(db, owner).status).toBe("running");
+		expect(db.query("SELECT status, owner_pid FROM runs WHERE id = ?").get(owner.run_id)).toEqual({ status: "running", owner_pid: process.pid });
+	} finally {
+		db.close();
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+test("an expired duplicate waits for the same-process owner", async () => {
+	const root = tempRoot("expired-duplicate");
+	const db = openRunStore(root);
+	try {
+		const path = writeBennyConfig(root);
+		await enableSocketFixture(root, path);
+		const config = await loadBennyConfig(path);
+		const binding = { ...bind(bennyConfigHash(config), bennyRepoRevision(root)), imageId: await resolveImageId(config.runtime.workspace_image) };
+		openBennyStore(db);
+		const event = report("EvExpired");
+		admitBennyEvent(db, event, ["triage"], Date.now() + 60_000, binding, config);
+		const owner = claimBennyRun(db, binding)!;
+		db.run("UPDATE benny_runs SET deadline_ms = 0 WHERE id = ?", [owner.id]);
+		const outcome = await runBenny(path, {
+			type: "event_callback", event_id: event.eventId, team_id: event.source.teamId, event: { ...event.root, type: "message" },
+		}, {
+			phase: "triage",
+			onAdmitted: () => { setImmediate(() => settleBennyRun(db, owner, "succeeded")); },
+		});
+		expect(outcome.results[0]).toMatchObject({ status: "succeeded", duplicate: true });
+	} finally {
+		db.close();
+		rmSync(root, { recursive: true, force: true });
+	}
+}, 10_000);
+
 test("benny store: phase admission, cross-id dedupe, shared checkout lease, parked checkpoint, dead-owner reconciliation", async () => {
 	const root = tempRoot("store");
 	const db = openRunStore(root);
@@ -486,7 +562,7 @@ test("benny store: phase admission, cross-id dedupe, shared checkout lease, park
 		expect(requeuedRow.diagnostic).toContain("act-1");
 		expect(requeuedRow.diagnostic).toContain("no receipt after dispatch timeout");
 		expect(requeuedRow.diagnostic).toContain("reconcile-only replay");
-		settleBennyRun(db, ambiguous, "interrupted", "test cleanup after reconcile-only assertion");
+		settleBennyRun(db, claimBennyRun(db, bind())!, "interrupted", "test cleanup after reconcile-only assertion");
 
 		// Ambiguous stage without uncertain writes is interrupted, never rerun.
 		const interrupted = abandon(report("Ev3", "300.003"), "triage-tracker", deadPid, "dead-boot");
@@ -501,13 +577,13 @@ test("benny store: phase admission, cross-id dedupe, shared checkout lease, park
 		const admittedRow = db.query("SELECT status, owner_pid FROM benny_runs WHERE id = ?").get(safeAdmitted.id) as RunStateRow;
 		expect(admittedRow.status).toBe("queued");
 		expect(admittedRow.owner_pid).toBeNull();
-		settleBennyRun(db, safeAdmitted, "succeeded");
+		settleBennyRun(db, claimBennyRun(db, bind())!, "succeeded");
 		const safeWait = abandon(report("Ev5", "500.005"), "marker-wait-verdict", deadPid, "dead-boot");
 		expect(reconcileBennyRuns(db)).toEqual([safeWait.id]);
 		const safeWaitRow = db.query("SELECT status, owner_pid FROM benny_runs WHERE id = ?").get(safeWait.id) as RunStateRow;
 		expect(safeWaitRow.status).toBe("queued");
 		expect(safeWaitRow.owner_pid).toBeNull();
-		settleBennyRun(db, safeWait, "succeeded");
+		settleBennyRun(db, claimBennyRun(db, bind())!, "succeeded");
 
 		// A live foreign owner's run is left alone when its recorded incarnation
 		// verifies; a reused pid (same pid, wrong start ticks) must release the
@@ -1787,7 +1863,7 @@ test("dead owner at a continuation stage requeues with a readable continuation; 
 		expect(reconcileBennyRuns(db)).toEqual([resumable.id]);
 		expect(status(resumable.id).status).toBe("queued");
 		expect(status(resumable.id).owner_pid).toBeNull();
-		settleBennyRun(db, resumable, "succeeded");
+		settleBennyRun(db, claimBennyRun(db, bind())!, "succeeded");
 
 		// Done journal but a continuation whose stage does not match the row: interrupted.
 		const mismatched = plant("create", continuationState("verdict", { decision: { category: "bug" }, trackerVerified: true, allowedUserIds: [] }), (row) => {
@@ -2024,13 +2100,13 @@ test("retainPublishSnapshot removes the staged tmp tree on copy failure and on a
 		const parent = join(target, ".omp", "pstack", "state", "benny-publish-source");
 		expect(() => retainPublishSnapshot(target, 1, workspace)).toThrow();
 		expect(readdirSync(parent).filter((name) => name.includes(".tmp-"))).toEqual([]);
-		expect(existsSync(join(parent, "1"))).toBe(false);
+		expect(existsSync(join(parent, bennyResourceRunId(target, 1)))).toBe(false);
 
 		// A signal that is already aborted throws before any copy — the staged
 		// directory is still created first, so the cleanup guarantee applies.
 		expect(() => retainPublishSnapshot(target, 2, workspace, AbortSignal.abort())).toThrow(/aborted/);
 		expect(readdirSync(parent).filter((name) => name.includes(".tmp-"))).toEqual([]);
-		expect(existsSync(join(parent, "2"))).toBe(false);
+		expect(existsSync(join(parent, bennyResourceRunId(target, 2)))).toBe(false);
 
 		// With the source readable again the same call succeeds and, on the
 		// rename, leaves no `.tmp-*` behind (the previous snapshot contract).

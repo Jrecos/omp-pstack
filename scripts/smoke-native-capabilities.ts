@@ -479,13 +479,13 @@ async function produce(temporary: string, omp: string): Promise<void> {
     const authStorage = await AuthStorage.create(":memory:");
     closeAuth = () => authStorage.close();
     const modelRegistry = new ModelRegistry(authStorage, join(profile, "models.yml"), { ignoreLocalModelConfig: true, fetch: denyFetch });
-    const model = modelRegistry.getAll().find(candidate => candidate.provider === "anthropic" && candidate.id === "claude-sonnet-4-5");
+    const model = modelRegistry.getAll().find(candidate => candidate.provider === "openai-codex" && candidate.id === "gpt-6.3-astra");
     assert(model, "Bundled catalog metadata for the auth-free session must be present");
     const modelIdentity = `${model.provider}/${model.id}`;
     const settingsBase = {
       "memory.backend": "off", "autolearn.enabled": false, "compaction.enabled": false,
-      "async.enabled": true, "task.batch": true, "task.isolation.apply": false,
-      "bash.autoBackground.enabled": false, "bash.direnv": "off", "bashInterceptor.enabled": false,
+      "task.batch": true, "task.isolation.apply": false,
+      "bash.direnv": "off", "bashInterceptor.enabled": false,
       "startup.checkUpdate": false, "startup.setupWizard": false,
     };
     for (const enabled of [false, true]) {
@@ -571,9 +571,9 @@ async function produce(temporary: string, omp: string): Promise<void> {
         const finished = join(temporary, "job-finished");
         const command = `${quote(process.execPath)} -e ${quote(`await Bun.write(${JSON.stringify(ready)}, String(process.pid)); console.log("NATIVE_JOB_READY"); await Bun.sleep(15000); await Bun.write(${JSON.stringify(finished)}, "unexpected completion");`)}`;
         const started = performance.now();
-        const result = await bash.execute("native-job", { command, cwd, timeout: 20, async: true });
+        const result = await bash.execute("native-job", { command: `${command} &`, cwd, timeout: 20 });
         jobs.raw.start = result;
-        const nativeJobId = object(object(result.details).async).jobId;
+        const nativeJobId = result.details?.backgroundJobs?.[0]?.id;
         assert(typeof nativeJobId === "string", "Native async result must contain a job id");
         jobId = nativeJobId;
         const readyDeadline = performance.now() + 5_000;

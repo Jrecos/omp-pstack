@@ -1,14 +1,14 @@
 {
   "ok": true,
   "cancellationUnchanged": true,
-  "recommendedRule": "---\ndescription: pstack per-role model choices backed by an explicit approved pool\nalwaysApply: true\n---\n\n# pstack model configuration. `pool:` lists the only approved selectors (concrete provider/id base identities plus `inherit-parent`/`auto` alias permission). A role line lists that role's ordered entries; a missing or empty role line is unconfigured and requires /setup-pstack.\n# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (dispatch without a model override). An alias is only granted when the pool contains the same token. Alias entries in a panel list still count toward its fan-out.\n# The addresses below map role[index] kind to prepared native task agents; dispatch with task agent=<name>.\n<!-- omp-pstack:managed-start -->\npool: openai-codex/gpt-6.2-sol, openai-codex/gpt-6.2-astra, inherit-parent, auto\nfeature, refactoring: openai-codex/gpt-6.2-astra:high\nbug-fix: openai-codex/gpt-6.2-astra:high\nperf-issue: openai-codex/gpt-6.2-astra:high\nhillclimb: openai-codex/gpt-6.2-astra:high\njudgment and prose: openai-codex/gpt-6.2-astra:high\nhardest tasks: openai-codex/gpt-6.2-astra:high\nhow explorer: openai-codex/gpt-6.2-astra:high\nhow explainer: openai-codex/gpt-6.2-astra:high\nwhy investigators: openai-codex/gpt-6.2-astra:high\nwhy synthesizer: openai-codex/gpt-6.2-astra:high\nreflect tooling: openai-codex/gpt-6.2-astra:high\nreflect judgment, divergent, synthesizer: openai-codex/gpt-6.2-astra:high\narena runners: openai-codex/gpt-6.2-astra:high, inherit-parent\narena cross-judge pool: openai-codex/gpt-6.2-astra:high\nswarm workers: openai-codex/gpt-6.2-astra:high\narchitect runners: openai-codex/gpt-6.2-astra:high, inherit-parent\ninterrogate reviewers: openai-codex/gpt-6.2-astra:high, inherit-parent\n\n# feature, refactoring[1] poteto -> omp-pstack-grumpy-ferret-c4361a (openai-codex/gpt-6.2-astra:high)\n# bug-fix[1] poteto -> omp-pstack-grumpy-ferret-c4361a (openai-codex/gpt-6.2-astra:high)\n# perf-issue[1] poteto -> omp-pstack-grumpy-ferret-c4361a (openai-codex/gpt-6.2-astra:high)\n# hillclimb[1] poteto -> omp-pstack-grumpy-ferret-c4361a (openai-codex/gpt-6.2-astra:high)\n# judgment and prose[1] general -> omp-pstack-moody-llama-80e8f9 (openai-codex/gpt-6.2-astra:high)\n# hardest tasks[1] poteto -> omp-pstack-grumpy-ferret-c4361a (openai-codex/gpt-6.2-astra:high)\n# how explorer[1] general -> omp-pstack-moody-llama-80e8f9 (openai-codex/gpt-6.2-astra:high)\n# how explainer[1] general -> omp-pstack-moody-llama-80e8f9 (openai-codex/gpt-6.2-astra:high)\n# why investigators[1] poteto -> omp-pstack-grumpy-ferret-c4361a (openai-codex/gpt-6.2-astra:high)\n# why synthesizer[1] general -> omp-pstack-moody-llama-80e8f9 (openai-codex/gpt-6.2-astra:high)\n# reflect tooling[1] general -> omp-pstack-moody-llama-80e8f9 (openai-codex/gpt-6.2-astra:high)\n# reflect judgment, divergent, synthesizer[1] general -> omp-pstack-moody-llama-80e8f9 (openai-codex/gpt-6.2-astra:high)\n# arena runners[1] poteto -> omp-pstack-grumpy-ferret-c4361a (openai-codex/gpt-6.2-astra:high)\n# arena runners[2] poteto -> omp-pstack-paranoid-weasel-ee2ff9 (inherit-parent)\n# arena cross-judge pool[1] readonly -> omp-pstack-paranoid-hamster-c96c22 (openai-codex/gpt-6.2-astra:high)\n# swarm workers[1] poteto -> omp-pstack-grumpy-ferret-c4361a (openai-codex/gpt-6.2-astra:high)\n# architect runners[1] poteto -> omp-pstack-grumpy-ferret-c4361a (openai-codex/gpt-6.2-astra:high)\n# architect runners[2] poteto -> omp-pstack-paranoid-weasel-ee2ff9 (inherit-parent)\n# interrogate reviewers[1] readonly -> omp-pstack-paranoid-hamster-c96c22 (openai-codex/gpt-6.2-astra:high)\n# interrogate reviewers[2] readonly -> omp-pstack-caffeinated-hamster-f9cfe5 (inherit-parent)\n<!-- omp-pstack:managed-end -->\n",
-  "sdkVersion": "19.3.0",
-  "capturedAt": "2026-12-21T07:39:40.680Z",
+  "recommendedRule": "---\ndescription: pstack per-role model choices backed by an explicit approved pool\nalwaysApply: true\n---\n\n# pstack model configuration. `pool:` lists the only approved selectors (concrete provider/id base identities plus `inherit-parent`/`auto` alias permission). A role line lists that role's ordered entries; a missing or empty role line is unconfigured and requires /setup-pstack.\n# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (dispatch without a model override). An alias is only granted when the pool contains the same token. Alias entries in a panel list still count toward its fan-out.\n# The addresses below map role[index] kind to prepared native task agents; dispatch with task agent=<name>.\n<!-- omp-pstack:managed-start -->\npool: openai-codex/gpt-6.3-astra, inherit-parent, auto\nfeature, refactoring: openai-codex/gpt-6.3-astra:high\nbug-fix: openai-codex/gpt-6.3-astra:high\nperf-issue: openai-codex/gpt-6.3-astra:high\nhillclimb: openai-codex/gpt-6.3-astra:high\njudgment and prose: openai-codex/gpt-6.3-astra:high\nhardest tasks: openai-codex/gpt-6.3-astra:high\nhow explorer: openai-codex/gpt-6.3-astra:high\nhow explainer: openai-codex/gpt-6.3-astra:high\nwhy investigators: openai-codex/gpt-6.3-astra:high\nwhy synthesizer: openai-codex/gpt-6.3-astra:high\nreflect tooling: openai-codex/gpt-6.3-astra:high\nreflect judgment, divergent, synthesizer: openai-codex/gpt-6.3-astra:high\narena runners: openai-codex/gpt-6.3-astra:high, openai-codex/gpt-6.3-astra:high\narena cross-judge pool: openai-codex/gpt-6.3-astra:high\nswarm workers: openai-codex/gpt-6.3-astra:high\narchitect runners: openai-codex/gpt-6.3-astra:high, openai-codex/gpt-6.3-astra:high\ninterrogate reviewers: openai-codex/gpt-6.3-astra:high, openai-codex/gpt-6.3-astra:high\n\n# feature, refactoring[1] poteto -> omp-pstack-feral-penguin-fbbb71 (openai-codex/gpt-6.3-astra:high)\n# bug-fix[1] poteto -> omp-pstack-feral-penguin-fbbb71 (openai-codex/gpt-6.3-astra:high)\n# perf-issue[1] poteto -> omp-pstack-feral-penguin-fbbb71 (openai-codex/gpt-6.3-astra:high)\n# hillclimb[1] poteto -> omp-pstack-feral-penguin-fbbb71 (openai-codex/gpt-6.3-astra:high)\n# judgment and prose[1] general -> omp-pstack-clueless-toad-5d4967 (openai-codex/gpt-6.3-astra:high)\n# hardest tasks[1] poteto -> omp-pstack-feral-penguin-fbbb71 (openai-codex/gpt-6.3-astra:high)\n# how explorer[1] general -> omp-pstack-clueless-toad-5d4967 (openai-codex/gpt-6.3-astra:high)\n# how explainer[1] general -> omp-pstack-clueless-toad-5d4967 (openai-codex/gpt-6.3-astra:high)\n# why investigators[1] poteto -> omp-pstack-feral-penguin-fbbb71 (openai-codex/gpt-6.3-astra:high)\n# why synthesizer[1] general -> omp-pstack-clueless-toad-5d4967 (openai-codex/gpt-6.3-astra:high)\n# reflect tooling[1] general -> omp-pstack-clueless-toad-5d4967 (openai-codex/gpt-6.3-astra:high)\n# reflect judgment, divergent, synthesizer[1] general -> omp-pstack-clueless-toad-5d4967 (openai-codex/gpt-6.3-astra:high)\n# arena runners[1] poteto -> omp-pstack-feral-penguin-fbbb71 (openai-codex/gpt-6.3-astra:high)\n# arena runners[2] poteto -> omp-pstack-feral-penguin-fbbb71 (openai-codex/gpt-6.3-astra:high)\n# arena cross-judge pool[1] readonly -> omp-pstack-stubborn-ferret-343fd5 (openai-codex/gpt-6.3-astra:high)\n# swarm workers[1] poteto -> omp-pstack-feral-penguin-fbbb71 (openai-codex/gpt-6.3-astra:high)\n# architect runners[1] poteto -> omp-pstack-feral-penguin-fbbb71 (openai-codex/gpt-6.3-astra:high)\n# architect runners[2] poteto -> omp-pstack-feral-penguin-fbbb71 (openai-codex/gpt-6.3-astra:high)\n# interrogate reviewers[1] readonly -> omp-pstack-stubborn-ferret-343fd5 (openai-codex/gpt-6.3-astra:high)\n# interrogate reviewers[2] readonly -> omp-pstack-stubborn-ferret-343fd5 (openai-codex/gpt-6.3-astra:high)\n<!-- omp-pstack:managed-end -->\n",
+  "sdkVersion": "19.9.0",
+  "capturedAt": "2026-12-30T03:19:17.165Z",
   "fixtureOnly": true,
   "producerInputs": [
     {
       "path": "scripts/smoke-models.ts",
-      "sha256": "70cc7bc8c09bec98c382d27bdabc8372d2e9ef3e7338aa73ceb5ae945d2320f9"
+      "sha256": "3103e2c7938e94dfb07b9384e807815557a42419fd7008b3bb7d042ab4ab9579"
     },
     {
       "path": "scripts/manifest-digest.ts",
@@ -16,11 +16,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "c03867531db48529a12b7378aba082f39069301dae17b437f54752f78b26e908"
+      "sha256": "fbed8b80caea8c34b76df9b30c7d28c1edadb56b2e0cbf80a8d6e320d41da017"
     },
     {
       "path": "bun.lock",
-      "sha256": "f85b50aaf26710a847af162ff68da4f7b07122554f53e8cf024cbff383ffb547"
+      "sha256": "7c38d1243422bd2c95db90c7a8438343ec4d34675f019a548e7189a885724b35"
     },
     {
       "path": "src/extension.ts",
@@ -28,29 +28,45 @@
     },
     {
       "path": "src/models.ts",
-      "sha256": "8f7348345ed041200aa27ff8ed675c69dea0a52f81798426cbf46207fe1f34e7"
+      "sha256": "354ef98cd59c0c3a5868c1b97d6b8e4d74e9b29706e7ae13e730de063d97dbaa"
     },
     {
       "path": "src/mode.ts",
-      "sha256": "78b3bd2511fb5a6ec402dbc5db5bfebb10c5077c46ee4d358a7ff6d3d1666108"
+      "sha256": "affc44e80308500b846ad6950755100e0aad8eaa900bfdfe4cbb87cadd46d95d"
+    },
+    {
+      "path": "src/history.ts",
+      "sha256": "a671f9466b38e52987ad489111c1159c933a2a0f93c7323a0dc0848b696123cc"
+    },
+    {
+      "path": "src/install.ts",
+      "sha256": "51bc04154ea4ea5d975035771e728962d4b92c12aebb6d0b5a85c42c5e77ceba"
+    },
+    {
+      "path": "src/speckit.ts",
+      "sha256": "65bf9af5b06d6808d0f2e749b032bf89d1dcf83471175dc68703a78a0d5c4607"
+    },
+    {
+      "path": "skills/setup-pstack/SKILL.md",
+      "sha256": "61af586e8721bad60b9c7852315d3ef2ddfda44862258b5add464bc1f155cddf"
     }
   ],
   "models": {
     "first": {
       "provider": "openai-codex",
-      "id": "gpt-6.2-sol",
+      "id": "gpt-6.3-astra",
       "api": "openai-codex-responses"
     },
     "second": {
       "provider": "openai-codex",
-      "id": "gpt-6.2-astra",
+      "id": "gpt-6.3-astra",
       "api": "openai-codex-responses"
     }
   },
   "isolationCases": [
     {
       "name": "ApplyOff",
-      "sdkVersion": "19.3.0",
+      "sdkVersion": "19.9.0",
       "settings": {
         "task.structured": false,
         "task.isolation.enabled": true,
@@ -60,11 +76,12 @@
       },
       "parentModel": {
         "provider": "openai-codex",
-        "id": "gpt-6.2-sol",
+        "id": "gpt-6.3-astra",
         "api": "openai-codex-responses"
       },
       "parentTools": [
         "task",
+        "wait",
         "pstack_agent",
         "pstack_history",
         "pstack_mode",
@@ -81,10 +98,10 @@
       },
       "expectedBytes": "PSTACK_ApplyOff_MARKER\n",
       "expectedFinal": "PSTACK_ApplyOff_ISOLATED",
-      "elapsedMs": 17524.288989000022,
+      "elapsedMs": 14630.307369000002,
       "result": {
         "agent": "omp-pstack-menacing-ferret-2477c1",
-        "resolvedModel": "openai-codex/gpt-6.2-sol:high",
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high",
         "exitCode": 0,
         "output": "PSTACK_ApplyOff_ISOLATED",
         "isolated": true,
@@ -100,7 +117,7 @@
     },
     {
       "name": "ApplyOn",
-      "sdkVersion": "19.3.0",
+      "sdkVersion": "19.9.0",
       "settings": {
         "task.structured": false,
         "task.isolation.enabled": true,
@@ -110,11 +127,12 @@
       },
       "parentModel": {
         "provider": "openai-codex",
-        "id": "gpt-6.2-sol",
+        "id": "gpt-6.3-astra",
         "api": "openai-codex-responses"
       },
       "parentTools": [
         "task",
+        "wait",
         "pstack_agent",
         "pstack_history",
         "pstack_mode",
@@ -131,10 +149,10 @@
       },
       "expectedBytes": "PSTACK_ApplyOn_MARKER\n",
       "expectedFinal": "PSTACK_ApplyOn_ISOLATED",
-      "elapsedMs": 11053.79133799998,
+      "elapsedMs": 14341.640952999995,
       "result": {
         "agent": "omp-pstack-menacing-ferret-2477c1",
-        "resolvedModel": "openai-codex/gpt-6.2-sol:high",
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high",
         "exitCode": 0,
         "output": "PSTACK_ApplyOn_ISOLATED",
         "isolated": true,
@@ -149,7 +167,9 @@
       "independentlyApplied": false
     }
   ],
+  "modelCoverage": "same-model",
   "limits": [
+    "Same-model replay only. Parent model switching and unused concrete pool membership were not exercised.",
     "Authenticated fixture samples only. No accuracy or performance gain is claimed.",
     "Native checkout isolation is not the Benny Docker security boundary.",
     "The inputs bind the listed producer and P Stack files, not a complete transitive-source release gate."
@@ -158,93 +178,103 @@
     [
       {
         "id": "FirstOne",
+        "jobId": "FirstOne",
         "agent": "omp-pstack-caffeinated-hamster-f9cfe5",
-        "task": "Complete assignment thoroughly:\n\nReturn exactly PSTACK_First_INDEX_1.",
+        "task": "Complete assignment thoroughly:\n\nReturn exactly PSTACK_First_INDEX_1",
         "exitCode": 0,
         "output": "PSTACK_First_INDEX_1",
-        "resolvedModel": "openai-codex/gpt-6.2-sol:high"
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high"
       },
       {
         "id": "FirstTwo",
+        "jobId": "FirstTwo",
         "agent": "omp-pstack-caffeinated-hamster-f9cfe5",
-        "task": "Complete assignment thoroughly:\n\nReturn exactly PSTACK_First_INDEX_2.",
+        "task": "Complete assignment thoroughly:\n\nReturn exactly PSTACK_First_INDEX_2",
         "exitCode": 0,
         "output": "PSTACK_First_INDEX_2",
-        "resolvedModel": "openai-codex/gpt-6.2-sol:high"
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high"
       },
       {
         "id": "FirstThree",
-        "agent": "omp-pstack-clueless-raccoon-3ad5b4",
-        "task": "Complete assignment thoroughly:\n\nReturn exactly PSTACK_First_INDEX_3.",
+        "jobId": "FirstThree",
+        "agent": "omp-pstack-spicy-ferret-446459",
+        "task": "Complete assignment thoroughly:\n\nReturn exactly PSTACK_First_INDEX_3",
         "exitCode": 0,
         "output": "PSTACK_First_INDEX_3",
-        "resolvedModel": "openai-codex/gpt-6.2-astra:high"
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high"
       }
     ],
     [
       {
         "id": "FirstArchitect",
+        "jobId": "FirstArchitect",
         "agent": "omp-pstack-paranoid-weasel-ee2ff9",
         "task": "Complete assignment thoroughly:\n\nReturn exactly PSTACK_First_ARCH as your final message.",
         "exitCode": 0,
         "output": "PSTACK_First_ARCH",
-        "resolvedModel": "openai-codex/gpt-6.2-sol:high"
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high"
       }
     ],
     [
       {
         "id": "SecondOne",
+        "jobId": "SecondOne",
         "agent": "omp-pstack-caffeinated-hamster-f9cfe5",
         "task": "Complete assignment thoroughly:\n\nReturn exactly PSTACK_Second_INDEX_1",
         "exitCode": 0,
         "output": "PSTACK_Second_INDEX_1",
-        "resolvedModel": "openai-codex/gpt-6.2-astra:high"
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high"
       },
       {
         "id": "SecondTwo",
+        "jobId": "SecondTwo",
         "agent": "omp-pstack-caffeinated-hamster-f9cfe5",
         "task": "Complete assignment thoroughly:\n\nReturn exactly PSTACK_Second_INDEX_2",
         "exitCode": 0,
         "output": "PSTACK_Second_INDEX_2",
-        "resolvedModel": "openai-codex/gpt-6.2-astra:high"
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high"
       },
       {
         "id": "SecondThree",
-        "agent": "omp-pstack-clueless-raccoon-3ad5b4",
+        "jobId": "SecondThree",
+        "agent": "omp-pstack-spicy-ferret-446459",
         "task": "Complete assignment thoroughly:\n\nReturn exactly PSTACK_Second_INDEX_3",
         "exitCode": 0,
         "output": "PSTACK_Second_INDEX_3",
-        "resolvedModel": "openai-codex/gpt-6.2-astra:high"
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high"
       }
     ],
     [
       {
         "id": "SecondArchitect",
+        "jobId": "SecondArchitect",
         "agent": "omp-pstack-paranoid-weasel-ee2ff9",
         "task": "Complete assignment thoroughly:\n\nReturn exactly PSTACK_Second_ARCH as your final message.",
         "exitCode": 0,
         "output": "PSTACK_Second_ARCH",
-        "resolvedModel": "openai-codex/gpt-6.2-astra:high"
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high"
       }
     ],
     [
       {
         "id": "ApplyOffWorker",
+        "jobId": "ApplyOffWorker",
         "agent": "omp-pstack-menacing-ferret-2477c1",
-        "task": "Complete assignment thoroughly:\n\nCreate relative file \"PSTACK_ApplyOff.txt\" with exact UTF-8 bytes \"PSTACK_ApplyOff_MARKER\\n\" (the final \\n denotes one LF byte). Finish with exactly \"PSTACK_ApplyOff_ISOLATED\".",
+        "task": "Complete assignment thoroughly:\n\nCreate relative file \"PSTACK_ApplyOff.txt\" with exact UTF-8 bytes \"PSTACK_ApplyOff_MARKER\\n\" (one trailing LF). Finish with exactly \"PSTACK_ApplyOff_ISOLATED\".",
         "exitCode": 0,
         "output": "PSTACK_ApplyOff_ISOLATED",
-        "resolvedModel": "openai-codex/gpt-6.2-sol:high"
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high"
       }
     ],
     [
       {
         "id": "ApplyOnWorker",
+        "jobId": "ApplyOnWorker",
         "agent": "omp-pstack-menacing-ferret-2477c1",
-        "task": "Complete assignment thoroughly:\n\nCreate relative file \"PSTACK_ApplyOn.txt\" with exact UTF-8 bytes \"PSTACK_ApplyOn_MARKER\\n\" (a single trailing LF). Finish with exactly \"PSTACK_ApplyOn_ISOLATED\".",
+        "task": "Complete assignment thoroughly:\n\nCreate relative file \"PSTACK_ApplyOn.txt\" with exact UTF-8 bytes \"PSTACK_ApplyOn_MARKER\\n\" (one trailing LF). Finish with exactly \"PSTACK_ApplyOn_ISOLATED\".",
         "exitCode": 0,
         "output": "PSTACK_ApplyOn_ISOLATED",
-        "resolvedModel": "openai-codex/gpt-6.2-sol:high"
+        "resolvedModel": "openai-codex/gpt-6.3-astra:high"
       }
     ]
   ]

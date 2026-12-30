@@ -124,6 +124,7 @@ test("context converges a native invocation into one durable marker and a later 
   const manager = SessionManager.inMemory();
   const handlers = new Map<string, Array<(event: unknown, context: ExtensionContext) => unknown>>();
   const appended: Array<{ type: string; data: unknown }> = [];
+  let inspect: (ctx: ExtensionContext) => Promise<unknown>;
   const api = {
     on(event: string, handler: (event: unknown, context: ExtensionContext) => unknown) {
       handlers.set(event, [...(handlers.get(event) ?? []), handler]);
@@ -132,7 +133,9 @@ test("context converges a native invocation into one durable marker and a later 
       appended.push({ type, data });
       manager.appendCustomEntry(type, data);
     },
-    registerTool() {},
+    registerTool(tool: { execute: (...args: unknown[]) => Promise<unknown> }) {
+      inspect = ctx => tool.execute("inspect", { action: "context" }, undefined, undefined, ctx);
+    },
     logger: { warn() {} },
     zod,
   } as unknown as ExtensionAPI;
@@ -141,6 +144,15 @@ test("context converges a native invocation into one durable marker and a later 
   manager.appendCustomMessageEntry("skill-prompt", "mode body", false, { name: "poteto-mode", path: skill }, "user");
   const observe = handlers.get("context")![0]!;
   const beforeAgentStart = handlers.get("before_agent_start")![0]!;
+  const compact = handlers.get("session.compacting")![0]!;
+  expect(await compact({}, context)).toMatchObject({ context: [expect.stringContaining("decisions")] });
+  for (const [thresholdTokens, remaining] of [[100, 18], [80, 0], [undefined, null]] as const) {
+    const metrics = { ...context, getContextBreakdown: async () => ({
+      usedTokens: 82, contextWindow: 120, categories: [], thresholdTokens, model: undefined, freeTokens: 38, autoCompactBufferTokens: 0,
+    }) };
+    expect(await inspect!(metrics)).toMatchObject({ details: { active: true, usedTokens: 82, tokensUntilCompaction: remaining } });
+  }
+  expect(appended).toHaveLength(0);
 
   await observe(undefined, context);
   await observe(undefined, context);
@@ -154,4 +166,5 @@ test("context converges a native invocation into one durable marker and a later 
   expect(appended).toHaveLength(1);
   expect(replayMode(manager.getBranch(), anchor, () => {})).toBe(false);
   expect(await beforeAgentStart({ systemPrompt: ["HOST"] }, context)).toBeUndefined();
+  expect(await compact({}, context)).toBeUndefined();
 });

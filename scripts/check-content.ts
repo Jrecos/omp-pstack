@@ -4,6 +4,7 @@
 import { readdir, readFile, realpath, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, isAbsolute, join, normalize, relative, sep } from "node:path";
+import { isAlias, MalformedConfigError, parseConfig, ROLES } from "../src/models.ts";
 import { manifestDigest } from "./manifest-digest.ts";
 
 const EXPECTED_HEADER = {
@@ -951,14 +952,269 @@ export async function checkBennyFixtureProof(root: string): Promise<string[]> {
   }
   return found;
 }
-// Listed-input freshness is recomputable metadata, not authenticated execution evidence.
+type Observation = Record<string, unknown>;
+const observed = (value: unknown): value is Observation => typeof value === "object" && value !== null && !Array.isArray(value);
+const textObserved = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
+const digestObserved = (value: unknown) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+const emptyList = (value: unknown) => Array.isArray(value) && value.length === 0;
+const textList = (value: unknown): value is string[] => Array.isArray(value) && value.length > 0 && value.every(textObserved);
+const sameObservation = Bun.deepEquals;
+const sdkPackages = ["pi-coding-agent", "pi-agent-core", "pi-ai", "pi-catalog", "pi-tui", "pi-utils", "pi-natives"];
+
+function passedChecks(value: unknown, names: string) {
+  return observed(value) && names.split(" ").every(key => value[key] === true) && Object.values(value).every(ok => ok === true);
+}
+
+function cliObservation(value: unknown, binary: unknown, code = 0): value is Observation {
+  return observed(value) && textList(value.argv) && value.argv[0] === binary && value.code === code &&
+    value.signal === null && value.timedOut === false && value.overflow === false &&
+    typeof value.stdout === "string" && typeof value.stderr === "string" && textObserved(value.cwd);
+}
+
+function taskSchema(row: Observation, isolated: boolean) {
+  return row.isolatedPresent === isolated && row.solutionSpaceRequired === true && row.modelOverridePresent === false &&
+    row.outputSchemaPresent === false && row.schemaModePresent === false;
+}
+
+function schemaObservations(raw: Observation, plain: boolean, digests: string[]) {
+  if (plain ? raw.taskStructuredExplicitlyOverridden !== false : raw.observedModelDispatches !== 0 || !textObserved(raw.actualModelMetadata)) return false;
+  return Array.isArray(raw.rows) && raw.rows.length === 4 && raw.rows.every((row, i) => {
+    if (!observed(row) || row.isolationEnabled !== (i >= 2) || row.planMode !== (i % 2 === 1) || !taskSchema(row, i === 2)) return false;
+    if (plain) return digestObserved(row.schemaSha256) && row.schemaSha256 === digests[i];
+    if (!observed(row.schema) || !observed(row.schema.properties) || !observed(row.schema.properties.tasks)) return false;
+    const item = row.schema.properties.tasks.items;
+    if (!observed(item) || !observed(item.properties) || !textList(item.required) || !item.required.includes("solutionSpace") ||
+      ("isolated" in item.properties) !== row.isolatedPresent || "model" in item.properties || "outputSchema" in item.properties || "schemaMode" in item.properties) return false;
+    digests.push(createHash("sha256").update(JSON.stringify(row.schema)).digest("hex"));
+    return true;
+  });
+}
+
+function guardResult(result: unknown, command: string, blocked: boolean) {
+  if (!observed(result) || !observed(result.details) || !observed(result.details.trace) ||
+    !Array.isArray(result.content) || !result.content.length || !result.content.every(block =>
+      observed(block) && block.type === "text" && typeof block.text === "string")) return false;
+  const { trace, exitCode } = result.details;
+  return trace.script === command.replace(/^cd \.\.; /, "") && Number.isInteger(trace.status) &&
+    (trace.status !== 0) === blocked && (exitCode ?? 0) === trace.status && (result.isError ?? false) === blocked &&
+    result.content.some(block => /blocked|not in one/i.test(block.text)) === blocked;
+}
+
+function guardObservations(raw: Observation) {
+  const commands = ["git stash push -m native-proof", "git reset --hard HEAD", "git restore tracked.txt",
+    "f() { git reset --hard HEAD; }; f", "result=$(git reset --hard HEAD)", "cd ..; cd repository; git reset --hard HEAD"];
+  const remaining = [new Set(commands), new Set(commands)] as const;
+  if (!Array.isArray(raw.samples) || raw.samples.length !== commands.length * 2 || !digestObserved(raw.beforeUnstage) ||
+    raw.beforeUnstage !== raw.afterUnstage || !guardResult(raw.unstage, "git restore --staged tracked.txt", false) ||
+    !cliObservation(raw.cached, "git") || !sameObservation(raw.cached.argv, ["git", "diff", "--cached", "--name-only"]) ||
+    raw.cached.stdout !== "") return false;
+  for (const sample of raw.samples) {
+    if (!observed(sample) || !textObserved(sample.command) || typeof sample.enabled !== "boolean" ||
+      !remaining[sample.enabled ? 1 : 0].delete(sample.command) || !guardResult(sample.result, sample.command, sample.enabled) ||
+      sample.rejected !== sample.enabled || sample.nativeGuardDiagnostic !== sample.enabled ||
+      !digestObserved(sample.before) || !digestObserved(sample.after) || (sample.before === sample.after) !== sample.enabled) return false;
+  }
+  return true;
+}
+
+function capabilityEvidence(p: Observation): string | undefined {
+  const { host, sdkPackages: packages, checks, privacy, requestGuards: guards, expectedVersion: version, runtime } = p;
+  if (p.version !== 1 || !observed(host) || !textObserved(host.resolvedBinary) || !digestObserved(host.binarySha256) ||
+    host.actualVersion !== version || host.expectedVersion !== version || !cliObservation(host.versionCommand, host.resolvedBinary) ||
+    !sameObservation(host.versionCommand.argv, [host.resolvedBinary, "--version"]) ||
+    !textObserved(host.versionCommand.stdout) || /(?:omp\/|\b)(\d+\.\d+\.\d+(?:-[\w.-]+)?)/.exec(host.versionCommand.stdout)?.[1] !== version ||
+    !observed(runtime) || !textObserved(runtime.bun) || !textObserved(runtime.platform) || !textObserved(runtime.arch)) return "host version observation";
+  if (!observed(packages) || !sdkPackages.every(name => {
+    const pkg = packages[name];
+    return observed(pkg) && pkg.version === version && textObserved(pkg.entry) && textObserved(pkg.manifest);
+  })) return "SDK package observations";
+  if (!passedChecks(checks, "hostVersion sdkVersion noModelDispatch noHttpFetchAttempt sdkResourcesDisposed") ||
+    !emptyList(p.errors) || !emptyList(p.cleanupErrors) || !observed(privacy) || privacy.realHistoriesRead !== false ||
+    privacy.authImportedOrExported !== false || privacy.isolatedChildHome !== true || !observed(guards) ||
+    guards.attemptedModelDispatches !== 0 || guards.credentialRequests !== 0 || guards.blockedFetches !== 0 ||
+    typeof guards.blockedPreconnects !== "number" || !Number.isSafeInteger(guards.blockedPreconnects) || guards.blockedPreconnects < 0) return "fixture guards or cleanup";
+
+  const schemaDigests: string[] = [];
+  type Part = [name: string] | [name: string, evidence: string, checks: string, verify: (raw: Observation) => boolean];
+  const expected: [name: string, parts: Part[]][] = [
+    ["Main-session worktrees", [
+      ["explicit CLI worktree creation", "native-cli", "branchCreated originalHeadUnchanged originalIgnoredArtifactUnchanged originalTrackedFileUnchanged trackedEditIndependent",
+        r => cliObservation(r.command, host.resolvedBinary) && r.branch === "native-proof" && observed(r.before) &&
+          digestObserved(r.before.tracked) && r.before.tracked === r.sourceAfterChildEdit && digestObserved(r.childSha256) &&
+          r.childSha256 !== r.sourceAfterChildEdit && textObserved(r.sourceHead) && r.sourceHead === r.before.head],
+      ["ignored artifact preservation", "native-cli", "cloneOutcomeReported clonedArtifactMatches presentArtifactMatches",
+        r => cliObservation(r.command, host.resolvedBinary) && typeof r.cloneReported === "boolean" && r.fallbackReported === !r.cloneReported &&
+          digestObserved(r.sourceSha256) && r.ignoredArtifactPresent === r.ignoredArtifactPreserved &&
+          (r.ignoredArtifactPreserved === true ? r.childArtifactSha256 === r.sourceSha256 :
+            r.ignoredArtifactPreserved === false && r.fallbackReported && r.childArtifactSha256 === null)],
+      ["automatic main-session worktree"],
+    ]],
+    ["Isolated task workers", [
+      ["session-bound TaskTool isolation gates", "native-sdk-schema", "fourSessionBoundGates isolatedOnlyEnabledNormal noPerCallModelOverride solutionSpaceRequired", r => schemaObservations(r, false, schemaDigests)],
+      ["actual isolated worker execution"],
+    ]],
+    ["Plain task results", [
+      ["default plain task schema", "native-sdk-schema", "fourNativeSchemas noStructuredFieldsByDefault", r => schemaObservations(r, true, schemaDigests)],
+      ["generated-agent plain completion"],
+    ]],
+    ["Forks and terminal launch", [
+      ["persisted transcript fork", "native-sdk-runtime", "cwdUnchanged newFile newIdentity originalBytesUnchanged parentIdentityRecorded",
+        r => textObserved(r.oldId) && textObserved(r.newId) && r.oldId !== r.newId && r.oldId === r.parentSession &&
+          textObserved(r.oldFile) && textObserved(r.newFile) && r.oldFile !== r.newFile && textObserved(r.oldCwd) && r.oldCwd === r.newCwd &&
+          digestObserved(r.sourceSha256Before) && r.sourceSha256Before === r.sourceSha256After],
+      ["terminal fork and openTerminal"],
+    ]],
+    ["Job metadata and cancellation", [
+      ["native bash job inspection and cancellation", "native-sdk-runtime", "cancellationAccepted cancellationSettled completionMarkerAbsent foreignRootCannotInspectOrCancel inspectCommandAndCwd processExited runningMetadata",
+        r => textObserved(r.jobId) && observed(r.terminal) && r.terminal.id === r.jobId && r.terminal.status === "cancelled" &&
+          Number.isFinite(r.terminal.endTime) && observed(r.snapshot) && Array.isArray(r.snapshot.running) &&
+          r.snapshot.running.some(job => observed(job) && job.id === r.jobId && job.status === "running" && job.type === "bash") &&
+          observed(r.inspection) && textObserved(r.command) && r.inspection.command === r.command && r.foreignInspection === null &&
+          r.foreignCancellation === false && r.accepted === true && r.pidAliveAfter === false && r.completionMarkerPresent === false],
+    ]],
+    ["Browser target adoption", [["Tern or relay targets"]]],
+    ["Diagnostic anonymization", [
+      ["fixture transcript anonymization and refusals", "native-cli", "childDirectoryRefused childEventIdsTypesAndRolesRetained eventIdsTypesAndRolesRetained malformedRecordReported noSeededLeaks nonemptyDirectoryRefused parentAndChildExported rawDirectoryRefused refusalContentsUnchanged sourceBytesUnchanged sourceMemberSetUnchanged unreadableChildReported",
+        r => cliObservation(r.command, host.resolvedBinary) && r.syntheticFixture === true && textList(r.exportedMembers) &&
+          r.exportedMembers.filter(path => path.endsWith(".jsonl")).length === 2 && Array.isArray(r.refusals) && r.refusals.length === 3 &&
+          r.refusals.every((refusal, i) => cliObservation(refusal, host.resolvedBinary, 2) && textObserved(refusal.stderr) &&
+            (i === 2 ? /not empty/ : /mix.*raw session transcripts/).test(refusal.stderr)) &&
+          Array.isArray(r.seededLeaks) && r.seededLeaks.length === 3 && r.seededLeaks.every((s, i) => observed(s) && s.seed === i + 1 && s.occurrences === 0) &&
+          observed(r.sourceHashesBefore) && Object.keys(r.sourceHashesBefore).length > 0 && sameObservation(r.sourceHashesBefore, r.sourceHashesAfter) &&
+          Array.isArray(r.sourceMetadata) && r.sourceMetadata.length > 0 && sameObservation(r.sourceMetadata, r.exportMetadata) &&
+          Array.isArray(r.sourceChildMetadata) && r.sourceChildMetadata.length > 0 && sameObservation(r.sourceChildMetadata, r.exportChildMetadata)],
+    ]],
+    ["Session transfer", [
+      ["session pack, unpack, divergence and moved marker", "native-cli", "arrivalRecorded divergenceForks divergentArtifactRetained divergentCopyUnchanged movedChangesOnlyTheCopy movedIdentityAndCwdRetained movedMarkerRecorded movedOriginalEntriesRetained onlySessionAndArtifactMembers packedArtifactHash packedIdCwdAndHost packedOriginalBytes unpackedArtifactRetained unpackedCwdRewritten unpackedIdentityRetained unpackedOriginalEntriesRetained",
+        r => [r.pack, r.unpack, r.divergentUnpack, r.moved].every(command => cliObservation(command, host.resolvedBinary)) &&
+          observed(r.manifest) && r.manifest.omp === version && textObserved(r.sourceId) && r.manifest.id === r.sourceId &&
+          r.sourceId === r.receivedId && r.movedId === r.sourceId && textObserved(r.divergentId) && r.divergentId !== r.sourceId &&
+          r.divergentParent === r.sourceId && digestObserved(r.divergentOriginalSha256Before) && r.divergentOriginalSha256Before === r.divergentOriginalSha256After &&
+          observed(r.before) && digestObserved(r.before.artifact) && r.before.artifact === r.receivedArtifactSha256 && sameObservation(r.before, r.after) &&
+          textObserved(r.sourceCwd) && r.sourceCwd === r.manifest.cwd && r.sourceCwd === r.movedCwd && textObserved(r.receivedCwd) && r.receivedCwd !== r.sourceCwd &&
+          textList(r.originalEntryIds) && sameObservation(r.originalEntryIds, r.receivedOriginalEntryIds) &&
+          sameObservation(r.archiveMembers, ["artifacts/payload.txt", "manifest.json", "session.jsonl"]) && digestObserved(r.archiveSha256) &&
+          observed(r.arrived) && r.arrived.kind === "arrived" && r.arrived.cwd === r.receivedCwd && r.arrived.fromCwd === r.sourceCwd &&
+          observed(r.departed) && r.departed.kind === "departed" && r.departed.to === "fixture-recipient"],
+    ]],
+    ["Annotations", [
+      ["initialized extension annotation submission", "native-sdk-runtime", "diffMismatchRejected diffNormalized headlessContext noTranscriptDelivery textMismatchRejected textNormalized",
+        r => r.hasUI === false && observed(r.text) && r.text.delivered === "none" && observed(r.diff) && r.diff.delivered === "none" &&
+          textObserved(r.textMismatch) && r.textMismatch.includes("no longer matches its quote") &&
+          textObserved(r.diffMismatch) && r.diffMismatch.includes("no longer matches its rawLine") &&
+          Number.isSafeInteger(r.beforeEntries) && r.beforeEntries === r.afterEntries],
+      ["annotation overlay"],
+    ]],
+    ["gitGuard", [["native BashTool gitGuard on and off", "native-sdk-runtime", "guardOffExecutesAndChanges guardOnRefusesAndPreserves onOffPairsExercised safeUnstageAllowed", guardObservations]]],
+  ];
+  if (!Array.isArray(p.proposals) || p.proposals.length !== expected.length) return "proposal inventory";
+  for (const [i, [name, parts]] of expected.entries()) {
+    const proposal = p.proposals[i];
+    if (!observed(proposal) || proposal.id !== i + 1 || proposal.name !== name ||
+      proposal.status !== (parts.some(part => part.length === 1) ? "deferred" : "passed") ||
+      !Array.isArray(proposal.subcapabilities) || proposal.subcapabilities.length !== parts.length) return name;
+    for (const [j, part] of parts.entries()) {
+      const sample = proposal.subcapabilities[j];
+      if (!observed(sample) || sample.name !== part[0] || !textList(sample.limits)) return part[0];
+      if (part.length === 1) {
+        if (sample.evidence !== "unexercised" || sample.status !== "deferred" || !textObserved(sample.reason) ||
+          "checks" in sample || "raw" in sample) return part[0];
+        continue;
+      }
+      if (sample.evidence !== part[1] || !passedChecks(sample.checks, part[2]) || !emptyList(sample.errors) ||
+        !observed(sample.raw) || !part[3](sample.raw)) return part[0];
+      const unavailable = part[0] === "ignored artifact preservation" && sample.raw.ignoredArtifactPreserved === false;
+      if (unavailable ? sample.status !== "unavailable" || !textObserved(sample.unavailable) :
+        sample.status !== "passed" || "unavailable" in sample) return part[0];
+    }
+  }
+}
+
+function modelIdentity(model: unknown) {
+  if (!observed(model) || !textObserved(model.provider) || !textObserved(model.id) || !textObserved(model.api) ||
+    /[\s/:]/.test(model.provider) || /\s/.test(model.id)) return;
+  return `${model.provider}/${model.id}`;
+}
+
+function modelEvidence(p: Observation): string | undefined {
+  if (!observed(p.models) || p.cancellationUnchanged !== true || !textObserved(p.recommendedRule) || !textList(p.limits)) return "setup or cancellation";
+  const first = modelIdentity(p.models.first);
+  const second = modelIdentity(p.models.second);
+  if (!first || !second || p.modelCoverage !== (first === second ? "same-model" : "distinct-models") ||
+    (first === second && (!p.limits.some(limit => /same-model/i.test(limit)) || !sameObservation(p.models.first, p.models.second)))) return "model coverage";
+  let rule;
+  try {
+    rule = parseConfig(p.recommendedRule);
+  } catch (error) {
+    if (error instanceof MalformedConfigError) return "recommended rule";
+    throw error;
+  }
+  const pool = new Set([first, second, "inherit-parent", "auto"]);
+  if (rule.pool.length !== pool.size || !rule.pool.every(member => pool.delete(member))) return "approved pool";
+  let concrete = false;
+  for (const role of ROLES) {
+    const entries = rule.roles[role];
+    if (!entries?.length) return role;
+    for (const entry of entries) {
+      if (isAlias(entry)) continue;
+      if (entry !== `${first}:high` && entry !== `${second}:high`) return role;
+      concrete = true;
+    }
+  }
+  if (!concrete) return "concrete role";
+  const parentTools = ["task", "wait", "pstack_agent", "pstack_history", "pstack_mode", "pstack_models", "pstack_speckit", "report_issue"];
+  const batches = p.nativeBatches;
+  const cases = p.isolationCases;
+  if (!Array.isArray(batches) || batches.length !== 6 || !Array.isArray(cases) || cases.length !== 2) return "batch and isolation inventory";
+  function resultMatches(value: unknown, model: string, output: string): value is Observation {
+    if (!observed(value) || !textObserved(value.agent) || !value.agent.startsWith("omp-pstack-") ||
+      "error" in value || value.exitCode !== 0 || value.output !== output || !textObserved(value.resolvedModel)) return false;
+    return value.resolvedModel === model || (value.resolvedModel.startsWith(`${model}:`) &&
+      /^(off|minimal|low|medium|high|xhigh|max)$/.test(value.resolvedModel.slice(model.length + 1)));
+  }
+  for (const [i, label] of ["First", "Second"].entries()) {
+    const parent = i === 0 ? first : second;
+    const panel = batches[i * 2];
+    const architect = batches[i * 2 + 1];
+    if (!Array.isArray(panel) || panel.length !== 3 || !Array.isArray(architect) || architect.length !== 1) return label;
+    for (const [j, suffix] of ["One", "Two", "Three", "Architect"].entries()) {
+      const result = j === 3 ? architect[0] : panel[j];
+      const output = `PSTACK_${label}_${j === 3 ? "ARCH" : `INDEX_${j + 1}`}`;
+      if (!resultMatches(result, j === 2 ? second : parent, output) || result.id !== label + suffix ||
+        !textObserved(result.task) || !result.task.includes(output)) return label + suffix;
+    }
+  }
+  for (const [i, label] of ["ApplyOff", "ApplyOn"].entries()) {
+    const sample = cases[i];
+    const apply = i === 1;
+    const batch = batches[4 + i];
+    const output = `PSTACK_${label}_ISOLATED`;
+    const bytes = `PSTACK_${label}_MARKER\n`;
+    if (!observed(sample) || sample.name !== label || sample.sdkVersion !== p.sdkVersion || !sameObservation(sample.parentModel, p.models.first) ||
+      typeof sample.elapsedMs !== "number" || !Number.isFinite(sample.elapsedMs) || sample.elapsedMs < 0 ||
+      !textList(sample.parentTools) || sample.parentTools.length !== parentTools.length ||
+      !sameObservation(new Set(sample.parentTools), new Set(parentTools)) ||
+      !observed(sample.settings) || sample.settings["task.structured"] !== false || sample.settings["task.isolation.enabled"] !== true ||
+      sample.settings["task.isolation.apply"] !== apply || sample.settings["task.isolation.merge"] !== "patch" || sample.settings["isolation.backend"] !== "rcopy" ||
+      !observed(sample.schema) || !taskSchema(sample.schema, true) || sample.parentMarkerPresent !== apply || sample.independentlyApplied !== !apply ||
+      sample.expectedBytes !== bytes || sample.verifiedBytes !== bytes || sample.expectedFinal !== output ||
+      !observed(sample.retainedPatch) || !digestObserved(sample.retainedPatch.sha256) || typeof sample.retainedPatch.bytes !== "number" ||
+      !Number.isSafeInteger(sample.retainedPatch.bytes) || sample.retainedPatch.bytes <= 0 ||
+      !resultMatches(sample.result, first, output) || sample.result.isolated !== true || sample.result.hasRootChanges !== true ||
+      !Array.isArray(batch) || batch.length !== 1 || !resultMatches(batch[0], first, output) || batch[0].id !== `${label}Worker` ||
+      !textObserved(batch[0].task) || !batch[0].task.includes(output) || batch[0].agent !== sample.result.agent ||
+      batch[0].resolvedModel !== sample.result.resolvedModel) return label;
+  }
+}
+
+// Recomputable freshness and internally consistent observations do not authenticate execution.
 export async function checkNativeFixtureProofs(root: string): Promise<string[]> {
   const found: string[] = [];
-  const sdkPackages = ["pi-coding-agent", "pi-agent-core", "pi-ai", "pi-catalog", "pi-tui", "pi-utils", "pi-natives"];
   for (const name of ["capabilities", "models"] as const) {
     const label = `proofs/native-${name}.json`;
     const required = ["package.json", "bun.lock", "scripts/manifest-digest.ts", name === "models" ? "scripts/smoke-models.ts" : "scripts/smoke-native-capabilities.ts"];
-    if (name === "models") required.push("src/extension.ts", "src/models.ts", "src/mode.ts");
+    if (name === "models") required.push("src/extension.ts", "src/models.ts", "src/mode.ts", "src/history.ts", "src/install.ts", "src/speckit.ts", "skills/setup-pstack/SKILL.md");
+    else required.push(...sdkPackages.map(pkg => `sdk/${pkg}/package.json`), "sdk/pi-coding-agent/src/sdk.ts");
     const start = found.length;
     let proof: unknown;
     try {
@@ -1050,9 +1306,23 @@ export async function checkNativeFixtureProofs(root: string): Promise<string[]> 
     } catch (e) {
       found.push(`${label}: [version] cannot read the package.json SDK pin (${e})`);
     }
+    const missing = !textObserved(p.capturedAt) || !Number.isFinite(Date.parse(p.capturedAt)) || !textList(p.limits) ? "capture metadata" :
+      name === "models" ? modelEvidence(p) : capabilityEvidence(p);
+    if (missing) found.push(`${label}: [evidence] invalid or missing ${missing}`);
+    if (name === "capabilities") {
+      const digest = createHash("sha256");
+      for (const { path, sha256 } of inputs.sort((a, b) => a.path.localeCompare(b.path))) digest.update(`${path}\0${sha256}\n`);
+      if (p.producerDigest !== digest.digest("hex")) found.push(`${label}: [evidence] inconsistent producer digest`);
+    }
     for (const input of resolved) {
       try {
         const bytes = await readFile(input.file);
+        if (name === "capabilities" && input.path.startsWith("sdk/") && input.path.endsWith("/package.json")) {
+          const pkg: unknown = JSON.parse(bytes.toString());
+          if (!observed(pkg) || pkg.name !== `@oh-my-pi/${input.path.split("/")[1]}` || pkg.version !== p.expectedVersion) {
+            found.push(`${label}: [version] SDK manifest does not match the reported package (${input.path})`);
+          }
+        }
         const actual = input.path === "package.json" ? manifestDigest(bytes) : createHash("sha256").update(bytes).digest("hex");
         if (actual !== input.sha256) found.push(`${label}: [hash] stale producer input ${input.path}; rerun its fixture producer`);
       } catch (e) {
@@ -1077,7 +1347,7 @@ async function main(): Promise<void> {
   } else {
     checkHeader(inv);
     const digest = inventoryDigest(inv.files);
-    const pinnedDigest = "a6689f8182754a60eaa5714e4cdc6f661edb9532f7c37d761d9f5397835ba575";
+    const pinnedDigest = "92107998ef8935f58a44f2af4fa8381edef26f438855b4bad106d6f16c97101e";
     if (digest !== pinnedDigest) {
       fail(`upstream.json: pinned integrity digest mismatch (computed ${digest}, pinned ${pinnedDigest}) — source rows, targets, modes, or adaptation verification metadata (kind/artifacts) were changed without repinning`);
     }

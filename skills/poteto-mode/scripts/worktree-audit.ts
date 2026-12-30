@@ -193,10 +193,8 @@ export function parseGithubSlug(url: string): string | undefined {
 }
 
 /** Unknown inventory is never an empty successful query. */
-function fetchPrs(repo: string, gitE: Record<string, string>, ghE: Record<string, string>, scratch: string): PrRecord[] | null {
-	const url = remoteOriginUrl(repo, gitE);
-	const slug = url ? parseGithubSlug(url) : undefined;
-	if (!slug) return [];
+function fetchPrs(slug: string | undefined, gitE: Record<string, string>, ghE: Record<string, string>, scratch: string): PrRecord[] | null {
+	if (!slug) return null;
 	const originRepo = join(scratch, "origin-query");
 	mkdirSync(originRepo);
 	const originReady = git(["init", "-q"], originRepo, gitE).code === 0
@@ -357,10 +355,10 @@ export function auditWorktrees(options: AuditOptions): AuditReport {
 		// Unknown inventory (null) is never an empty list: pr renders
 		// "unknown" and no worktree can be classified safe/prunable on
 		// missing evidence.
-		const prs = fetchPrs(repo, gitE, ghE, scratch);
-		if (prs === null) warnings.push("warn: forge PR inventory unavailable; PR column is unknown and no worktree is marked safe");
 		const url = remoteOriginUrl(repo, gitE);
 		const slug = url ? parseGithubSlug(url) : undefined;
+		const prs = fetchPrs(slug, gitE, ghE, scratch);
+		if (prs === null) warnings.push("warn: forge PR inventory unavailable; PR column is unknown and no worktree is marked safe");
 		const selected = selectBase(options.base, repo, slug, scratch, gitE);
 		let fetchedTip = selected?.remoteRef && slug ? fetchBase(slug, selected.remoteRef, scratch, gitE) : undefined;
 		let mergeCwd = repo;
@@ -397,11 +395,14 @@ export function auditWorktrees(options: AuditOptions): AuditReport {
 			const merged: AuditRow["merged"] = !mergeTarget ? "unknown"
 				: head && git(["merge-base", "--is-ancestor", head, mergeTarget], mergeCwd, gitE).code === 0 ? "YES" : "no";
 
-			// Distinguish real WIP (tracked edits) from disposable untracked scratch.
-			const entries = git(["-C", wt, "status", "--porcelain=v1", "-z"], repo, gitE).stdout.split("\0").filter(Boolean);
-			const untracked = entries.filter((e) => e.startsWith("??")).length;
+			const status = git(["-C", wt, "status", "--porcelain=v1", "-z", "--no-renames",
+				"--untracked-files=normal", "--ignored", "--ignore-submodules=none"], repo, gitE);
+			const entries = status.stdout.split("\0").filter(Boolean);
+			let untracked = 0;
+			for (const entry of entries) if (entry.startsWith("?? ") || entry.startsWith("!! ")) untracked++;
 			const tracked = entries.length - untracked;
-			const dirty = entries.length === 0 ? "clean" : tracked > 0 ? `wip:${tracked}` : `scratch:${untracked}`;
+			const dirty = status.code !== 0 ? "unknown" : entries.length === 0 ? "clean"
+				: [tracked && `wip:${tracked}`, untracked && `untracked:${untracked}`].filter(Boolean).join(",");
 
 			const branch = git(["-C", wt, "symbolic-ref", "--quiet", "--short", "HEAD"], repo, gitE).stdout.trim();
 			let remote: string;
@@ -426,7 +427,8 @@ export function auditWorktrees(options: AuditOptions): AuditReport {
 			const recent = chat > 0 && (now - chat) / DAY_MS <= RECENT_CHAT_DAYS;
 
 			let bucket: string;
-			if (dirty.startsWith("wip:")) bucket = "hold-wip";
+			if (dirty === "unknown") bucket = "review";
+			else if (dirty !== "clean") bucket = "hold-wip";
 			else if (/\/(OPEN|DRAFT)$/.test(pr)) bucket = "hold-open-pr";
 			else if (recent) bucket = "verify-recent-chat";
 			// Unknown PR inventory can never be safe/prunable: the human reviews.

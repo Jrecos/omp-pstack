@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { refreshDirsFromEnv } from "@oh-my-pi/pi-utils";
 import { createBennyActions, ActionFailure, CanceledStateMissingError, gitCredentialHelperScript, readBoundedJsonObject, rootDigest, spawnBoundedChild, type BennyActions } from "../src/benny-actions.ts";
+import { bennyResourceRunId } from "../src/benny-workspace.ts";
 import { parseBennyConfig } from "../src/benny.ts";
 import { opsTracker, reproduceMentionSet, resumeDraft, resumePostWindow, resumeTriageWrite, routeMentionAllowlist, runTriage, triageTracker } from "../src/benny-run.ts";
 import { actionId, admitBennyEvent, BennyJournal, claimBennyRun, continuationState, openBennyStore, settleBennyRun } from "../src/benny.ts";
@@ -157,6 +158,34 @@ function installDockerShim(listOutput = ""): void {
     rmSync(dir, { recursive: true, force: true });
   });
 }
+test("Benny builds its own system prompt despite ambient workspace instructions", () => {
+  const home = mkdtempSync(join(tmpdir(), "benny-prompt-"));
+  cleanupStack.push(() => rmSync(home, { recursive: true, force: true }));
+  const agent = join(home, "profile");
+  mkdirSync(agent, { mode: 0o700 });
+  mkdirSync(join(home, ".omp"), { mode: 0o700 });
+  writeFileSync(join(home, ".omp", "SYSTEM.md"), "UNTRUSTED_SYSTEM_SENTINEL");
+  writeFileSync(join(home, ".omp", "APPEND_SYSTEM.md"), "UNTRUSTED_APPEND_SENTINEL");
+  writeFileSync(join(agent, "models.yml"), "providers:\n  openai-codex:\n    apiKey: fixture-offline\n    models:\n      - id: gpt-6.3-astra\n");
+  const child = Bun.spawnSync([process.execPath, "--no-env-file", "-e", `
+    import { ModelRegistry } from "@oh-my-pi/pi-coding-agent";
+    import { openBennySession } from "./src/benny.ts";
+    globalThis.fetch = () => Promise.reject(new Error("offline"));
+    const refresh = ModelRegistry.prototype.refresh;
+    ModelRegistry.prototype.refresh = function() { return refresh.call(this, "offline"); };
+    const opened = await openBennySession({ cwd: process.env.HOME, model: "openai-codex/gpt-6.3-astra", deadline: Date.now() + 10000 });
+    try { console.log(opened.session.systemPrompt.join("\\n")); }
+    finally { await opened.dispose(); }
+  `], {
+    cwd: join(import.meta.dir, ".."),
+    env: { HOME: home, PI_CODING_AGENT_DIR: agent, PATH: process.env.PATH },
+    stdout: "pipe", stderr: "pipe", timeout: 15_000,
+  });
+  expect(child.exitCode, child.stderr.toString()).toBe(0);
+  expect(child.stdout.toString()).toContain("You are Benny");
+  expect(child.stdout.toString()).not.toContain("UNTRUSTED_");
+}, 20_000);
+
 test("construction binds both Slack tokens to the admitted team and the configured source channel", async () => {
   const fx = await start();
   fx.slack.authTeam = "T_OTHER";
@@ -452,6 +481,15 @@ test("definite Slack rejection is not-delivered and the caller compensates a cre
   expect(fx.linear.issues()[0]!.state.name).toBe("Canceled");
 });
 
+test("Linear compensation cannot mask a substituted update ID with a canceled readback", async () => {
+  const fx = await start();
+  const actions = await makeActions(fx);
+  const issue = await actions.trackerCreate("create", { title: "Crash", description: "details", category: "bug" });
+  fx.linear.substituteUpdateId();
+  await expect(actions.trackerCompensate("cancel", issue.id)).rejects.toMatchObject({ certainty: "uncertain" });
+  expect(fx.linear.issues()[0]!.state.name).toBe("Canceled");
+});
+
 test("Linear resolution, dedupe search, recurrence-only updates and canceled-state gating", async () => {
   const fx = await start();
   const actions = await makeActions(fx);
@@ -473,6 +511,157 @@ test("Linear resolution, dedupe search, recurrence-only updates and canceled-sta
   await expect(actions.trackerResolve()).rejects.toBeInstanceOf(CanceledStateMissingError);
   await expect(actions.trackerCreate("lin-3", { title: "no cancel state", description: "x", category: "bug" })).rejects.toBeInstanceOf(CanceledStateMissingError);
   expect(fx.linear.issues()).toHaveLength(1);
+});
+
+test("Benny journal requires a pending intent and a verified receipt before advancing a continuation", async () => {
+  const { journal, db } = resumeDeps(await start(), "invalid-receipt");
+  const receipt: RemoteReceipt = { id: "ISS-1", verified: true, observed: {} };
+  const checkpoint = { stage: "create", state: "{}" } as const;
+  expect(() => journal.complete("absent", receipt, checkpoint)).toThrow();
+  journal.begin("intent", "tracker.create", {});
+  for (const invalid of [{ verified: false }, { id: " " }, { observed: [] }]) {
+    expect(() => journal.complete("intent", { ...receipt, ...invalid } as RemoteReceipt, checkpoint)).toThrow();
+  }
+  expect(journal.peek?.("intent")?.state).toBe("open");
+  expect(db.query("SELECT stage FROM benny_runs").get()).not.toEqual({ stage: "create" });
+  journal.complete("intent", receipt);
+  expect(() => journal.complete("intent", { ...receipt, id: "ISS-2" }, checkpoint)).toThrow();
+  expect(journal.peek?.("intent")?.receipt?.id).toBe("ISS-1");
+  db.run("UPDATE benny_journal SET receipt = '{}'");
+  expect(() => journal.peek?.("intent")).toThrow();
+  expect(() => journal.begin("intent", "tracker.create", {})).toThrow();
+});
+
+test("Linear create replay isolates checkout and profile, and refuses duplicate markers", async () => {
+  const fx = await start();
+  const cwd = await mkdtemp(join(tmpdir(), "linear-replay-"));
+  const input = { title: "same", description: "details", category: "bug" } as const;
+  const first = await (await makeActions(fx, { cwd })).trackerCreate("same-row", input);
+  const replay = async (checkout: string) => {
+    const journal = sqliteJournal();
+    journal.begin("same-row", "tracker.create", { title: input.title, category: input.category });
+    const actions = await makeActions(fx, { cwd: checkout, journal });
+    return actions.trackerCreate("same-row", { ...input, description: "" });
+  };
+  expect((await replay(cwd)).id).toBe(first.id);
+  await expect(replay(tmpdir())).rejects.toMatchObject({ certainty: "uncertain" });
+  try {
+    process.env.PI_CODING_AGENT_DIR = mkdtempSync(join(profile, "other-"));
+    refreshDirsFromEnv();
+    await expect(replay(cwd)).rejects.toMatchObject({ certainty: "uncertain" });
+  } finally {
+    process.env.PI_CODING_AGENT_DIR = profile;
+    refreshDirsFromEnv();
+  }
+  await (await makeActions(fx, { cwd })).trackerCreate("same-row", input);
+  await expect(replay(cwd)).rejects.toMatchObject({ certainty: "uncertain" });
+  expect(fx.linear.issues()).toHaveLength(2);
+});
+
+test("Linear create reconciliation cannot complete a mismatched issue", async () => {
+  const fx = await start();
+  const cwd = await mkdtemp(join(tmpdir(), "linear-mismatch-"));
+  const original = await makeActions(fx, { cwd });
+  await original.trackerCreate("verify-me", { title: "other", description: "d", category: "bug" });
+  const { journal } = resumeDeps(fx, "mismatch");
+  journal.begin("verify-me", "tracker.create", {});
+  const actions = await makeActions(fx, { journal, cwd });
+  await expect(actions.trackerCreate("verify-me", { title: "expected", description: "d", category: "bug" }))
+    .rejects.toMatchObject({ certainty: "uncertain" });
+  expect(journal.peek?.("verify-me")?.state).not.toBe("done");
+  expect(fx.linear.issues()).toHaveLength(1);
+});
+
+test("accepted Slack verdict stays uncertain until readback and never posts twice", async () => {
+  const fx = await start();
+  const { journal } = resumeDeps(fx, "readback");
+  const actions = await makeActions(fx, { journal });
+  fx.slack.denyThreadReadback = true;
+  await expect(actions.postThread("accepted", "verdict")).rejects.toMatchObject({ certainty: "uncertain" });
+  expect(journal.peek?.("accepted")?.state).toBe("uncertain");
+  await expect(actions.postThread("accepted", "verdict")).rejects.toMatchObject({ certainty: "uncertain" });
+  fx.slack.denyThreadReadback = false;
+  expect((await actions.postThread("accepted", "verdict")).verified).toBe(true);
+  expect(fx.requests.filter((r) => r.path.endsWith("chat.postMessage"))).toHaveLength(1);
+});
+
+for (const response of [{}, { ok: false, error: "internal_error" }]) {
+  test(`ambiguous Slack 200 ${JSON.stringify(response)} never compensates or resends a verdict`, async () => {
+    const fx = await start();
+    const deps = resumeDeps(fx, "ambiguous-verdict");
+    deps.actions = await makeActions(fx, { journal: deps.journal });
+    const issue = await deps.actions.trackerCreate(actionId(deps.run.id, "tracker-create", 1), { title: "t", description: "d", category: "bug" });
+    deps.run.stage = "verdict";
+    deps.run.state = continuationState("verdict", {
+      decision: { category: "bug", verdict_text: "Confirmed" },
+      trackerVerified: true, trackerUrl: issue.url, createdIssueId: issue.id, allowedUserIds: [],
+    });
+    const fetch = globalThis.fetch;
+    globalThis.fetch = (async (url, init) => {
+      const result = await fetch(url, init);
+      if (!String(url).endsWith("/chat.postMessage")) return result;
+      await result.body?.cancel();
+      return Response.json(response);
+    }) as typeof fetch;
+    cleanupStack.push(() => { globalThis.fetch = fetch; });
+    fx.slack.denyThreadReadback = true;
+    const outcome = await resumeTriageWrite(deps);
+    expect(outcome.diagnostic).toContain("delivery uncertain");
+    expect(fx.linear.issues()[0]?.state.name).toBe("Intake");
+    fx.slack.denyThreadReadback = false;
+    const verdictId = actionId(deps.run.id, "verdict", 1);
+    const row = deps.db.query<{ input: string }, [string]>("SELECT input FROM benny_journal WHERE action_id = ?").get(verdictId);
+    const { text } = JSON.parse(row!.input);
+    expect((await deps.actions.postThread(verdictId, text)).observed.recovered).toBe(true);
+    expect(fx.requests.filter((r) => r.path === "/api/chat.postMessage")).toHaveLength(1);
+  });
+}
+
+test("Slack crash replay matches exact journal mentions without granting a new post", async () => {
+  const fx = await start();
+  const { db, journal } = resumeDeps(fx, "mention-replay");
+  const actions = await makeActions(fx, { journal });
+  fx.slack.denyThreadReadback = true;
+  await expect(actions.postThread("mention", "Owned <@UOWNER1> <@UEVIL1> <!channel>", {
+    allowedUserIds: new Set(["UOWNER1"]),
+  })).rejects.toMatchObject({ certainty: "uncertain" });
+  fx.slack.denyThreadReadback = false;
+  const restarted = await makeActions(fx, { journal });
+  const row = db.query<{ input: string }, []>("SELECT input FROM benny_journal WHERE action_id = 'mention'").get();
+  const { text } = JSON.parse(row!.input);
+  expect(text).toBe("Owned <@UOWNER1>");
+  await expect(restarted.postThread("mention", "Owned", { reconcileOnly: true })).rejects.toMatchObject({ certainty: "uncertain" });
+  const receipt = await restarted.postThread("mention", text, { reconcileOnly: true });
+  expect(receipt.observed.recovered).toBe(true);
+  await expect(restarted.postThread("new", "Owned <@UOWNER1>", { reconcileOnly: true })).rejects.toMatchObject({ certainty: "uncertain" });
+  expect(journal.peek?.("new")).toBeUndefined();
+  expect(fx.requests.filter((r) => r.path === "/api/chat.postMessage")).toHaveLength(1);
+});
+
+test("triage never cancels a created issue when Slack accepts the verdict but denies readback", async () => {
+  const fx = await start();
+  const deps = resumeDeps(fx, "denied-verdict-readback");
+  deps.actions = await makeActions(fx, { journal: deps.journal });
+  const issue = await deps.actions.trackerCreate(actionId(deps.run.id, "tracker-create", 1), { title: "t", description: "d", category: "bug" });
+  deps.run.stage = "verdict";
+  deps.run.state = continuationState("verdict", {
+    decision: { category: "bug", verdict_text: "Confirmed", create: { title: "t", description: "d" } },
+    trackerVerified: true, trackerUrl: issue.url, createdIssueId: issue.id, allowedUserIds: [],
+  });
+  fx.slack.denyThreadReadback = true;
+  const outcome = await resumeTriageWrite(deps);
+  expect(outcome.status).toBe("blocked");
+  expect(outcome.diagnostic).toContain("delivery uncertain");
+  expect(fx.linear.issues()[0]?.state.name).toBe("Intake");
+});
+
+test("root preflight reads one row even when the full thread spans pages", async () => {
+  const fx = await start();
+  const actions = await makeActions(fx);
+  fx.slack.pageSize = 1;
+  await actions.trackerCreate("bounded", { title: "t", description: "d", category: "bug" });
+  expect(fx.requests.filter((r) => r.path.endsWith("conversations.replies"))).toHaveLength(1);
+  expect(await actions.readThread()).toHaveLength(3);
 });
 
 test("Linear uncertain create reconciles through the permalink search without double-creating", async () => {
@@ -1143,6 +1332,30 @@ test("triage resume replays the verified create receipt, posts the verdict once 
   expect(JSON.parse(parked.state!).allowedUserIds).toEqual(["U_OWNER"]);
 });
 
+for (const state of ["open", "uncertain", "done"] as const) {
+  test(`triage resume with an unreadable continuation and ${state} verdict keeps the issue`, async () => {
+    const fx = await start();
+    const deps = resumeDeps(fx, `E-verdict-${state}`);
+    deps.actions = await makeActions(fx, { journal: deps.journal });
+    const issue = await deps.actions.trackerCreate(actionId(deps.run.id, "tracker-create", 1), { title: "t", description: "d", category: "bug" });
+    const verdictId = actionId(deps.run.id, "verdict", 1);
+    if (state === "open") {
+      deps.journal.begin(verdictId, "slack.postThread", { text: "confirmed" });
+    } else if (state === "uncertain") {
+      fx.slack.denyThreadReadback = true;
+      await expect(deps.actions.postThread(verdictId, "confirmed")).rejects.toMatchObject({ certainty: "uncertain" });
+    } else {
+      await deps.actions.postThread(verdictId, "confirmed");
+    }
+    deps.run.stage = "verdict";
+    deps.run.state = "invalid";
+    const outcome = await resumeTriageWrite(deps);
+    expect(outcome.status).toBe("blocked");
+    expect(fx.linear.issues().find((row) => row.id === issue.id)?.state.type).toBe("unstarted");
+    expect(deps.journal.peek?.(verdictId)?.state).toBe(state);
+  });
+}
+
 test("triage resume without a readable continuation compensates the verified issue and blocks", async () => {
   const fx = await start();
   const deps = resumeDeps(fx, "E-resume-lost");
@@ -1385,18 +1598,21 @@ test("draft resume blocks when the run's workspace resources cannot be proven ab
   expect(outcome.diagnostic).toContain("could not be reclaimed or proven absent");
 });
 
-test("Linear 429 backoff retries immediately on zero Retry-After and throws on deadline expiry or abort", async () => {
+test("Linear 429 backoff retries on zero Retry-After and throws on deadline expiry or abort", async () => {
   let requests = 0;
   let mode: "recover" | "deadline" | "abort" = "recover";
   const server = Bun.serve({
     port: 0,
-    async fetch() {
+    async fetch(request) {
+      const { operationName } = await request.json() as { operationName: string };
+      if (operationName === "BennyTeams") return Response.json({ data: { teams: { nodes: [{ id: "team", name: "T" }] } } });
+      if (operationName === "BennyProjects") return Response.json({ data: { team: { projects: { nodes: [{ id: "project", name: "P" }] } } } });
       requests += 1;
       const retryAfter = mode === "deadline" ? "30" : mode === "abort" ? "5" : "0";
       if (mode === "recover" ? requests === 1 : true) {
         return new Response(null, { status: 429, headers: { "retry-after": retryAfter } });
       }
-      return Response.json({ data: { issues: { nodes: [] } } });
+      return Response.json({ data: { issues: { nodes: [], pageInfo: { hasNextPage: false } } } });
     },
   });
   const options = {
@@ -1408,7 +1624,6 @@ test("Linear 429 backoff retries immediately on zero Retry-After and throws on d
     status: "Intake",
   };
   const openCtx = (deadline: number) => ({ signal: new AbortController().signal, deadline });
-  // Zero-length Retry-After: immediate retry, no artificial wait.
   const tracker = new LinearTracker(options);
   expect(await tracker.search("probe", openCtx(Date.now() + 10_000))).toEqual([]);
   expect(requests).toBe(2);
@@ -1729,7 +1944,7 @@ test("close removes exactly the run-owned publication scratch and is idempotent"
   const tree = stageTree(repo, workspace, baseOid);
   const actions = await createScratch(fx, { repo, bare, baseOid, workspace, tree, runId: 42 });
   const scratchRoot = join(repo, ".omp", "pstack", "state", "benny-publication");
-  const scratchDir = join(scratchRoot, "42");
+  const scratchDir = join(scratchRoot, bennyResourceRunId(repo, 42));
 
   // Close before any publication is a no-op.
   await actions.close();
@@ -1783,7 +1998,7 @@ test("close refuses an unvalidated publication scratch and never deletes through
   const tree = stageTree(repo, workspace, baseOid);
   const actions = await createScratch(fx, { repo, bare, baseOid, workspace, tree, runId: 7 });
   const scratchRoot = join(repo, ".omp", "pstack", "state", "benny-publication");
-  const scratchDir = join(scratchRoot, "7");
+  const scratchDir = join(scratchRoot, bennyResourceRunId(repo, 7));
   await expect(
     actions.publishBranch("pub-close-3", { sourceDir: workspace, sourceManifest: "0".repeat(40), head: "benny/run-73-aaaaaaaaaaaa", base: "main", baseOid, message: "fix" }),
   ).rejects.toThrow(/does not match the verified workspace snapshot/);
@@ -1817,7 +2032,7 @@ test("close cleans the publication scratch even after the run aborts", async () 
   const tree = stageTree(repo, workspace, baseOid);
   const controller = new AbortController();
   const actions = await createScratch(fx, { repo, bare, baseOid, workspace, tree, runId: 9, signal: controller.signal });
-  const scratchDir = join(repo, ".omp", "pstack", "state", "benny-publication", "9");
+  const scratchDir = join(repo, ".omp", "pstack", "state", "benny-publication", bennyResourceRunId(repo, 9));
   await expect(
     actions.publishBranch("pub-close-4", { sourceDir: workspace, sourceManifest: "0".repeat(40), head: "benny/run-74-aaaaaaaaaaaa", base: "main", baseOid, message: "fix" }),
   ).rejects.toThrow(/does not match the verified workspace snapshot/);
@@ -1941,7 +2156,7 @@ test("a planted symlink at the predictable publication scratch child is refused 
   const tree = stageTree(repo, workspace, baseOid);
   const actions = await createScratch(fx, { repo, bare, baseOid, workspace, tree, runId: 11 });
   const scratchRoot = join(repo, ".omp", "pstack", "state", "benny-publication");
-  const scratchDir = join(scratchRoot, "11");
+  const scratchDir = join(scratchRoot, bennyResourceRunId(repo, 11));
   // Pre-plant the predictable run-owned child as a symlink to a victim the
   // first publication git access would otherwise write into.
   const victim = await mkdtemp(join(tmpdir(), "benny-victim-"));
@@ -1968,7 +2183,7 @@ test("a planted regular file at the publication scratch child is refused", async
   writeFileSync(join(workspace, "fix.txt"), "fixed\n");
   const tree = stageTree(repo, workspace, baseOid);
   const actions = await createScratch(fx, { repo, bare, baseOid, workspace, tree, runId: 12 });
-  const scratchDir = join(repo, ".omp", "pstack", "state", "benny-publication", "12");
+  const scratchDir = join(repo, ".omp", "pstack", "state", "benny-publication", bennyResourceRunId(repo, 12));
   mkdirSync(join(repo, ".omp", "pstack", "state", "benny-publication"), { recursive: true });
   writeFileSync(scratchDir, "not a directory\n");
   await expect(
@@ -1985,7 +2200,7 @@ test("a pre-existing malicious scratch repository is replaced before use, never 
   writeFileSync(join(workspace, "fix.txt"), "fixed\n");
   const tree = stageTree(repo, workspace, baseOid);
   const actions = await createScratch(fx, { repo, bare, baseOid, workspace, tree, runId: 13 });
-  const scratchDir = join(repo, ".omp", "pstack", "state", "benny-publication", "13");
+  const scratchDir = join(repo, ".omp", "pstack", "state", "benny-publication", bennyResourceRunId(repo, 13));
   // Pre-plant a real exactly-contained scratch child whose .git/config would
   // run a marker credential helper if it were ever read, appended to or used.
   const marker = join(repo, "cred-marker.fired");

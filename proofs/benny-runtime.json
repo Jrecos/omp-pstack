@@ -1,11 +1,11 @@
 {
   "fixture": true,
-  "capturedAt": "2026-12-21T07:58:47.368Z",
-  "actualModel": "openai-codex/gpt-6.2-sol",
+  "capturedAt": "2026-12-30T03:28:59.882Z",
+  "actualModel": "openai-codex/gpt-6.3-astra:medium",
   "fixtureTransports": {
-    "slack": "http://localhost:36967/api",
-    "tracker": "http://localhost:45339/graphql",
-    "github": "localhost:42847"
+    "slack": "http://localhost:35427/api",
+    "tracker": "http://localhost:45789/graphql",
+    "github": "localhost:37237"
   },
   "effectiveBudgets": {
     "poll_seconds": 45,
@@ -46,7 +46,7 @@
   ],
   "trackerIssues": 1,
   "draftPulls": 1,
-  "publishedHeadOid": "826e3a6783e81a202aab8a4dfd7bbeebeeb6ce86",
+  "publishedHeadOid": "c4b047b726cc49fc811e260eac6bbf1c90a70043",
   "sourceThreadPosts": 2,
   "canaryEligible": true,
   "producerInputs": [
@@ -83,5 +83,5 @@
     "src/trackers/contract.ts",
     "src/trackers/linear.ts"
   ],
-  "producerDigest": "a17ce8a36278178bd58b9d199a4aa26f726349d5718110b531dcdccbdb79cbe7"
+  "producerDigest": "29202052b8c918f2ad05d74a936da55816787fef5efb171ffbf7c2019a9882dd"
 }

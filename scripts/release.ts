@@ -159,7 +159,8 @@ export function runRelease(options: { cwd: string; repo: string; prNumber: numbe
 		}
 
 		const previousVersion = latestVersion(scan.releases.map(release => release.record.version));
-		const bump = classifyBump(pr);
+		const previous = scan.releases.find(release => release.record.version === previousVersion);
+		const bump = previous ? snapshotBump(cwd, repo, previous.commit, mainSha, pr) : classifyBump(pr);
 		const version = nextVersion(previousVersion, bump);
 		const tag = `v${version}`;
 		const commit = createVersionCommit(cwd, mainSha, version, tag, pr, scratch);
@@ -182,6 +183,41 @@ export function runRelease(options: { cwd: string; repo: string; prNumber: numbe
 	} finally {
 		rmSync(scratch, { recursive: true, force: true });
 	}
+}
+
+function snapshotBump(cwd: string, repo: string, previous: string, main: string, trigger: MergedPullRequest): Bump {
+	if (!isAncestor(cwd, previous, main)) throw new Error("the latest release is not in the history of main");
+	// A queued PR can already be in the previous snapshot without having its own release yet.
+	let bump: Bump = "patch";
+	for (const sha of git(cwd, ["rev-list", "--first-parent", `${previous}..${main}`]).split("\n")) {
+		if (!sha) continue;
+		const pr = sha === trigger.mergeCommitSha ? trigger : pullForMerge(cwd, repo, sha);
+		const impact = classifyBump(pr);
+		if (impact === "major" || bump === "patch") bump = impact;
+	}
+	return bump;
+}
+
+function pullForMerge(cwd: string, repo: string, sha: string): MergedPullRequest {
+	const path = `repos/${repo}/commits/${sha}/pulls`;
+	const result = run(["gh", "api", "--paginate", "--slurp", path], { cwd });
+	if (result.status !== 0) throw new Error(`cannot read pull requests for ${sha}: ${firstLine(result.stderr || result.stdout)}`);
+	const pages: unknown = JSON.parse(result.stdout);
+	if (!Array.isArray(pages) || !pages.every(Array.isArray)) throw new Error(`unexpected pull request list for ${sha}`);
+	let match: MergedPullRequest | undefined;
+	for (const page of pages) {
+		for (const candidate of page) {
+			if (candidate.merge_commit_sha !== sha || candidate.base?.ref !== "main" || !candidate.merged_at) continue;
+			const number = candidate.number;
+			if (!Number.isSafeInteger(number) || number <= 0) throw new Error(`invalid pull request number for ${sha}`);
+			const pr = fetchPullRequest(cwd, repo, number);
+			if (pr.mergeCommitSha !== sha) continue;
+			if (match && match.number !== number) throw new Error(`multiple merged pull requests for ${sha}`);
+			match = pr;
+		}
+	}
+	if (!match) throw new Error(`cannot identify a merged pull request against main for ${sha}`);
+	return match;
 }
 
 function releaseNotes(repo: string, tag: string, previousVersion: string | null, bump: Bump, pr: MergedPullRequest): string {
@@ -303,7 +339,8 @@ function fetchPullRequest(cwd: string, repo: string, number: number): MergedPull
 	if (typeof source.title !== "string" || typeof source.merge_commit_sha !== "string" || !/^[0-9a-f]{40}$/.test(source.merge_commit_sha)) {
 		throw new Error(`pull request #${number} of ${repo} has no usable title or merge commit`);
 	}
-	return { number, title: source.title, body: typeof source.body === "string" ? source.body : "", mergeCommitSha: source.merge_commit_sha };
+	if (source.body !== null && typeof source.body !== "string") throw new Error(`pull request #${number} of ${repo} has no usable body`);
+	return { number, title: source.title, body: source.body ?? "", mergeCommitSha: source.merge_commit_sha };
 }
 
 function assertOriginMatches(cwd: string, repo: string): void {
@@ -366,6 +403,7 @@ function run(argv: string[], options: { cwd: string; env?: Record<string, string
 		stdout: "pipe",
 		stderr: "pipe",
 	});
+	if (result.exitCode === null) throw new Error(`${argv[0]} terminated without an exit code (${result.signalCode})`);
 	return { status: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
 }
 

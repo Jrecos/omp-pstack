@@ -46,7 +46,7 @@ export interface TrackerAdapter {
 export function receiptFrom(value: unknown, what: string): RemoteReceipt {
   if (typeof value !== "object" || value === null) throw new Error(`${what}: receipt is not an object`);
   const r = value as Record<string, unknown>;
-  if (typeof r.id !== "string" || r.id === "") throw new Error(`${what}: receipt.id missing`);
+  if (typeof r.id !== "string" || !r.id.trim()) throw new Error(`${what}: receipt.id missing`);
   if (r.verified !== true) throw new Error(`${what}: receipt.verified must be true (readback required)`);
   if (typeof r.observed !== "object" || r.observed === null || Array.isArray(r.observed)) throw new Error(`${what}: receipt.observed missing`);
   const out: RemoteReceipt = { id: r.id, verified: true, observed: r.observed as Record<string, unknown> };

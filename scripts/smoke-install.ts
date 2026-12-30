@@ -3,12 +3,18 @@ import { existsSync } from "node:fs";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
+import { RpcClient } from "@oh-my-pi/pi-coding-agent/modes/rpc/rpc-client";
+import { DIRECT_SKILLS } from "../src/extension.ts";
 
 const root = join(import.meta.dir, "..");
 const temporary = await mkdtemp(join(tmpdir(), "pstack-install-"));
 const cwd = join(temporary, "project");
 await mkdir(cwd);
-const env = { ...process.env, NODE_PATH: "", HOME: join(temporary, "home"), PI_CODING_AGENT_DIR: join(temporary, "profile"), PI_PROFILE: "" };
+const env = {
+  ...process.env, NODE_PATH: "", HOME: join(temporary, "home"), PI_CODING_AGENT_DIR: join(temporary, "profile"), PI_PROFILE: "",
+  PATH: `${join(root, "node_modules", ".bin")}:${process.env.PATH}`,
+  PI_AI_CODEX_CLIENT_VERSION: "0.172.0",
+};
 function run(argv: string[]) {
   const result = Bun.spawnSync(argv, { cwd, env, stdout: "pipe", stderr: "pipe" });
   assert.equal(result.exitCode, 0, `${argv.slice(0, 4).join(" ")}: ${result.stderr.toString()}`);
@@ -37,6 +43,20 @@ try {
   assert(installedRoot.startsWith(`${temporary}${sep}`), `documented resolver resolved ${installedRoot}, not the isolated installation`);
   await rm(join(installedRoot, "node_modules"), { recursive: true, force: true });
   assert(!existsSync(join(installedRoot, "node_modules")), "copied checkout dependencies remain in the installed root");
+  const binary = process.env.PSTACK_COMPILED_OMP;
+  if (binary) {
+    const expected = (await Bun.file(join(root, "package.json")).json()).dependencies["@oh-my-pi/pi-coding-agent"];
+    assert.equal(run([binary, "--version"]).trim(), `omp/${expected}`);
+    const cold = new RpcClient({
+      command: [binary], cwd, env, model: "openai-codex/gpt-6.3-astra",
+      args: ["--no-ui", "--no-session", "--no-lsp", "--no-title", "--tools", "pstack_mode,pstack_agent,pstack_history,pstack_models"],
+    });
+    try {
+      await cold.start();
+      const commands = await cold.getAvailableCommands();
+      assert(commands.some(command => command.source === "extension" && command.name === "poteto-mode"));
+    } finally { await cold.stop(); }
+  }
   run(["bash", "-c", `${resolverLine}\n${installLine}`]);
   assert(existsSync(join(installedRoot, "node_modules", "commander", "package.json")), "production CLI dependencies missing from installed root");
   const cli = join(installedRoot, "src", "cli.ts");
@@ -80,7 +100,42 @@ try {
   assert(discovered.skills.find((skill: { name: string; hide: boolean }) => skill.name === "reframe")?.hide, "reframe must be discoverable for explicit invocation");
   assert(discovered.skills.find((skill: { name: string; hide: boolean }) => skill.name === "no-prose")?.hide, "no-prose must be discoverable for explicit invocation");
   assert(existsSync(join(installedRoot, "skills", "poteto-mode", "worker.md")), "delegated workers must be able to read their kickoff reference");
-  console.log(JSON.stringify({ ok: true, projectInstallation: true, bennyPackInstalled: true, destinationOnlyFilePreserved: true, cliDependenciesInstalled: true, sanitizedLogPreserved: true, skills: discovered.skills.length, upstreamAgents: 2, bennyDiscovered: false, modelInvocationDisabledPreserved: true }));
+  const version = run(["omp", "--version"]).trim();
+  assert.equal(version, `omp/${(await Bun.file(join(root, "package.json")).json()).dependencies["@oh-my-pi/pi-coding-agent"]}`);
+  const doctor: { name: string; status: string }[] = JSON.parse(run(["omp", "plugin", "doctor", "--load-extensions", "--json"]));
+  assert(doctor.some(check => check.name === "plugins_directory" && check.status === "ok"));
+  assert.deepEqual(doctor.filter(check => check.status === "error"), []);
+  // Doctor checks the global plugin directory. Only the project RPC catalog proves this installation loaded.
+  const client = new RpcClient({
+    command: [join(root, "node_modules", ".bin", "omp")], cwd, env,
+    args: ["--no-ui", "--no-session", "--no-lsp", "--no-title"], model: "openai-codex/gpt-6.3-astra",
+  });
+  try {
+    await client.start();
+    const catalog = async () => {
+      const commands = await client.getAvailableCommands();
+      const direct = commands.filter(c => c.source === "extension" && c.description?.startsWith("P Stack /")).map(c => c.name);
+      assert.deepEqual(direct.sort(), [...DIRECT_SKILLS].sort());
+      const skills = commands.filter(c => c.source === "skill").map(c => c.name);
+      assert.deepEqual(skills.sort(), discovered.skills.map((skill: { name: string }) => `skill:${skill.name}`).sort());
+    };
+    await catalog();
+    const state = await client.getState();
+    const context = await client.getContextBreakdown();
+    assert(context.usedTokens > 0 && context.categories.some(category => category.id === "skills" && category.tokens > 0));
+    assert(context.thresholdTokens && context.thresholdTokens > context.usedTokens);
+    assert(state.compactionBoundaries && state.compactionBoundaries.thresholdPercent > 0);
+    assert.equal((await client.newSession()).cancelled, false);
+    await catalog();
+    assert.notEqual((await client.getState()).sessionId, state.sessionId);
+    console.log(JSON.stringify({
+      ok: true, version, compiledColdStart: Boolean(binary), projectInstallation: true, bennyPackInstalled: true, destinationOnlyFilePreserved: true,
+      cliDependenciesInstalled: true, sanitizedLogPreserved: true, skills: discovered.skills.length, upstreamAgents: 2,
+      bennyDiscovered: false, modelInvocationDisabledPreserved: true, directCommands: DIRECT_SKILLS.length,
+      doctorWarnings: doctor.filter(check => check.status === "warning").map(check => check.name),
+      initialTokens: context.usedTokens, compactionBoundaries: state.compactionBoundaries, catalogAfterSwitch: true,
+    }));
+  } finally { await client.stop(); }
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }

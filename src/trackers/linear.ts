@@ -14,13 +14,19 @@ export interface LinearOptions {
 }
 
 export class LinearError extends Error {}
+export class LinearUpdateMismatch extends LinearError {}
 
 const TEAMS_QUERY = `query BennyTeams { teams(first: 100) { nodes { id name key } } }`;
 const PROJECTS_QUERY = `query BennyProjects($teamId: String!) { team(id: $teamId) { projects(first: 100) { nodes { id name } } } }`;
 const STATES_QUERY = `query BennyStates($teamId: String!) { team(id: $teamId) { states(first: 100) { nodes { id name type } } } }`;
 const LABELS_QUERY = `query BennyLabels($teamId: String!) { team(id: $teamId) { labels(first: 100) { nodes { id name } } } }`;
-const ISSUE_QUERY = `query BennyIssue($id: String!) { issue(id: $id) { id identifier title description url state { id name type } project { id name } labels { nodes { id name } } comments { nodes { id body } } } }`;
-const SEARCH_QUERY = `query BennyIssueSearch($filter: IssueFilter) { issues(first: 50, filter: $filter) { nodes { id identifier title url state { id name } description } } }`;
+const ISSUE_QUERY = `query BennyIssue($id: String!) { issue(id: $id) { id identifier title description url state { id name type } team { id } project { id name } labels { nodes { id name } } comments { nodes { id body } } } }`;
+const SEARCH_QUERY = `query BennyIssueSearch($filter: IssueFilter!, $after: String) {
+  issues(first: 50, after: $after, filter: $filter) {
+    pageInfo { hasNextPage endCursor }
+    nodes { id identifier title url state { id name type } description team { id } project { id } }
+  }
+}`;
 const CREATE_MUTATION = `mutation BennyIssueCreate($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { id identifier title url state { id name type } labels { nodes { id name } } } } }`;
 const COMMENT_MUTATION = `mutation BennyCommentCreate($input: IssueCommentCreateInput!) { issueCommentCreate(input: $input) { success issueComment { id body issue { id url } } } }`;
 const UPDATE_MUTATION = `mutation BennyIssueUpdate($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success issue { id state { id name type } } } }`;
@@ -32,9 +38,18 @@ interface LinearIssue {
   description?: string | null;
   url: string;
   state: { id: string; name: string; type: string };
+  team: { id: string };
   project?: { id: string; name: string } | null;
   labels?: { nodes: Array<{ id: string; name: string }> };
   comments?: { nodes: Array<{ id: string; body: string }> };
+}
+
+type IssueScope = Pick<TrackerTarget, "teamId" | "projectId">;
+
+function requireScope(issue: LinearIssue, scope: IssueScope): void {
+  if (!issue.id?.trim() || issue.team?.id !== scope.teamId || issue.project?.id !== scope.projectId) {
+    throw new LinearError("Linear readback mismatch: issue outside configured team or project");
+  }
 }
 
 function pickByName(nodes: Array<{ id: string; name: string }>, name: string, what: string): string {
@@ -222,20 +237,21 @@ export class LinearTracker implements TrackerAdapter {
    */
   async verifyCreated(
     id: string,
-    input: { title: string; category: TrackerCategory },
+    input: TrackerCreateInput,
     ctx: TrackerOperationContext,
   ): Promise<RemoteReceipt> {
     const target = await this.resolve(ctx);
-    const issue = this.issue((await this.gql<{ issue: unknown }>(ISSUE_QUERY, { id }, ctx)).issue, `verifyCreated(${id})`);
+    const issue = await this.scopedIssue(id, target, ctx);
     const labels = issue.labels?.nodes.map((l) => l.name) ?? [];
     if (issue.title !== input.title) {
       throw new LinearError(`Linear create readback mismatch: title ${JSON.stringify(issue.title)} does not exactly match ${JSON.stringify(input.title)}`);
     }
+    // Replay retains the source and action trailer, not the generated body.
+    if (issue.description !== input.description && !issue.description?.endsWith(`\n\n${input.description}`)) {
+      throw new LinearError("Linear create readback mismatch: description does not match the expected source and action");
+    }
     if (issue.state?.id !== target.statusId || issue.state?.name !== this.options.status) {
       throw new LinearError(`Linear create readback mismatch: state ${issue.state?.name ?? "missing"} is not the configured intake state "${this.options.status}"`);
-    }
-    if (issue.project?.id !== target.projectId) {
-      throw new LinearError(`Linear create readback mismatch: project ${issue.project?.name ?? "missing"} is not the configured project "${this.options.project}"`);
     }
     for (const required of this.requiredLabels(input.category)) {
       if (!labels.includes(required)) {
@@ -257,14 +273,27 @@ export class LinearTracker implements TrackerAdapter {
     };
   }
 
-  async resolve(ctx: TrackerOperationContext): Promise<TrackerTarget> {
-    const { team, project, status, labels } = this.options;
+  private async scopedIssue(id: string, scope: IssueScope, ctx: TrackerOperationContext): Promise<LinearIssue> {
+    const issue = this.issue((await this.gql<{ issue: unknown }>(ISSUE_QUERY, { id }, ctx)).issue, `read(${id})`);
+    requireScope(issue, scope);
+    if (issue.id !== id) throw new LinearError("Linear readback mismatch: wrong issue id");
+    return issue;
+  }
+
+  private async resolveScope(ctx: TrackerOperationContext): Promise<IssueScope> {
+    const { team, project } = this.options;
     const teams = (await this.gql<{ teams: { nodes: Array<{ id: string; name: string; key: string }> } }>(TEAMS_QUERY, undefined, ctx)).teams.nodes;
     const matched = teams.find((t) => t.name === team || t.key === team);
     if (!matched) throw new LinearError(`Linear team "${team}" not found; resolved: ${teams.map((t) => t.key).join(", ")}`);
     const teamId = matched.id;
     const projects = (await this.gql<{ team: { projects: { nodes: Array<{ id: string; name: string }> } } }>(PROJECTS_QUERY, { teamId }, ctx)).team.projects.nodes;
     const projectId = pickByName(projects, project, "project");
+    return { teamId, projectId };
+  }
+
+  async resolve(ctx: TrackerOperationContext): Promise<TrackerTarget> {
+    const { team, status, labels } = this.options;
+    const { teamId, projectId } = await this.resolveScope(ctx);
     const states = (await this.gql<{ team: { states: { nodes: Array<{ id: string; name: string; type: string }> } } }>(STATES_QUERY, { teamId }, ctx)).team.states.nodes;
     const statusId = pickByName(states, status, "status");
     const canceled = states.find((s) => s.type === "canceled");
@@ -280,24 +309,41 @@ export class LinearTracker implements TrackerAdapter {
   }
 
   async search(query: string, ctx: TrackerOperationContext): Promise<RemoteReceipt[]> {
+    const scope = await this.resolveScope(ctx);
     const terms = query.split(/\s+/).filter((term) => term.length > 2).slice(0, 4);
     const filter = {
+      team: { id: { eq: scope.teamId } },
+      project: { id: { eq: scope.projectId } },
       or: [
         { description: { containsIgnoreCase: query } },
         ...terms.map((term) => ({ title: { containsIgnoreCase: term } })),
       ],
     };
-    const data = await this.gql<{ issues: { nodes: LinearIssue[] } }>(SEARCH_QUERY, { filter }, ctx);
-    return data.issues.nodes.map((issue) => ({
-      id: issue.id,
-      url: issue.url,
-      verified: true,
-      observed: { identifier: issue.identifier, title: issue.title, state: issue.state?.name, stateType: issue.state?.type, description: issue.description ?? "" },
-    }));
+    const results: RemoteReceipt[] = [];
+    let after: string | undefined;
+    for (let page = 0; page < 20; page++) {
+      const { issues } = await this.gql<{ issues: { nodes: LinearIssue[]; pageInfo: { hasNextPage: boolean; endCursor?: string } } }>(
+        SEARCH_QUERY, { filter, after }, ctx,
+      );
+      for (const issue of issues.nodes) {
+        requireScope(issue, scope);
+        results.push({
+          id: issue.id,
+          url: issue.url,
+          verified: true,
+          observed: { identifier: issue.identifier, title: issue.title, state: issue.state?.name, stateType: issue.state?.type, description: issue.description ?? "" },
+        });
+      }
+      const info = issues.pageInfo;
+      if (info?.hasNextPage === false) return results;
+      if (info?.hasNextPage !== true || !info.endCursor || info.endCursor === after) break;
+      after = info.endCursor;
+    }
+    throw new LinearError("Linear search incomplete: invalid pagination or page limit reached");
   }
 
   async read(id: string, ctx: TrackerOperationContext): Promise<RemoteReceipt> {
-    const issue = this.issue((await this.gql<{ issue: unknown }>(ISSUE_QUERY, { id }, ctx)).issue, `read(${id})`);
+    const issue = await this.scopedIssue(id, await this.resolveScope(ctx), ctx);
     return {
       id: issue.id,
       url: issue.url,
@@ -338,13 +384,18 @@ export class LinearTracker implements TrackerAdapter {
   }
 
   async recurrence(actionId: string, id: string, description: string, ctx: TrackerOperationContext): Promise<RemoteReceipt> {
+    const scope = await this.resolveScope(ctx);
+    await this.scopedIssue(id, scope, ctx);
     const data = await this.gql<{ issueCommentCreate: { success: boolean; issueComment: { id: string; body: string; issue: { id: string; url: string } } } }>(
       COMMENT_MUTATION,
       { input: { issueId: id, body: description, clientMutationId: actionId } },
       ctx,
     );
     const comment = data.issueCommentCreate.issueComment;
-    const issue = this.issue((await this.gql<{ issue: unknown }>(ISSUE_QUERY, { id }, ctx)).issue, "recurrence readback");
+    if (!data.issueCommentCreate.success || !comment?.id || comment.issue?.id !== id) {
+      throw new LinearError("Linear recurrence mutation did not confirm the target issue");
+    }
+    const issue = await this.scopedIssue(id, scope, ctx);
     const commentBack = issue.comments?.nodes.find((c) => c.id === comment.id);
     if (!commentBack || commentBack.body !== description) throw new LinearError("Linear recurrence readback mismatch");
     return { id: comment.id, url: issue.url, verified: true, observed: { issueId: issue.id, body: commentBack.body } };
@@ -352,18 +403,30 @@ export class LinearTracker implements TrackerAdapter {
 
   async compensate(actionId: string, id: string, ctx: TrackerOperationContext): Promise<RemoteReceipt> {
     const target = await this.resolve(ctx);
+    await this.scopedIssue(id, target, ctx);
     const data = await this.gql<{ issueUpdate: { success: boolean; issue: { id: string; state: { id: string; name: string; type: string } } } }>(
       UPDATE_MUTATION,
       { id, input: { stateId: target.canceledStateId, clientMutationId: actionId } },
       ctx,
     );
-    const issue = this.issue((await this.gql<{ issue: unknown }>(ISSUE_QUERY, { id }, ctx)).issue, "compensate readback");
-    if (issue.state?.type !== "canceled") throw new LinearError(`Linear compensation readback mismatch: state ${issue.state?.name}`);
+    if (data.issueUpdate?.success === false) throw new LinearError("Linear rejected request: issueUpdate reported failure");
+    if (data.issueUpdate?.success !== true || data.issueUpdate.issue?.id !== id) {
+      throw new LinearUpdateMismatch("Linear compensation update did not confirm the requested issue");
+    }
+    return this.verifyCompensated(id, ctx, target);
+  }
+
+  async verifyCompensated(id: string, ctx: TrackerOperationContext, resolved?: TrackerTarget): Promise<RemoteReceipt> {
+    const target = resolved ?? await this.resolve(ctx);
+    const issue = await this.scopedIssue(id, target, ctx);
+    if (issue.state?.id !== target.canceledStateId || issue.state?.type !== "canceled") {
+      throw new LinearError(`Linear compensation readback mismatch: state ${issue.state?.name}`);
+    }
     return receiptFrom({ id: issue.id, url: issue.url, verified: true, observed: { state: issue.state.name, canceled: true } }, "linear.compensate");
   }
 }
 
-/** Search a Linear receipt list for the issue whose description links the source permalink. */
-export function findCreatedIssue(receipts: RemoteReceipt[], permalink: string): RemoteReceipt | undefined {
-  return receipts.find((receipt) => String(receipt.observed.description ?? "").includes(permalink));
+export function findCreatedIssue(receipts: RemoteReceipt[], marker: string): RemoteReceipt | undefined {
+  const matches = receipts.filter((receipt) => String(receipt.observed.description ?? "").split("\n").includes(marker));
+  return matches.length === 1 ? matches[0] : undefined;
 }

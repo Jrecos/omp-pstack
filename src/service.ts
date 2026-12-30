@@ -2,10 +2,9 @@ import { randomBytes } from "node:crypto";
 import { lstatSync, readFileSync, realpathSync, unlinkSync, writeFileSync, type Stats } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import {
-	admitRun,
+	admitRoutine,
 	assertRoutineEnabled,
 	clearRoutineEnableRecord,
-	DEFAULT_RUN_TIMEOUT_MS,
 	openRunStore,
 	ensureStateGitExcluded,
 	profileWorkspaceDir,
@@ -13,7 +12,6 @@ import {
 	type RoutineEvent,
 	PstackError,
 	readRoutine,
-	routineDefinitionDigest,
 	RoutineRunner,
 	routinesDir,
 	securePrivateDir,
@@ -113,7 +111,7 @@ export function listRoutines(cwd: string): RoutineDef[] {
 	ensureDirs(cwd);
 	const out: RoutineDef[] = [];
 	for (const entry of new Bun.Glob("*.json").scanSync({ cwd: routinesDir(cwd) })) {
-		out.push(readRoutine(cwd, entry.replace(/\.json$/, ""))!);
+		out.push(readRoutine(cwd, entry.replace(/\.json$/, ""))!.definition);
 	}
 	return out.sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -127,11 +125,11 @@ export function setRoutineEnabled(cwd: string, slug: string, enabled: boolean): 
 	// The enable path precedes all later state writes; anchor the exclusion
 	// here too so an enable in a fresh clone cannot precede the anchor.
 	ensureStateGitExcluded(cwd);
-	const def = readRoutine(cwd, slug);
-	if (!def) throw new PstackError(64, `unknown routine '${slug}'`);
-	if (enabled) writeRoutineEnableRecord(cwd, slug, routineDefinitionDigest(cwd, slug));
+	const snapshot = readRoutine(cwd, slug);
+	if (!snapshot) throw new PstackError(64, `unknown routine '${slug}'`);
+	if (enabled) writeRoutineEnableRecord(cwd, slug, snapshot.digest);
 	else clearRoutineEnableRecord(cwd, slug);
-	return def;
+	return snapshot.definition;
 }
 
 export interface SenderLogEntry {
@@ -438,7 +436,14 @@ document.getElementById("re").onclick = () => post(document.getElementById("repl
 				// dedupe against nothing — nothing was admitted here.
 				return Response.json({ ok: false, error: "server is shutting down; event not admitted" }, { status: 503 });
 			}
-			const { runId, duplicate } = admitRun(db, slug, event, def.prompt, def.model, DEFAULT_RUN_TIMEOUT_MS, "routine", def.tools);
+			let admission;
+			try {
+				admission = admitRoutine(db, cwd, def, event);
+			} catch (error) {
+				if (!(error instanceof PstackError || error instanceof SyntaxError)) throw error;
+				return Response.json({ ok: false, error: "routine disabled or changed during admission" }, { status: 409 });
+			}
+			const { runId, duplicate } = admission;
 			if (runnerActive) runner.wake();
 			return Response.json({ ok: true, run_id: runId, duplicate }, { status: 200 });
 		},

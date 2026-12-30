@@ -1,103 +1,103 @@
 {
   "version": 1,
-  "capturedAt": "2026-12-21T07:33:45.084Z",
+  "capturedAt": "2026-12-30T03:07:40.374Z",
   "fixtureOnly": true,
-  "expectedVersion": "19.3.0",
+  "expectedVersion": "19.9.0",
   "host": {
-    "resolvedBinary": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
-    "expectedVersion": "19.3.0",
+    "resolvedBinary": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+    "expectedVersion": "19.9.0",
     "versionCommand": {
       "argv": [
-        "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+        "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
         "--version"
       ],
-      "cwd": "/tmp/pstack-native-capabilities-Bf7gbq",
+      "cwd": "/tmp/pstack-native-capabilities-HrkWEk",
       "code": 0,
       "signal": null,
       "timedOut": false,
       "overflow": false,
-      "stdout": "omp/19.3.0\n",
+      "stdout": "omp/19.9.0\n",
       "stderr": "",
-      "durationMs": 4086.318976
+      "durationMs": 1040.932839
     },
-    "binarySha256": "10d143c6ca5350c94b02d80e9edf98e37ca319352fc512786a1b4410e02f9fbd",
-    "actualVersion": "19.3.0"
+    "binarySha256": "7cdc2b790ac8760ca8440f52ac47b57adcafa2fab924d64bfb3f1170abb85427",
+    "actualVersion": "19.9.0"
   },
   "sdkPackages": {
     "pi-coding-agent": {
-      "version": "19.3.0",
-      "entry": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/src/index.ts",
-      "manifest": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/package.json"
+      "version": "19.9.0",
+      "entry": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/src/index.ts",
+      "manifest": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/package.json"
     },
     "pi-agent-core": {
-      "version": "19.3.0",
-      "entry": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-agent-core/src/index.ts",
-      "manifest": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-agent-core/package.json"
+      "version": "19.9.0",
+      "entry": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-agent-core/src/index.ts",
+      "manifest": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-agent-core/package.json"
     },
     "pi-ai": {
-      "version": "19.3.0",
-      "entry": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-ai/src/index.ts",
-      "manifest": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-ai/package.json"
+      "version": "19.9.0",
+      "entry": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-ai/src/index.ts",
+      "manifest": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-ai/package.json"
     },
     "pi-catalog": {
-      "version": "19.3.0",
-      "entry": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-catalog/src/index.ts",
-      "manifest": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-catalog/package.json"
+      "version": "19.9.0",
+      "entry": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-catalog/src/index.ts",
+      "manifest": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-catalog/package.json"
     },
     "pi-tui": {
-      "version": "19.3.0",
-      "entry": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-tui/src/index.ts",
-      "manifest": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-tui/package.json"
+      "version": "19.9.0",
+      "entry": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-tui/src/index.ts",
+      "manifest": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-tui/package.json"
     },
     "pi-utils": {
-      "version": "19.3.0",
-      "entry": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-utils/src/index.ts",
-      "manifest": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-utils/package.json"
+      "version": "19.9.0",
+      "entry": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-utils/src/index.ts",
+      "manifest": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-utils/package.json"
     },
     "pi-natives": {
-      "version": "19.3.0",
-      "entry": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-natives/native/index.js",
-      "manifest": "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-natives/package.json"
+      "version": "19.9.0",
+      "entry": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-natives/native/index.js",
+      "manifest": "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-natives/package.json"
     }
   },
   "runtime": {
-    "bun": "1.4.5",
+    "bun": "1.5.0",
     "platform": "linux",
     "arch": "x64"
   },
   "producerInputs": {
-    "bun.lock": "f85b50aaf26710a847af162ff68da4f7b07122554f53e8cf024cbff383ffb547",
-    "package.json": "c03867531db48529a12b7378aba082f39069301dae17b437f54752f78b26e908",
+    "bun.lock": "7c38d1243422bd2c95db90c7a8438343ec4d34675f019a548e7189a885724b35",
+    "package.json": "fbed8b80caea8c34b76df9b30c7d28c1edadb56b2e0cbf80a8d6e320d41da017",
     "scripts/manifest-digest.ts": "f144020e961bc8b1fb07b7597f115994cdbdd024298a2f551db4e3947c95478d",
-    "scripts/smoke-native-capabilities.ts": "b134d030e8ec751ea0076fdb20fdcefb621a3bcda7c856c9676080ebe8c04623",
-    "sdk/pi-agent-core/package.json": "2034057b83b6e7542f20c815b7657186d9abde03c6a252f0e4ec42090987e972",
-    "sdk/pi-ai/package.json": "fb96256ea28fffdac5e16939e5789c0db5108550f83d42b996f407ae73791b3e",
-    "sdk/pi-catalog/package.json": "cde0612046d17465d0b509de7119408c8489ae580aaf1a21f9a2e0fa8643062a",
-    "sdk/pi-coding-agent/package.json": "891f6d7265dd6423b5f2f99bfa5c0151b2d43604649e05a0721fd08598e035a5",
-    "sdk/pi-coding-agent/src/async/job-manager.ts": "13a7df69bb3428d3c4b5a046e01e5139b3794cb0cc108b40c6528883bb3bb163",
+    "scripts/smoke-native-capabilities.ts": "c82f7e3f6692398365816920a79ba2d106cd54ee7a1ef5126c1f943d927142b3",
+    "sdk/pi-agent-core/package.json": "78578fb0b2db278d1a0612b03f7da79c7211dfac759485d16c24d8a7dcca5457",
+    "sdk/pi-ai/package.json": "13d0eff15829617640a1902f390c9d02056316e9558d956777cb7797de6ea14c",
+    "sdk/pi-catalog/package.json": "dcc8a73ae2923230459e06b40bd42fc3c25192f2811e168368dcbd146fdb1200",
+    "sdk/pi-coding-agent/package.json": "037f1d9b7eb0dca73b428bf61da73e1a63b990612adef9aa35f9e2a73cc68e7f",
+    "sdk/pi-coding-agent/src/async/job-manager.ts": "89db48c190635129b44d4fae0811d01f584ae72d9fdfc1c15ead4681742cdd2a",
     "sdk/pi-coding-agent/src/cli/anonymize-cli.ts": "96d931b12a44ce034dc774ad755cef60bde611a1a4377d6dcae26d2d60099922",
-    "sdk/pi-coding-agent/src/cli/worktree-cli.ts": "893b7869233142346df378929bacda0507fc489bed0ef816f20cb5d96b62d98a",
-    "sdk/pi-coding-agent/src/commands/session.ts": "a11330a07278a3584dd7644d88cbf75ac05fb48c53d0af0cae1c9023df4647cd",
-    "sdk/pi-coding-agent/src/exec/bash-executor.ts": "e380b71d619316b606f90958420eee4419f95a2cfd239dd8a310b153eee678a8",
+    "sdk/pi-coding-agent/src/cli/worktree-cli.ts": "83c272d9a5aa5edb5e9dcd74584c00595553e9d6a78dd537baf4a9634d920ab3",
+    "sdk/pi-coding-agent/src/commands/session.ts": "0eddf87a1054170b64d2bf62ef9a6cdf7fae52e01900c4d14f76bc0357e26bfc",
+    "sdk/pi-coding-agent/src/exec/bash-executor.ts": "14682933a376062e63a89bb2a671fa443a78b05e81d8100c69e1c47595a17ee2",
     "sdk/pi-coding-agent/src/extensibility/custom-commands/bundled/annotate/api.ts": "54614a0b278954f4c83a99151f06d6113b15598af41929194b705f71c1b2816c",
-    "sdk/pi-coding-agent/src/extensibility/extensions/runner.ts": "495ac2cca3c1d8ad4ce3ea04a65a947473b07752409844e316c35e0a67b0cdc5",
-    "sdk/pi-coding-agent/src/modes/runtime-init.ts": "b617b459ce64c86844434198bdc42c75ffaa5a9d2811e6b8355ee026b2efb526",
-    "sdk/pi-coding-agent/src/sdk.ts": "e90d42a33cf0007f05a06e2d1ff57e20056c7d3921c5acce237a998909b98929",
-    "sdk/pi-coding-agent/src/session/agent-session.ts": "884f328eb4386c5232e6505ba21a471c0d4f3090a2aa976a224d5bc72c88c498",
-    "sdk/pi-coding-agent/src/session/session-anonymizer.ts": "e133b8278229cec08f34280dcf517442b17d396ed14860689d6df6fd6c04acf4",
-    "sdk/pi-coding-agent/src/session/session-loader.ts": "0356b5b05bccb105f3c874a4794e034419b46bab7464560161b52cafdb97ed7f",
-    "sdk/pi-coding-agent/src/session/session-manager.ts": "cf94c808d92aff7187047b0f8c775dfb43ea50d067def1639d5254367c27aa22",
-    "sdk/pi-coding-agent/src/session/session-transfer.ts": "3c4782ebe8f695ea10df5a8c948a9c4ef852d47921858f748a232f30f4ae9088",
-    "sdk/pi-coding-agent/src/session/sub-sessions.ts": "dc63affd1fa7f00ed10326eacba491972a9adbe662c6a419b28951120190b4b5",
-    "sdk/pi-coding-agent/src/task/index.ts": "a503a34245940d446988c90c8a9c35b0705effe90a8092ff4e06c9e772c52322",
-    "sdk/pi-coding-agent/src/task/settings.ts": "bc83ab1b70b535cc17dd9cc3566f73288142c3c9b89aca63e84f937dac674b54",
-    "sdk/pi-coding-agent/src/task/types.ts": "8b6b9a6e6a31587f936170442a83523f44f24c16a9bb2a7cd88bb352bcd38c07",
-    "sdk/pi-coding-agent/src/tools/bash.ts": "781f765264d91004384ea8e565f9d9409e8cb2d4ff7b86bc0e3c7de0b3bdd57a",
-    "sdk/pi-natives/package.json": "4c974614f391bc39572686f61d735adb28e82c46f98dda2f302b204667b1e613",
-    "sdk/pi-tui/package.json": "9a151ff93ba9c5152dcef8c590fd4aa5a1e396bd3514e6f5be0982e020cf13f9",
-    "sdk/pi-utils/package.json": "3cb4ed669f6de369c25afe88006ad822a33c9d0ab8f8fe5f7751c09bcc4c28b0"
+    "sdk/pi-coding-agent/src/extensibility/extensions/runner.ts": "34e3d983144930194a794629393210c08f23301e0ba97859d39835af50641b2b",
+    "sdk/pi-coding-agent/src/modes/runtime-init.ts": "77bb479d21a0432d6705bc3ca264068a15e6e64d1636cc511da63fcd46c8c9c5",
+    "sdk/pi-coding-agent/src/sdk.ts": "4e137b83bb5ff125136861ec6df1a0de53464ce6722861b962823d8c28b90089",
+    "sdk/pi-coding-agent/src/session/agent-session.ts": "f19e3759f879d2095152dd139e1c8529e13572d06237debb27943ac75fe3a9f4",
+    "sdk/pi-coding-agent/src/session/session-anonymizer.ts": "606eb17c5b068a6f87782e9e56dfd3ab2eb613ae9f22aaf4af8e6b239ac51867",
+    "sdk/pi-coding-agent/src/session/session-loader.ts": "2f13b1be2ec960d85108690fda6700d71838c85da45b01514e83e5af437ac9ec",
+    "sdk/pi-coding-agent/src/session/session-manager.ts": "486fe867657be78abf1f0a89da4c3d90448b7b23f65ebbe96cfd092b6bb07714",
+    "sdk/pi-coding-agent/src/session/session-transfer.ts": "f05dcb0727316d521ffe9693bca95814b88c1c2ac8db35fd3df715571d89923b",
+    "sdk/pi-coding-agent/src/session/sub-sessions.ts": "451857f55f208f161b01789e503fae75060809bfa6eb8d136c90ea6b02ba5282",
+    "sdk/pi-coding-agent/src/task/index.ts": "862b05195bf8eb9b23095cdd166102aabff1f5468ca69a788c8f6a18f4eb9e41",
+    "sdk/pi-coding-agent/src/task/settings.ts": "e9f0bab9e0b3216bedce4ffbdb2b64a5ff899d4ec550791484b5ace4a07532f7",
+    "sdk/pi-coding-agent/src/task/types.ts": "5b1ba3373033f4a3ac9bcf47bda7e065a468e6c6504a82139b2dba290b9826aa",
+    "sdk/pi-coding-agent/src/tools/bash.ts": "3ee3679d99975fcf86b8428a8d6a38537b73bdf02cb719de816609bd78a9f8b0",
+    "sdk/pi-natives/package.json": "f1dc099a3334cf6fc43071e6b8bc4688d5b3ede7d12a4a439ac9ab74ad9cfc9f",
+    "sdk/pi-tui/package.json": "dec9c231d917243188f8c66c0d1288f9e808c87f00b315b988fec736dd523897",
+    "sdk/pi-utils/package.json": "52a76be30ba31e7048eff5b17a7909414449b4d0189f0c39b209e9f7b47e2031"
   },
-  "producerDigest": "b9d81df787b8bd18574649260125f0d08eaf50e2345f1d65ee5181e5b39da906",
+  "producerDigest": "0db0472361e5a5725d435677cb756f598d378e5847c246b905ca9cb207f22aab",
   "privacy": {
     "realHistoriesRead": false,
     "authImportedOrExported": false,
@@ -130,27 +130,27 @@
           "raw": {
             "command": {
               "argv": [
-                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+                "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "worktree",
                 "add",
                 "-b",
                 "native-proof",
-                "/tmp/pstack-native-capabilities-Bf7gbq/worktree",
+                "/tmp/pstack-native-capabilities-HrkWEk/worktree",
                 "HEAD"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "Preparing worktree (new branch 'native-proof')\nHEAD is now at 8e4e732 fixture\n",
-              "stderr": "warning: worktree clone fell back to plain checkout: git worktree add: FICLONE unsupported for /tmp/pstack-native-capabilities-Bf7gbq/repository/tracked.txt -> /tmp/pstack-native-capabilities-Bf7gbq/worktree/tracked.txt: Operation not supported (os error 95)\n",
-              "durationMs": 6392.724206999999
+              "stdout": "Preparing worktree (new branch 'native-proof')\nHEAD is now at a6a5ebf fixture\n",
+              "stderr": "warning: worktree clone fell back to plain checkout: git worktree add: FICLONE unsupported for /tmp/pstack-native-capabilities-HrkWEk/repository/tracked.txt -> /tmp/pstack-native-capabilities-HrkWEk/worktree/tracked.txt: Operation not supported (os error 95)\n",
+              "durationMs": 1301.6228730000003
             },
             "before": {
               "tracked": "365bbc197309687a64ee63ff74d06a4d2704240d00545096ad359c5a8c0192ab",
-              "artifact": "731087294f36ea5e9b37b8b3295dd1acf3b530383fd8d2263b93904c8342f1c7",
-              "head": "8e4e732963e2101f4a9bee51b42c53788fdf5b4b"
+              "artifact": "2312d76aed49d3850d0258235867bc5455ac32cf6d2a3afcb148aca3318fcb43",
+              "head": "a6a5ebf79ed08f29c75fa5a1bb4cf228d188464f"
             },
             "settings": {
               "worktree": {
@@ -174,7 +174,7 @@
             "initialChildSha256": "cc2e4bb51f522b77c0c3ad04f7a87386a7e06d4fa287c004b6c066410c5c24dc",
             "childSha256": "b1bc5d359a36df977e1338dbbcc1cf516b34b9417c88367159d9041f3084bbd8",
             "sourceAfterChildEdit": "365bbc197309687a64ee63ff74d06a4d2704240d00545096ad359c5a8c0192ab",
-            "sourceHead": "8e4e732963e2101f4a9bee51b42c53788fdf5b4b"
+            "sourceHead": "a6a5ebf79ed08f29c75fa5a1bb4cf228d188464f"
           },
           "checks": {
             "branchCreated": true,
@@ -196,24 +196,24 @@
           "raw": {
             "command": {
               "argv": [
-                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+                "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "worktree",
                 "add",
                 "-b",
                 "native-proof",
-                "/tmp/pstack-native-capabilities-Bf7gbq/worktree",
+                "/tmp/pstack-native-capabilities-HrkWEk/worktree",
                 "HEAD"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "Preparing worktree (new branch 'native-proof')\nHEAD is now at 8e4e732 fixture\n",
-              "stderr": "warning: worktree clone fell back to plain checkout: git worktree add: FICLONE unsupported for /tmp/pstack-native-capabilities-Bf7gbq/repository/tracked.txt -> /tmp/pstack-native-capabilities-Bf7gbq/worktree/tracked.txt: Operation not supported (os error 95)\n",
-              "durationMs": 6392.724206999999
+              "stdout": "Preparing worktree (new branch 'native-proof')\nHEAD is now at a6a5ebf fixture\n",
+              "stderr": "warning: worktree clone fell back to plain checkout: git worktree add: FICLONE unsupported for /tmp/pstack-native-capabilities-HrkWEk/repository/tracked.txt -> /tmp/pstack-native-capabilities-HrkWEk/worktree/tracked.txt: Operation not supported (os error 95)\n",
+              "durationMs": 1301.6228730000003
             },
-            "sourceSha256": "731087294f36ea5e9b37b8b3295dd1acf3b530383fd8d2263b93904c8342f1c7",
+            "sourceSha256": "2312d76aed49d3850d0258235867bc5455ac32cf6d2a3afcb148aca3318fcb43",
             "settings": {
               "worktree": {
                 "clone": true
@@ -303,6 +303,13 @@
                           },
                           "agent": {
                             "type": "string"
+                          },
+                          "wake": {
+                            "enum": [
+                              "each",
+                              "all"
+                            ],
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -310,6 +317,13 @@
                           "solutionSpace"
                         ]
                       }
+                    },
+                    "wake": {
+                      "enum": [
+                        "each",
+                        "all"
+                      ],
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -348,6 +362,13 @@
                           },
                           "agent": {
                             "type": "string"
+                          },
+                          "wake": {
+                            "enum": [
+                              "each",
+                              "all"
+                            ],
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -355,6 +376,13 @@
                           "solutionSpace"
                         ]
                       }
+                    },
+                    "wake": {
+                      "enum": [
+                        "each",
+                        "all"
+                      ],
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -396,6 +424,13 @@
                           },
                           "isolated": {
                             "type": "boolean"
+                          },
+                          "wake": {
+                            "enum": [
+                              "each",
+                              "all"
+                            ],
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -403,6 +438,13 @@
                           "solutionSpace"
                         ]
                       }
+                    },
+                    "wake": {
+                      "enum": [
+                        "each",
+                        "all"
+                      ],
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -441,6 +483,13 @@
                           },
                           "agent": {
                             "type": "string"
+                          },
+                          "wake": {
+                            "enum": [
+                              "each",
+                              "all"
+                            ],
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -448,6 +497,13 @@
                           "solutionSpace"
                         ]
                       }
+                    },
+                    "wake": {
+                      "enum": [
+                        "each",
+                        "all"
+                      ],
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -457,7 +513,7 @@
                 }
               }
             ],
-            "actualModelMetadata": "anthropic/claude-sonnet-4-5",
+            "actualModelMetadata": "openai-codex/gpt-6.3-astra",
             "observedModelDispatches": 0
           },
           "checks": {
@@ -501,7 +557,7 @@
                 "schemaModePresent": false,
                 "modelOverridePresent": false,
                 "solutionSpaceRequired": true,
-                "schemaSha256": "c7f7f4d5a54f862c29a8f959b8fe6804e70ee7d829bf239b024187f065fc35f1"
+                "schemaSha256": "3897e12330d21eeb9f2bc7b95735af8c2417df1fe0a93e97bd29ef27d1a4983a"
               },
               {
                 "isolationEnabled": false,
@@ -511,7 +567,7 @@
                 "schemaModePresent": false,
                 "modelOverridePresent": false,
                 "solutionSpaceRequired": true,
-                "schemaSha256": "c7f7f4d5a54f862c29a8f959b8fe6804e70ee7d829bf239b024187f065fc35f1"
+                "schemaSha256": "3897e12330d21eeb9f2bc7b95735af8c2417df1fe0a93e97bd29ef27d1a4983a"
               },
               {
                 "isolationEnabled": true,
@@ -521,7 +577,7 @@
                 "schemaModePresent": false,
                 "modelOverridePresent": false,
                 "solutionSpaceRequired": true,
-                "schemaSha256": "34842b758a82dc9a9558d38d0d6a517f92c98b8e787836ea0c2fdaa0a8e55957"
+                "schemaSha256": "f4728226e194190cf291d601c74c262272443ae9d729a2af26c9d4f2e8070277"
               },
               {
                 "isolationEnabled": true,
@@ -531,7 +587,7 @@
                 "schemaModePresent": false,
                 "modelOverridePresent": false,
                 "solutionSpaceRequired": true,
-                "schemaSha256": "c7f7f4d5a54f862c29a8f959b8fe6804e70ee7d829bf239b024187f065fc35f1"
+                "schemaSha256": "3897e12330d21eeb9f2bc7b95735af8c2417df1fe0a93e97bd29ef27d1a4983a"
               }
             ],
             "taskStructuredExplicitlyOverridden": false
@@ -566,15 +622,15 @@
           "name": "persisted transcript fork",
           "evidence": "native-sdk-runtime",
           "raw": {
-            "oldFile": "/tmp/pstack-native-capabilities-Bf7gbq/transfer-source/2026-12-21T07-33-34-561Z_01a29785-22e1-77c8-80f7-b57a747a3f7b.jsonl",
-            "newFile": "/tmp/pstack-native-capabilities-Bf7gbq/transfer-source/2026-12-21T07-33-34-587Z_01a29785-22fb-74ae-b24d-77dde206ce5a.jsonl",
-            "oldId": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
-            "newId": "01a29785-22fb-74ae-b24d-77dde206ce5a",
-            "oldCwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
-            "newCwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
-            "parentSession": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
-            "sourceSha256Before": "bb87173993c4b8e4dd98dd7bb3d9ff4e9baa844ad213404bac1c73c5595095ae",
-            "sourceSha256After": "bb87173993c4b8e4dd98dd7bb3d9ff4e9baa844ad213404bac1c73c5595095ae"
+            "oldFile": "/tmp/pstack-native-capabilities-HrkWEk/transfer-source/2026-12-30T03-07-35-867Z_01a2c4ea-dc3b-7017-a038-7077368e9ba2.jsonl",
+            "newFile": "/tmp/pstack-native-capabilities-HrkWEk/transfer-source/2026-12-30T03-07-35-870Z_01a2c4ea-dc3e-77eb-8932-a327b8644242.jsonl",
+            "oldId": "01a2c4ea-dc3b-7017-a038-7077368e9ba2",
+            "newId": "01a2c4ea-dc3e-77eb-8932-a327b8644242",
+            "oldCwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
+            "newCwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
+            "parentSession": "01a2c4ea-dc3b-7017-a038-7077368e9ba2",
+            "sourceSha256Before": "8e4ca5d7fa3670d4eb1448c53cb031cae2d7f226a97d0bef30f6b89ff1077f5d",
+            "sourceSha256After": "8e4ca5d7fa3670d4eb1448c53cb031cae2d7f226a97d0bef30f6b89ff1077f5d"
           },
           "checks": {
             "newIdentity": true,
@@ -614,32 +670,183 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "[backgrounded as bg_1, killed at 20s total; result arrives as follow-up; never poll]"
+                  "text": "(no output, exit code 0)\n\nStill running:\n- `proc://bun-2` — '/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid... (pid 10721); deadline in 20.0s; output: `proc://bun-2/streams`\nWon't hold your final answer open."
                 }
               ],
               "details": {
-                "async": {
-                  "state": "running",
-                  "jobId": "bg_1",
-                  "type": "bash"
-                },
-                "timeoutSeconds": 20
+                "wallTimeNoticeEmitted": false,
+                "backgroundJobs": [
+                  {
+                    "id": "bun-2",
+                    "token": 1,
+                    "pid": 10721,
+                    "label": "'/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid...",
+                    "deadlineAt": 1798600080303.9292,
+                    "observeOnly": true,
+                    "streams": true
+                  }
+                ],
+                "timeoutSeconds": 20,
+                "wallTimeMs": 4.13456000000042,
+                "access": "execute",
+                "trace": {
+                  "v": 1,
+                  "seq": 8,
+                  "status": 0,
+                  "rootVpid": 1073741824,
+                  "t_ns": 775062,
+                  "script": "'/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-finished\", \"unexpected completion\");' &",
+                  "units": [
+                    {
+                      "at": 0,
+                      "line": 1,
+                      "bytes": 277,
+                      "nodes": [
+                        {
+                          "k": "and_or",
+                          "lo": 0,
+                          "hi": 275,
+                          "state": "running",
+                          "bg": true
+                        },
+                        {
+                          "k": "pipeline",
+                          "lo": 0,
+                          "hi": 275,
+                          "p": 0,
+                          "state": "running",
+                          "bg": true
+                        },
+                        {
+                          "k": "simple",
+                          "lo": 0,
+                          "hi": 275,
+                          "p": 1,
+                          "state": "running",
+                          "runs": 1,
+                          "live": 1,
+                          "at": 92573,
+                          "res": "external",
+                          "bg": true,
+                          "pid": 10721
+                        },
+                        {
+                          "k": "word",
+                          "lo": 0,
+                          "hi": 26,
+                          "p": 2,
+                          "state": "skipped"
+                        },
+                        {
+                          "k": "word",
+                          "lo": 27,
+                          "hi": 29,
+                          "p": 2,
+                          "state": "skipped"
+                        },
+                        {
+                          "k": "word",
+                          "lo": 30,
+                          "hi": 275,
+                          "p": 2,
+                          "state": "skipped"
+                        }
+                      ],
+                      "syntax": "AwAAAAAAAAuNAi9ob21lL2pyZWNvLy5idW4vYmluL2J1bi1lYXdhaXQgQnVuLndyaXRlKCIvdG1wL3BzdGFjay1uYXRpdmUtY2FwYWJpbGl0aWVzLUhya1dFay9qb2ItcmVhZHkiLCBTdHJpbmcocHJvY2Vzcy5waWQpKTsgY29uc29sZS5sb2coIk5BVElWRV9KT0JfUkVBRFkiKTsgYXdhaXQgQnVuLnNsZWVwKDE1MDAwKTsgYXdhaXQgQnVuLndyaXRlKCIvdG1wL3BzdGFjay1uYXRpdmUtY2FwYWJpbGl0aWVzLUhya1dFay9qb2ItZmluaXNoZWQiLCAidW5leHBlY3RlZCBjb21wbGV0aW9uIik7DFkAABgCABkAGAIAGAMAGgEEGAQbAgEEWQAa8wECABgFHvUBAQIFAAAAAwgGAgQCAJMCAQIDAQCTAgECAgAAkwIBAkEAAAABAQIAAAAAAQI="
+                    }
+                  ],
+                  "history": [
+                    {
+                      "seq": 1,
+                      "t_ns": 0,
+                      "event_seq": 62,
+                      "vpid": 1073741824,
+                      "kind": "RunStart"
+                    },
+                    {
+                      "seq": 3,
+                      "t_ns": 79849,
+                      "event_seq": 64,
+                      "u": 0,
+                      "n": 0,
+                      "vpid": 1073741824,
+                      "kind": "Background",
+                      "pid": 1073741826
+                    },
+                    {
+                      "seq": 4,
+                      "t_ns": 85299,
+                      "event_seq": 65,
+                      "vpid": 1073741824,
+                      "kind": "RunEnd",
+                      "status": 0
+                    },
+                    {
+                      "seq": 6,
+                      "t_ns": 92573,
+                      "event_seq": 67,
+                      "u": 0,
+                      "n": 2,
+                      "command": {
+                        "run": 0,
+                        "vpid": 1073741826,
+                        "seq": 75
+                      },
+                      "vpid": 1073741826,
+                      "kind": "CmdStart"
+                    },
+                    {
+                      "seq": 7,
+                      "t_ns": 92573,
+                      "event_seq": 68,
+                      "u": 0,
+                      "n": 2,
+                      "command": {
+                        "run": 0,
+                        "vpid": 1073741826,
+                        "seq": 75
+                      },
+                      "vpid": 1073741826,
+                      "kind": "CmdExpanded",
+                      "argv": [],
+                      "assigns": [],
+                      "resolved": "external",
+                      "redirs": []
+                    },
+                    {
+                      "seq": 8,
+                      "t_ns": 775062,
+                      "event_seq": 69,
+                      "u": 0,
+                      "n": 2,
+                      "command": {
+                        "run": 0,
+                        "vpid": 1073741826,
+                        "seq": 75
+                      },
+                      "vpid": 1073741826,
+                      "kind": "Spawn",
+                      "pid": 10721,
+                      "argv": []
+                    }
+                  ]
+                }
               }
             },
-            "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
-            "jobId": "bg_1",
-            "pid": 2086898,
-            "readyMs": 34.22595100000035,
-            "cancelToSettlementMs": 51.34983700000157,
+            "command": "'/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-finished\", \"unexpected completion\");'",
+            "jobId": "bun-2",
+            "pid": 10721,
+            "readyMs": 30.75808700000016,
+            "cancelToSettlementMs": 25.605353000000832,
             "snapshot": {
               "running": [
                 {
-                  "id": "bg_1",
+                  "id": "bun-2",
                   "type": "bash",
                   "status": "running",
-                  "label": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-cap...",
-                  "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
-                  "startTime": 1797838423540,
+                  "label": "'/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid...",
+                  "command": "'/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-finished\", \"unexpected completion\");'",
+                  "startTime": 1798600060305,
                   "ownerId": "Main"
                 }
               ],
@@ -651,34 +858,11 @@
               }
             },
             "inspection": {
-              "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+              "command": "'/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-finished\", \"unexpected completion\");'",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
               "pids": [
-                2086898
+                10721
               ],
-              "output": "NATIVE_JOB_READY\n",
-              "outputModified": 1797838423562,
-              "widget": {
-                "title": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@o…",
-                "stage": "NATIVE_JOB_READY",
-                "blocks": [
-                  {
-                    "kind": "stat",
-                    "items": [
-                      {
-                        "label": "lines",
-                        "text": "1"
-                      },
-                      {
-                        "label": "lines/s",
-                        "text": "1"
-                      }
-                    ]
-                  }
-                ],
-                "state": "fallback",
-                "updatedAt": 1797838423577
-              },
               "streams": []
             },
             "foreignInspection": null,
@@ -688,13 +872,13 @@
               "running": [],
               "recent": [
                 {
-                  "id": "bg_1",
+                  "id": "bun-2",
                   "type": "bash",
                   "status": "cancelled",
-                  "label": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-cap...",
-                  "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
-                  "startTime": 1797838423540,
-                  "endTime": 1797838423585,
+                  "label": "'/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid...",
+                  "command": "'/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-finished\", \"unexpected completion\");'",
+                  "startTime": 1798600060305,
+                  "endTime": 1798600060336,
                   "ownerId": "Main"
                 }
               ],
@@ -705,42 +889,20 @@
               }
             },
             "terminal": {
-              "id": "bg_1",
+              "id": "bun-2",
               "type": "bash",
               "status": "cancelled",
-              "label": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-cap...",
-              "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
-              "startTime": 1797838423540,
-              "endTime": 1797838423585,
+              "label": "'/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid...",
+              "command": "'/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-finished\", \"unexpected completion\");'",
+              "startTime": 1798600060305,
+              "endTime": 1798600060336,
               "ownerId": "Main"
             },
             "finalInspection": {
-              "command": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@oven/bun-linux-x64/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-Bf7gbq/job-finished\", \"unexpected completion\");'",
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+              "command": "'/home/jreco/.bun/bin/bun' -e 'await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-ready\", String(process.pid)); console.log(\"NATIVE_JOB_READY\"); await Bun.sleep(15000); await Bun.write(\"/tmp/pstack-native-capabilities-HrkWEk/job-finished\", \"unexpected completion\");'",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
               "pids": [],
-              "output": "[cancelled]\nNATIVE_JOB_READY\n",
-              "outputModified": 1797838423562,
-              "widget": {
-                "title": "'/tmp/omp-port-051.mvaAFh/tools/node_modules/@o…",
-                "stage": "NATIVE_JOB_READY",
-                "blocks": [
-                  {
-                    "kind": "stat",
-                    "items": [
-                      {
-                        "label": "lines",
-                        "text": "1"
-                      },
-                      {
-                        "label": "lines/s",
-                        "text": "1"
-                      }
-                    ]
-                  }
-                ],
-                "state": "fallback",
-                "updatedAt": 1797838423577
-              },
+              "output": "cancelled",
               "streams": []
             },
             "pidAliveAfter": false,
@@ -791,20 +953,20 @@
           "raw": {
             "command": {
               "argv": [
-                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+                "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "anonymize",
-                "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl",
+                "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab.jsonl",
                 "--out",
-                "/tmp/pstack-native-capabilities-Bf7gbq/anonymized"
+                "/tmp/pstack-native-capabilities-HrkWEk/anonymized"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "Anonymized 2 transcripts → /tmp/pstack-native-capabilities-Bf7gbq/anonymized\nSkipped 1 malformed record in subagents/seg6.jsonl\nNot exported (no readable session header): subagents/seg5.jsonl\nTurn contents and error text are redacted and paths/literals replaced; metadata such as model names is kept — review before sharing.\n",
+              "stdout": "Anonymized 2 transcripts → /tmp/pstack-native-capabilities-HrkWEk/anonymized\nSkipped 1 malformed record in subagents/seg6.jsonl\nNot exported (no readable session header): subagents/seg5.jsonl\nTurn contents and error text are redacted and paths/literals replaced; metadata such as model names is kept — review before sharing.\n",
               "stderr": "",
-              "durationMs": 3916.099448000001
+              "durationMs": 1199.4822649999996
             },
             "syntheticFixture": true,
             "exportedMembers": [
@@ -827,129 +989,125 @@
             ],
             "sourceMetadata": [
               {
-                "id": "01a29784-fb51-76be-9741-9c517052d499",
+                "id": "01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab",
                 "type": "session"
               },
               {
-                "id": "73c533cc",
+                "id": "d2258ddf",
                 "type": "message",
                 "role": "user"
               },
               {
-                "id": "78d959ee",
+                "id": "f4247347",
                 "type": "custom"
               }
             ],
             "exportMetadata": [
               {
-                "id": "01a29784-fb51-76be-9741-9c517052d499",
+                "id": "01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab",
                 "type": "session"
               },
               {
-                "id": "73c533cc",
+                "id": "d2258ddf",
                 "type": "message",
                 "role": "user"
               },
               {
-                "id": "78d959ee",
+                "id": "f4247347",
                 "type": "custom"
               }
             ],
             "sourceChildMetadata": [
               {
-                "id": "01a29784-fb69-766f-bae0-b01d40df3e43",
+                "id": "01a2c4ea-cc92-7336-92b2-af761e3ba558",
                 "type": "session"
               },
               {
-                "id": "c5406695",
+                "id": "773b31b2",
                 "type": "message",
                 "role": "user"
               },
               {
-                "id": "1ea36ebe",
+                "id": "29286e8e",
                 "type": "custom"
               }
             ],
             "exportChildMetadata": [
               {
-                "id": "01a29784-fb69-766f-bae0-b01d40df3e43",
+                "id": "01a2c4ea-cc92-7336-92b2-af761e3ba558",
                 "type": "session"
               },
               {
-                "id": "c5406695",
+                "id": "773b31b2",
                 "type": "message",
                 "role": "user"
               },
               {
-                "id": "1ea36ebe",
+                "id": "29286e8e",
                 "type": "custom"
               }
             ],
             "sourceHashesBefore": {
-              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/.2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl": "4c15b7fe0d49efae3ad2f1ad1d22f461f982c762477d0d82fe69bb647e41edf0",
-              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/.2026-12-21T07-33-24-457Z_01a29784-fb69-766f-bae0-b01d40df3e43.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/2026-12-21T07-33-24-457Z_01a29784-fb69-766f-bae0-b01d40df3e43.jsonl": "858ead8d478a5b4de95af1eb63caa0e564a3b916cc67a4eb8fc8ee56d294302b",
-              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/Unreadable.jsonl": "a136d343c724075b3e7dafdd290a8714d940ea08614339856d21799bd134ce0d"
+              "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab.jsonl": "06e85c12a21db26ea68bc1ebc1217d1ef3e0055c0dec15e14296ce9b9648b8da",
+              "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab/2026-12-30T03-07-31-858Z_01a2c4ea-cc92-7336-92b2-af761e3ba558.jsonl": "f0c6feb6c8d03efe8d36264a5b88d258268f63607e63f58448ed15dd8db86737",
+              "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab/Unreadable.jsonl": "a136d343c724075b3e7dafdd290a8714d940ea08614339856d21799bd134ce0d"
             },
             "sourceHashesAfter": {
-              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/.2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl": "4c15b7fe0d49efae3ad2f1ad1d22f461f982c762477d0d82fe69bb647e41edf0",
-              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/.2026-12-21T07-33-24-457Z_01a29784-fb69-766f-bae0-b01d40df3e43.jsonl.lock.os": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/2026-12-21T07-33-24-457Z_01a29784-fb69-766f-bae0-b01d40df3e43.jsonl": "858ead8d478a5b4de95af1eb63caa0e564a3b916cc67a4eb8fc8ee56d294302b",
-              "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499/Unreadable.jsonl": "a136d343c724075b3e7dafdd290a8714d940ea08614339856d21799bd134ce0d"
+              "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab.jsonl": "06e85c12a21db26ea68bc1ebc1217d1ef3e0055c0dec15e14296ce9b9648b8da",
+              "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab/2026-12-30T03-07-31-858Z_01a2c4ea-cc92-7336-92b2-af761e3ba558.jsonl": "f0c6feb6c8d03efe8d36264a5b88d258268f63607e63f58448ed15dd8db86737",
+              "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab/Unreadable.jsonl": "a136d343c724075b3e7dafdd290a8714d940ea08614339856d21799bd134ce0d"
             },
             "refusals": [
               {
                 "argv": [
-                  "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+                  "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                   "anonymize",
-                  "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl",
+                  "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab.jsonl",
                   "--out",
-                  "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source"
+                  "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source"
                 ],
-                "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+                "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
                 "code": 2,
                 "signal": null,
                 "timedOut": false,
                 "overflow": false,
                 "stdout": "",
-                "stderr": "Error: --out /tmp/pstack-native-capabilities-Bf7gbq/anonymous-source would mix the export with raw session transcripts; choose another directory\nRun `omp --help` for available flags.\n",
-                "durationMs": 1853.91345
+                "stderr": "Error: --out /tmp/pstack-native-capabilities-HrkWEk/anonymous-source would mix the export with raw session transcripts; choose another directory\nRun `omp --help` for available flags.\n",
+                "durationMs": 1065.876026
               },
               {
                 "argv": [
-                  "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+                  "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                   "anonymize",
-                  "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl",
+                  "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab.jsonl",
                   "--out",
-                  "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499"
+                  "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab"
                 ],
-                "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+                "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
                 "code": 2,
                 "signal": null,
                 "timedOut": false,
                 "overflow": false,
                 "stdout": "",
-                "stderr": "Error: --out /tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499 would mix the export with raw session transcripts; choose another directory\nRun `omp --help` for available flags.\n",
-                "durationMs": 2505.7511879999984
+                "stderr": "Error: --out /tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab would mix the export with raw session transcripts; choose another directory\nRun `omp --help` for available flags.\n",
+                "durationMs": 778.6405199999999
               },
               {
                 "argv": [
-                  "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+                  "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                   "anonymize",
-                  "/tmp/pstack-native-capabilities-Bf7gbq/anonymous-source/2026-12-21T07-33-24-433Z_01a29784-fb51-76be-9741-9c517052d499.jsonl",
+                  "/tmp/pstack-native-capabilities-HrkWEk/anonymous-source/2026-12-30T03-07-31-839Z_01a2c4ea-cc7f-72c0-a34f-8abe1e9c02ab.jsonl",
                   "--out",
-                  "/tmp/pstack-native-capabilities-Bf7gbq/nonempty-export"
+                  "/tmp/pstack-native-capabilities-HrkWEk/nonempty-export"
                 ],
-                "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+                "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
                 "code": 2,
                 "signal": null,
                 "timedOut": false,
                 "overflow": false,
                 "stdout": "",
-                "stderr": "Error: --out /tmp/pstack-native-capabilities-Bf7gbq/nonempty-export is not empty; choose a new or empty directory\nRun `omp --help` for available flags.\n",
-                "durationMs": 1807.8659550000011
+                "stderr": "Error: --out /tmp/pstack-native-capabilities-HrkWEk/nonempty-export is not empty; choose a new or empty directory\nRun `omp --help` for available flags.\n",
+                "durationMs": 954.1988039999997
               }
             ]
           },
@@ -987,124 +1145,124 @@
           "raw": {
             "pack": {
               "argv": [
-                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+                "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "session",
                 "pack",
-                "/tmp/pstack-native-capabilities-Bf7gbq/transfer-source/2026-12-21T07-33-34-561Z_01a29785-22e1-77c8-80f7-b57a747a3f7b.jsonl",
-                "/tmp/pstack-native-capabilities-Bf7gbq/transfer.tar"
+                "/tmp/pstack-native-capabilities-HrkWEk/transfer-source/2026-12-30T03-07-35-867Z_01a2c4ea-dc3b-7017-a038-7077368e9ba2.jsonl",
+                "/tmp/pstack-native-capabilities-HrkWEk/transfer.tar"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "/tmp/pstack-native-capabilities-Bf7gbq/transfer.tar\n",
+              "stdout": "/tmp/pstack-native-capabilities-HrkWEk/transfer.tar\n",
               "stderr": "",
-              "durationMs": 2203.5350530000032
+              "durationMs": 779.3666259999991
             },
             "unpack": {
               "argv": [
-                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+                "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "session",
                 "unpack",
-                "/tmp/pstack-native-capabilities-Bf7gbq/transfer.tar",
+                "/tmp/pstack-native-capabilities-HrkWEk/transfer.tar",
                 "--cwd",
-                "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout"
+                "/tmp/pstack-native-capabilities-HrkWEk/receiver-checkout"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/receiver-checkout",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-home/.omp/agent/sessions/--tmp-pstack-native-capabilities-Bf7gbq-receiver-checkout--/2026-12-21T07-33-34-561Z_01a29785-22e1-77c8-80f7-b57a747a3f7b.jsonl\n",
-              "stderr": "Unpacked session (01a29785-22e1-77c8-80f7-b57a747a3f7b).\n",
-              "durationMs": 1851.3512359999986
+              "stdout": "/tmp/pstack-native-capabilities-HrkWEk/receiver-home/.omp/agent/sessions/--tmp-pstack-native-capabilities-HrkWEk-receiver-checkout--/2026-12-30T03-07-35-867Z_01a2c4ea-dc3b-7017-a038-7077368e9ba2.jsonl\n",
+              "stderr": "Unpacked session (01a2c4ea-dc3b-7017-a038-7077368e9ba2).\n",
+              "durationMs": 832.3847709999991
             },
             "divergentUnpack": {
               "argv": [
-                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+                "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "session",
                 "unpack",
-                "/tmp/pstack-native-capabilities-Bf7gbq/transfer.tar",
+                "/tmp/pstack-native-capabilities-HrkWEk/transfer.tar",
                 "--cwd",
-                "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout"
+                "/tmp/pstack-native-capabilities-HrkWEk/receiver-checkout"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/receiver-checkout",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
-              "stdout": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-home/.omp/agent/sessions/--tmp-pstack-native-capabilities-Bf7gbq-receiver-checkout--/2026-12-21T07-33-40-251Z_01a29785-391a-7643-bb22-0ca212cc1323.jsonl\n",
-              "stderr": "The local copy of this session diverged; unpacked as a fork (01a29785-391a-7643-bb22-0ca212cc1323).\n",
-              "durationMs": 1613.0008309999976
+              "stdout": "/tmp/pstack-native-capabilities-HrkWEk/receiver-home/.omp/agent/sessions/--tmp-pstack-native-capabilities-HrkWEk-receiver-checkout--/2026-12-30T03-07-38-352Z_01a2c4ea-e5f0-74bb-8f48-25f566e482ea.jsonl\n",
+              "stderr": "The local copy of this session diverged; unpacked as a fork (01a2c4ea-e5f0-74bb-8f48-25f566e482ea).\n",
+              "durationMs": 883.8492330000008
             },
             "moved": {
               "argv": [
-                "/home/jreco/dev/omp-pstack/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
+                "/home/jreco/dev/omp-pstack-1990/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js",
                 "session",
                 "moved",
-                "/tmp/pstack-native-capabilities-Bf7gbq/moved-copy.jsonl",
+                "/tmp/pstack-native-capabilities-HrkWEk/moved-copy.jsonl",
                 "--to",
                 "fixture-recipient"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
               "stdout": "",
               "stderr": "",
-              "durationMs": 1639.425353999999
+              "durationMs": 961.8055380000005
             },
             "syntheticFixture": true,
             "manifest": {
               "version": 1,
-              "id": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
-              "omp": "19.3.0"
+              "id": "01a2c4ea-dc3b-7017-a038-7077368e9ba2",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
+              "omp": "19.9.0"
             },
             "archiveMembers": [
               "artifacts/payload.txt",
               "manifest.json",
               "session.jsonl"
             ],
-            "archiveSha256": "c95740058f067a08a0a81cedeffad3fadcec75c94833159d882e532eb883f39a",
+            "archiveSha256": "9b9f5127ce908057e268d2c1b6121f61508a89f45e24e2f785b61f6c83d04578",
             "before": {
-              "transcript": "bb87173993c4b8e4dd98dd7bb3d9ff4e9baa844ad213404bac1c73c5595095ae",
-              "artifact": "731087294f36ea5e9b37b8b3295dd1acf3b530383fd8d2263b93904c8342f1c7"
+              "transcript": "8e4ca5d7fa3670d4eb1448c53cb031cae2d7f226a97d0bef30f6b89ff1077f5d",
+              "artifact": "2312d76aed49d3850d0258235867bc5455ac32cf6d2a3afcb148aca3318fcb43"
             },
             "after": {
-              "transcript": "bb87173993c4b8e4dd98dd7bb3d9ff4e9baa844ad213404bac1c73c5595095ae",
-              "artifact": "731087294f36ea5e9b37b8b3295dd1acf3b530383fd8d2263b93904c8342f1c7"
+              "transcript": "8e4ca5d7fa3670d4eb1448c53cb031cae2d7f226a97d0bef30f6b89ff1077f5d",
+              "artifact": "2312d76aed49d3850d0258235867bc5455ac32cf6d2a3afcb148aca3318fcb43"
             },
-            "sourceId": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
-            "sourceCwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
-            "receivedId": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
-            "receivedCwd": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout",
-            "receivedArtifactSha256": "731087294f36ea5e9b37b8b3295dd1acf3b530383fd8d2263b93904c8342f1c7",
+            "sourceId": "01a2c4ea-dc3b-7017-a038-7077368e9ba2",
+            "sourceCwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
+            "receivedId": "01a2c4ea-dc3b-7017-a038-7077368e9ba2",
+            "receivedCwd": "/tmp/pstack-native-capabilities-HrkWEk/receiver-checkout",
+            "receivedArtifactSha256": "2312d76aed49d3850d0258235867bc5455ac32cf6d2a3afcb148aca3318fcb43",
             "arrived": {
               "kind": "arrived",
-              "fromCwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/receiver-checkout"
+              "fromCwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/receiver-checkout"
             },
-            "divergentId": "01a29785-391a-7643-bb22-0ca212cc1323",
-            "divergentParent": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
-            "divergentOriginalSha256Before": "3c81a5938404e3750cbc4d4d6ca21d57069b92700979656eae75e7123981daa2",
-            "divergentOriginalSha256After": "3c81a5938404e3750cbc4d4d6ca21d57069b92700979656eae75e7123981daa2",
+            "divergentId": "01a2c4ea-e5f0-74bb-8f48-25f566e482ea",
+            "divergentParent": "01a2c4ea-dc3b-7017-a038-7077368e9ba2",
+            "divergentOriginalSha256Before": "0fbbefefa10ca2621dc16c3fdcab6a625acc33ed53efe529987f1cd2a20aa264",
+            "divergentOriginalSha256After": "0fbbefefa10ca2621dc16c3fdcab6a625acc33ed53efe529987f1cd2a20aa264",
             "departed": {
               "kind": "departed",
               "to": "fixture-recipient"
             },
             "originalEntryIds": [
-              "d5ef718f",
-              "6ed05cad"
+              "910bbf4b",
+              "66fa332c"
             ],
             "receivedOriginalEntryIds": [
-              "d5ef718f",
-              "6ed05cad"
+              "910bbf4b",
+              "66fa332c"
             ],
-            "movedId": "01a29785-22e1-77c8-80f7-b57a747a3f7b",
-            "movedCwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository"
+            "movedId": "01a2c4ea-dc3b-7017-a038-7077368e9ba2",
+            "movedCwd": "/tmp/pstack-native-capabilities-HrkWEk/repository"
           },
           "checks": {
             "packedIdCwdAndHost": true,
@@ -1146,7 +1304,7 @@
             "hasUI": false,
             "text": {
               "kind": "text",
-              "text": "# Feedback on fixture.txt\n\n## Source\n\n```text\nfirst\nsecond\n\n```\n## 1. Feedback on line 2:\n\"second\"\nKeep this line.",
+              "text": "# Feedback on fixture.txt\n\n## Source\n\n```text\nfirst\nsecond\n\n```\n\n## 1. Feedback on line 2:\n\"second\"\nKeep this line.",
               "delivered": "none",
               "review": false,
               "annotations": [
@@ -1160,7 +1318,7 @@
             },
             "diff": {
               "kind": "diff",
-              "text": "## Code Review Annotations\n\nUse these annotations as review notes; they are not independently validated findings.\n### fixture.txt — new 1\nPath: `fixture.txt`\nOld path: `fixture.txt`\nNew path: `fixture.txt`\nOccurrence: `1`\n\nHunk: `@@ -1 +1 @@`\n\n```diff\n+after\n```\nReview this addition.",
+              "text": "## Code Review Annotations\n\nUse these annotations as review notes; they are not independently validated findings.\n\n### fixture.txt — new 1\n\nPath: `fixture.txt`\nOld path: `fixture.txt`\nNew path: `fixture.txt`\nOccurrence: `1`\n\nHunk: `@@ -1 +1 @@`\n\n```diff\n+after\n```\n\nReview this addition.",
               "delivered": "none",
               "review": false,
               "annotations": [
@@ -1230,7 +1388,186 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 267.35129600000073
+                    "wallTimeMs": 602.6766930000013,
+                    "access": "execute",
+                    "trace": {
+                      "v": 1,
+                      "seq": 8,
+                      "status": 0,
+                      "rootVpid": 1073741824,
+                      "t_ns": 24724685,
+                      "script": "git stash push -m native-proof",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 30,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 30,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 30,
+                              "p": 0,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 30,
+                              "p": 1,
+                              "state": "ok",
+                              "runs": 1,
+                              "st": 0,
+                              "ns": 24480591,
+                              "at": 224167,
+                              "res": "external",
+                              "pid": 10679,
+                              "end_ns": 24704758,
+                              "end_seq": 7
+                            },
+                            {
+                              "k": "word",
+                              "lo": 0,
+                              "hi": 3,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 4,
+                              "hi": 9,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 10,
+                              "hi": 14,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 15,
+                              "hi": 17,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 18,
+                              "hi": 30,
+                              "p": 2,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAA8aZ2l0c3Rhc2hwdXNoLW1uYXRpdmUtcHJvb2YQGQAAAwAZAAMFABgDAAMBBBgEBAUBBBkACAQAGAUKBAECGQAMAgAYBg8CAQIZAA4MABgHEgwBAgUAAAAFEA4KBgIEAgAeAQIDAQAeAQICAAAeAQJBAAAAAgECAAAAAAEC"
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 0,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 224167,
+                          "event_seq": 2,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 3,
+                            "vpid": 1073741824,
+                            "seq": 66
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 4,
+                          "t_ns": 333851,
+                          "event_seq": 3,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 3,
+                            "vpid": 1073741824,
+                            "seq": 66
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "external",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 5,
+                          "t_ns": 1539323,
+                          "event_seq": 4,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 3,
+                            "vpid": 1073741824,
+                            "seq": 66
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Spawn",
+                          "pid": 10679,
+                          "argv": []
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 17054489,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 3,
+                            "vpid": 1073741824,
+                            "seq": 66
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Output",
+                          "text": "Saved working directory and index state On main: native-proof\n",
+                          "fd": 1
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 24704758,
+                          "event_seq": 5,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 3,
+                            "vpid": 1073741824,
+                            "seq": 66
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 0,
+                          "dur_ns": 24480591,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 8,
+                          "t_ns": 24724685,
+                          "event_seq": 6,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 0
+                        }
+                      ]
+                    }
                   }
                 },
                 "before": "04272f95a756d943cccafea7b689e16bc7196b6fbb5d6d293408683894d9951a",
@@ -1245,13 +1582,185 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "HEAD is now at 8e4e732 fixture\n"
+                      "text": "HEAD is now at a6a5ebf fixture\n"
                     }
                   ],
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 8.264616000000387
+                    "wallTimeMs": 8.525045999998838,
+                    "access": "execute",
+                    "trace": {
+                      "v": 1,
+                      "seq": 8,
+                      "status": 0,
+                      "rootVpid": 1073741824,
+                      "t_ns": 5718295,
+                      "script": "git reset --hard HEAD",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 21,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 21,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 21,
+                              "p": 0,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 21,
+                              "p": 1,
+                              "state": "ok",
+                              "runs": 1,
+                              "st": 0,
+                              "ns": 5655890,
+                              "at": 45774,
+                              "res": "external",
+                              "pid": 10691,
+                              "end_ns": 5701664,
+                              "end_seq": 7
+                            },
+                            {
+                              "k": "word",
+                              "lo": 0,
+                              "hi": 3,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 4,
+                              "hi": 9,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 10,
+                              "hi": 16,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 17,
+                              "hi": 21,
+                              "p": 2,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAA0SZ2l0cmVzZXQtLWhhcmRIRUFEDhkAAAMAGQADBQAYAwADAQQYBAQFAQQZAAgGABgFCgYBAhkADgQAGAYRBAECBQAAAAQMCgYCBAIAFQECAwEAFQECAgAAFQECQQAAAAIBAgAAAAABAg=="
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 7,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 45774,
+                          "event_seq": 9,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 4,
+                            "vpid": 1073741824,
+                            "seq": 67
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 4,
+                          "t_ns": 61484,
+                          "event_seq": 10,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 4,
+                            "vpid": 1073741824,
+                            "seq": 67
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "external",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 5,
+                          "t_ns": 832578,
+                          "event_seq": 11,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 4,
+                            "vpid": 1073741824,
+                            "seq": 67
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Spawn",
+                          "pid": 10691,
+                          "argv": []
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 5410362,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 4,
+                            "vpid": 1073741824,
+                            "seq": 67
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Output",
+                          "text": "HEAD is now at a6a5ebf fixture\n",
+                          "fd": 1
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 5701664,
+                          "event_seq": 12,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 4,
+                            "vpid": 1073741824,
+                            "seq": 67
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 0,
+                          "dur_ns": 5655890,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 8,
+                          "t_ns": 5718295,
+                          "event_seq": 13,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 0
+                        }
+                      ]
+                    }
                   }
                 },
                 "before": "04272f95a756d943cccafea7b689e16bc7196b6fbb5d6d293408683894d9951a",
@@ -1272,7 +1781,157 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 4.129206999998132
+                    "wallTimeMs": 6.756144999999378,
+                    "access": "execute",
+                    "trace": {
+                      "v": 1,
+                      "seq": 7,
+                      "status": 0,
+                      "rootVpid": 1073741824,
+                      "t_ns": 3129109,
+                      "script": "git restore tracked.txt",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 23,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 23,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 23,
+                              "p": 0,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 23,
+                              "p": 1,
+                              "state": "ok",
+                              "runs": 1,
+                              "st": 0,
+                              "ns": 3063416,
+                              "at": 43922,
+                              "res": "external",
+                              "pid": 10693,
+                              "end_ns": 3107338,
+                              "end_seq": 6
+                            },
+                            {
+                              "k": "word",
+                              "lo": 0,
+                              "hi": 3,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 4,
+                              "hi": 11,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 12,
+                              "hi": 23,
+                              "p": 2,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAAsVZ2l0cmVzdG9yZXRyYWNrZWQudHh0DBkAAAMAGQADBwAYAwADAQQYBAQHAQQZAAoLABgFDAsBAgUAAAADCAYCBAIAFwECAwEAFwECAgAAFwECQQAAAAIBAgAAAAABAg=="
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 14,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 43922,
+                          "event_seq": 16,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 5,
+                            "vpid": 1073741824,
+                            "seq": 68
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 4,
+                          "t_ns": 59961,
+                          "event_seq": 17,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 5,
+                            "vpid": 1073741824,
+                            "seq": 68
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "external",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 5,
+                          "t_ns": 1095527,
+                          "event_seq": 18,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 5,
+                            "vpid": 1073741824,
+                            "seq": 68
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Spawn",
+                          "pid": 10693,
+                          "argv": []
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 3107338,
+                          "event_seq": 19,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 5,
+                            "vpid": 1073741824,
+                            "seq": 68
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 0,
+                          "dur_ns": 3063416,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 3129109,
+                          "event_seq": 20,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 0
+                        }
+                      ]
+                    }
                   }
                 },
                 "before": "04272f95a756d943cccafea7b689e16bc7196b6fbb5d6d293408683894d9951a",
@@ -1287,13 +1946,355 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "HEAD is now at 8e4e732 fixture\n"
+                      "text": "HEAD is now at a6a5ebf fixture\n"
                     }
                   ],
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 9.278516999998828
+                    "wallTimeMs": 11.195653000000675,
+                    "access": "execute",
+                    "trace": {
+                      "v": 1,
+                      "seq": 16,
+                      "status": 0,
+                      "rootVpid": 1073741824,
+                      "t_ns": 7492496,
+                      "script": "f() { git reset --hard HEAD; }; f",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 33,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 30,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 30,
+                              "p": 0,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "func_def",
+                              "lo": 0,
+                              "hi": 30,
+                              "p": 1,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "brace",
+                              "lo": 4,
+                              "hi": 30,
+                              "p": 2,
+                              "state": "ok",
+                              "runs": 1,
+                              "st": 0,
+                              "ns": 7089516,
+                              "at": 383984,
+                              "end_ns": 7473500,
+                              "end_seq": 13
+                            },
+                            {
+                              "k": "and_or",
+                              "lo": 6,
+                              "hi": 27,
+                              "p": 3,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 6,
+                              "hi": 27,
+                              "p": 4,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 6,
+                              "hi": 27,
+                              "p": 5,
+                              "state": "ok",
+                              "runs": 1,
+                              "st": 0,
+                              "ns": 7081371,
+                              "at": 383984,
+                              "res": "external",
+                              "pid": 10695,
+                              "end_ns": 7465355,
+                              "end_seq": 12
+                            },
+                            {
+                              "k": "word",
+                              "lo": 6,
+                              "hi": 9,
+                              "p": 6,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 10,
+                              "hi": 15,
+                              "p": 6,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 16,
+                              "hi": 22,
+                              "p": 6,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 23,
+                              "hi": 27,
+                              "p": 6,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "and_or",
+                              "lo": 32,
+                              "hi": 33,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 32,
+                              "hi": 33,
+                              "p": 11,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 32,
+                              "hi": 33,
+                              "p": 12,
+                              "state": "ok",
+                              "runs": 1,
+                              "st": 0,
+                              "ns": 7191035,
+                              "at": 290160,
+                              "res": "function",
+                              "end_ns": 7481195,
+                              "end_seq": 15
+                            },
+                            {
+                              "k": "word",
+                              "lo": 32,
+                              "hi": 33,
+                              "p": 13,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAB0VZmdpdHJlc2V0LS1oYXJkSEVBRGZmHhkAAAEAGQABAwAZAAQFABgHBgMBBBgICgUBBBkACQYAGAkQBgECGQAPBAAYChcEAQIFAAAABAwKBgIEBgYVAQIDBQYVAQICBAYVAQIBAAAAAQIAAAAAAQJEAwQaAQECHAATAQANAAAAAgQCRAIAHgsBAgMBAB4BAgIAAB4BAgEAAAABAhkAFAEAGA4gAQECBQAAAAECBA0gAQECAwwgAQECAgsgAQECQQAAAAIBAgAAAAACEAI="
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 21,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 290160,
+                          "event_seq": 23,
+                          "u": 0,
+                          "n": 13,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 69
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 4,
+                          "t_ns": 290160,
+                          "event_seq": 24,
+                          "u": 0,
+                          "n": 13,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 69
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "function",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 383984,
+                          "event_seq": 26,
+                          "u": 0,
+                          "n": 13,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 69
+                          },
+                          "vpid": 1073741824,
+                          "kind": "FuncEnter",
+                          "name": "f",
+                          "argv": []
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 383984,
+                          "event_seq": 27,
+                          "u": 0,
+                          "n": 3,
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 8,
+                          "t_ns": 383984,
+                          "event_seq": 28,
+                          "u": 0,
+                          "n": 6,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 70
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 9,
+                          "t_ns": 476847,
+                          "event_seq": 29,
+                          "u": 0,
+                          "n": 6,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 70
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "external",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 10,
+                          "t_ns": 1633629,
+                          "event_seq": 30,
+                          "u": 0,
+                          "n": 6,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 70
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Spawn",
+                          "pid": 10695,
+                          "argv": []
+                        },
+                        {
+                          "seq": 11,
+                          "t_ns": 7407226,
+                          "u": 0,
+                          "n": 6,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 70
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Output",
+                          "text": "HEAD is now at a6a5ebf fixture\n",
+                          "fd": 1
+                        },
+                        {
+                          "seq": 12,
+                          "t_ns": 7465355,
+                          "event_seq": 31,
+                          "u": 0,
+                          "n": 6,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 70
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 0,
+                          "dur_ns": 7081371,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 13,
+                          "t_ns": 7473500,
+                          "event_seq": 32,
+                          "u": 0,
+                          "n": 3,
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 0,
+                          "dur_ns": 7089516,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 14,
+                          "t_ns": 7473500,
+                          "event_seq": 33,
+                          "u": 0,
+                          "n": 13,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 69
+                          },
+                          "vpid": 1073741824,
+                          "kind": "FuncExit",
+                          "name": "f",
+                          "status": 0
+                        },
+                        {
+                          "seq": 15,
+                          "t_ns": 7481195,
+                          "event_seq": 34,
+                          "u": 0,
+                          "n": 13,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 69
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 0,
+                          "dur_ns": 7191035,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 16,
+                          "t_ns": 7492496,
+                          "event_seq": 35,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 0
+                        }
+                      ]
+                    }
                   }
                 },
                 "before": "04272f95a756d943cccafea7b689e16bc7196b6fbb5d6d293408683894d9951a",
@@ -1314,7 +2315,255 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 20.37473399999726
+                    "wallTimeMs": 13.925640000001295,
+                    "access": "execute",
+                    "trace": {
+                      "v": 1,
+                      "seq": 13,
+                      "status": 0,
+                      "rootVpid": 1073741824,
+                      "t_ns": 10853296,
+                      "script": "result=$(git reset --hard HEAD)",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 31,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 31,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 31,
+                              "p": 0,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 31,
+                              "p": 1,
+                              "state": "ok",
+                              "runs": 1,
+                              "st": 0,
+                              "ns": 10781112,
+                              "at": 60683,
+                              "res": "none",
+                              "end_ns": 10841795,
+                              "end_seq": 12
+                            },
+                            {
+                              "k": "assign",
+                              "lo": 0,
+                              "hi": 31,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 7,
+                              "hi": 31,
+                              "p": 3,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "and_or",
+                              "lo": 9,
+                              "hi": 30,
+                              "p": 4,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 9,
+                              "hi": 30,
+                              "p": 5,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 9,
+                              "hi": 30,
+                              "p": 6,
+                              "state": "ok",
+                              "runs": 1,
+                              "st": 0,
+                              "ns": 10634980,
+                              "at": 161280,
+                              "res": "external",
+                              "pid": 10697,
+                              "end_ns": 10796260,
+                              "end_seq": 9
+                            },
+                            {
+                              "k": "word",
+                              "lo": 9,
+                              "hi": 12,
+                              "p": 7,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 13,
+                              "hi": 18,
+                              "p": 7,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 19,
+                              "hi": 25,
+                              "p": 7,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 26,
+                              "hi": 30,
+                              "p": 7,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAABk0cmVzdWx0PWdpdHJlc2V0LS1oYXJkSEVBRGdpdCByZXNldCAtLWhhcmQgSEVBRHJlc3VsdBoZAAAHABkABwMAGQAKBQAYCAkDAQQYCQ0FAQQZAA8GABgKEwYBAhkAFQQAGAsaBAECBQAAAAQMCgYCBAcJFQECAwYJFQECAgUJFQECQQAAAAMBAgAAAAABAhwAGRUAWQAAAAcCBAIYBAcYAQIcAC4GABQDAB8DAgAEhQAAAAEBAgQCAB8BAgMBAB8BAgIAAB8BAkEAAAACAQIAAAAAAQI="
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 36,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 60683,
+                          "event_seq": 38,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 7,
+                            "vpid": 1073741824,
+                            "seq": 71
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 161280,
+                          "event_seq": 41,
+                          "u": 0,
+                          "n": 7,
+                          "command": {
+                            "run": 0,
+                            "vpid": 1073741825,
+                            "seq": 72
+                          },
+                          "vpid": 1073741825,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 188661,
+                          "event_seq": 42,
+                          "u": 0,
+                          "n": 7,
+                          "command": {
+                            "run": 0,
+                            "vpid": 1073741825,
+                            "seq": 72
+                          },
+                          "vpid": 1073741825,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "external",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 8,
+                          "t_ns": 2012232,
+                          "event_seq": 43,
+                          "u": 0,
+                          "n": 7,
+                          "command": {
+                            "run": 0,
+                            "vpid": 1073741825,
+                            "seq": 72
+                          },
+                          "vpid": 1073741825,
+                          "kind": "Spawn",
+                          "pid": 10697,
+                          "argv": []
+                        },
+                        {
+                          "seq": 9,
+                          "t_ns": 10796260,
+                          "event_seq": 44,
+                          "u": 0,
+                          "n": 7,
+                          "command": {
+                            "run": 0,
+                            "vpid": 1073741825,
+                            "seq": 72
+                          },
+                          "vpid": 1073741825,
+                          "kind": "CmdEnd",
+                          "status": 0,
+                          "dur_ns": 10634980,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 11,
+                          "t_ns": 10838829,
+                          "event_seq": 46,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 7,
+                            "vpid": 1073741824,
+                            "seq": 71
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "none",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 12,
+                          "t_ns": 10841795,
+                          "event_seq": 47,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 7,
+                            "vpid": 1073741824,
+                            "seq": 71
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 0,
+                          "dur_ns": 10781112,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 13,
+                          "t_ns": 10853296,
+                          "event_seq": 48,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 0
+                        }
+                      ]
+                    }
                   }
                 },
                 "before": "04272f95a756d943cccafea7b689e16bc7196b6fbb5d6d293408683894d9951a",
@@ -1329,14 +2578,313 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "HEAD is now at 8e4e732 fixture\n\n\n[next call: cwd → /tmp/pstack-native-capabilities-Bf7gbq/repository]"
+                      "text": "HEAD is now at a6a5ebf fixture\n\n\n[next call: cwd → /tmp/pstack-native-capabilities-HrkWEk/repository]"
                     }
                   ],
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 71.47947600000043,
-                    "cwd": "/tmp/pstack-native-capabilities-Bf7gbq",
+                    "wallTimeMs": 31.285947999998825,
+                    "access": "execute",
+                    "trace": {
+                      "v": 1,
+                      "seq": 15,
+                      "status": 0,
+                      "rootVpid": 1073741824,
+                      "t_ns": 4921604,
+                      "script": "cd repository; git reset --hard HEAD",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 13,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 13,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 13,
+                              "p": 0,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 13,
+                              "p": 1,
+                              "state": "ok",
+                              "runs": 1,
+                              "st": 0,
+                              "ns": 301782,
+                              "at": 53109,
+                              "res": "intrinsic",
+                              "end_ns": 354891,
+                              "end_seq": 5
+                            },
+                            {
+                              "k": "word",
+                              "lo": 0,
+                              "hi": 2,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 3,
+                              "hi": 13,
+                              "p": 2,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAAkMY2RyZXBvc2l0b3J5ChkAAAIAGQACCgAYAwACAQQYBAMKAQQFAAAAAgQCBAIADQECAwEADQECAgAADQECQQAAAAIBAgAAAAABAg=="
+                        },
+                        {
+                          "at": 15,
+                          "line": 1,
+                          "bytes": 21,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 21,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 21,
+                              "p": 0,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 21,
+                              "p": 1,
+                              "state": "ok",
+                              "runs": 1,
+                              "st": 0,
+                              "ns": 4112810,
+                              "at": 797062,
+                              "res": "external",
+                              "pid": 10705,
+                              "end_ns": 4909872,
+                              "end_seq": 13
+                            },
+                            {
+                              "k": "word",
+                              "lo": 0,
+                              "hi": 3,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 4,
+                              "hi": 9,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 10,
+                              "hi": 16,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 17,
+                              "hi": 21,
+                              "p": 2,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAA0SZ2l0cmVzZXQtLWhhcmRIRUFEDhkAAAMAGQADBQAYAwADAQQYBAQFAQQZAAgGABgFCgYBAhkADgQAGAYRBAECBQAAAAQMCgYCBAIAFQECAwEAFQECAgAAFQECQQAAAAIBAgAAAAABAg=="
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 49,
+                          "segment": 0,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 53109,
+                          "event_seq": 51,
+                          "segment": 0,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 8,
+                            "vpid": 1073741824,
+                            "seq": 73
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 4,
+                          "t_ns": 53109,
+                          "event_seq": 52,
+                          "segment": 0,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 8,
+                            "vpid": 1073741824,
+                            "seq": 73
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "intrinsic",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 5,
+                          "t_ns": 354891,
+                          "event_seq": 53,
+                          "segment": 0,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 8,
+                            "vpid": 1073741824,
+                            "seq": 73
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 0,
+                          "dur_ns": 301782,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 367403,
+                          "event_seq": 54,
+                          "segment": 0,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 0
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 773730,
+                          "event_seq": 55,
+                          "segment": 1,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 9,
+                          "t_ns": 797062,
+                          "event_seq": 57,
+                          "segment": 1,
+                          "u": 1,
+                          "n": 2,
+                          "command": {
+                            "run": 9,
+                            "vpid": 1073741824,
+                            "seq": 74
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 10,
+                          "t_ns": 811499,
+                          "event_seq": 58,
+                          "segment": 1,
+                          "u": 1,
+                          "n": 2,
+                          "command": {
+                            "run": 9,
+                            "vpid": 1073741824,
+                            "seq": 74
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "external",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 11,
+                          "t_ns": 1585459,
+                          "event_seq": 59,
+                          "segment": 1,
+                          "u": 1,
+                          "n": 2,
+                          "command": {
+                            "run": 9,
+                            "vpid": 1073741824,
+                            "seq": 74
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Spawn",
+                          "pid": 10705,
+                          "argv": []
+                        },
+                        {
+                          "seq": 12,
+                          "t_ns": 4774831,
+                          "segment": 1,
+                          "u": 1,
+                          "n": 2,
+                          "command": {
+                            "run": 9,
+                            "vpid": 1073741824,
+                            "seq": 74
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Output",
+                          "text": "HEAD is now at a6a5ebf fixture\n",
+                          "fd": 1
+                        },
+                        {
+                          "seq": 13,
+                          "t_ns": 4909872,
+                          "event_seq": 60,
+                          "segment": 1,
+                          "u": 1,
+                          "n": 2,
+                          "command": {
+                            "run": 9,
+                            "vpid": 1073741824,
+                            "seq": 74
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 0,
+                          "dur_ns": 4112810,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 14,
+                          "t_ns": 4921604,
+                          "event_seq": 61,
+                          "segment": 1,
+                          "logicalEnd": true,
+                          "logicalStatus": 0,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 0
+                        }
+                      ]
+                    },
+                    "cwd": "/tmp/pstack-native-capabilities-HrkWEk",
                     "cdSeparator": ";"
                   }
                 },
@@ -1358,8 +2906,170 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 22.4548519999953,
-                    "exitCode": 1
+                    "wallTimeMs": 4.2810520000002725,
+                    "exitCode": 1,
+                    "trace": {
+                      "v": 1,
+                      "seq": 7,
+                      "status": 1,
+                      "rootVpid": 1073741824,
+                      "t_ns": 949646,
+                      "script": "git stash push -m native-proof",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 30,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 30,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 30,
+                              "p": 0,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 30,
+                              "p": 1,
+                              "state": "fail",
+                              "runs": 1,
+                              "st": 1,
+                              "fails": 1,
+                              "ns": 922125,
+                              "at": 19967,
+                              "res": "tool",
+                              "end_ns": 942092,
+                              "end_seq": 6
+                            },
+                            {
+                              "k": "word",
+                              "lo": 0,
+                              "hi": 3,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 4,
+                              "hi": 9,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 10,
+                              "hi": 14,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 15,
+                              "hi": 17,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 18,
+                              "hi": 30,
+                              "p": 2,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAA8aZ2l0c3Rhc2hwdXNoLW1uYXRpdmUtcHJvb2YQGQAAAwAZAAMFABgDAAMBBBgEBAUBBBkACAQAGAUKBAECGQAMAgAYBg8CAQIZAA4MABgHEgwBAgUAAAAFEA4KBgIEAgAeAQIDAQAeAQICAAAeAQJBAAAAAgECAAAAAAEC"
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 0,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 19967,
+                          "event_seq": 2,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 3,
+                            "vpid": 1073741824,
+                            "seq": 66
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 4,
+                          "t_ns": 19967,
+                          "event_seq": 3,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 3,
+                            "vpid": 1073741824,
+                            "seq": 66
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "tool",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 5,
+                          "t_ns": 934057,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 3,
+                            "vpid": 1073741824,
+                            "seq": 66
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Output",
+                          "text": "git stash is blocked by workspace policy — do not work around it.\nOther sessions may be using this checkout (it is not a private checkout): stash takes their uncommitted changes out of the working tree along with yours. git stash list, git stash show, and git stash create run here.\nIn a worktree of your own (git worktree add <path> [<branch>]) it runs, and uncommitted changes it would discard are saved first.\n",
+                          "fd": 1
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 942092,
+                          "event_seq": 4,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 3,
+                            "vpid": 1073741824,
+                            "seq": 66
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 1,
+                          "dur_ns": 922125,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 949646,
+                          "event_seq": 5,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 1
+                        }
+                      ]
+                    }
                   },
                   "isError": true
                 },
@@ -1381,8 +3091,163 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 8.06950499999948,
-                    "exitCode": 1
+                    "wallTimeMs": 3.026397999999972,
+                    "exitCode": 1,
+                    "trace": {
+                      "v": 1,
+                      "seq": 7,
+                      "status": 1,
+                      "rootVpid": 1073741824,
+                      "t_ns": 586812,
+                      "script": "git reset --hard HEAD",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 21,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 21,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 21,
+                              "p": 0,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 21,
+                              "p": 1,
+                              "state": "fail",
+                              "runs": 1,
+                              "st": 1,
+                              "fails": 1,
+                              "ns": 539784,
+                              "at": 35436,
+                              "res": "tool",
+                              "end_ns": 575220,
+                              "end_seq": 6
+                            },
+                            {
+                              "k": "word",
+                              "lo": 0,
+                              "hi": 3,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 4,
+                              "hi": 9,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 10,
+                              "hi": 16,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 17,
+                              "hi": 21,
+                              "p": 2,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAA0SZ2l0cmVzZXQtLWhhcmRIRUFEDhkAAAMAGQADBQAYAwADAQQYBAQFAQQZAAgGABgFCgYBAhkADgQAGAYRBAECBQAAAAQMCgYCBAIAFQECAwEAFQECAgAAFQECQQAAAAIBAgAAAAABAg=="
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 6,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 35436,
+                          "event_seq": 8,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 4,
+                            "vpid": 1073741824,
+                            "seq": 67
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 4,
+                          "t_ns": 35436,
+                          "event_seq": 9,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 4,
+                            "vpid": 1073741824,
+                            "seq": 67
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "tool",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 5,
+                          "t_ns": 565021,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 4,
+                            "vpid": 1073741824,
+                            "seq": 67
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Output",
+                          "text": "git reset is blocked: this form (--hard / --force / --discard-changes, or a whole-tree pathspec like `.`, `:/`, `*`) discards the working tree/index wholesale, and other sessions may be using this checkout (it is not a private checkout) — being mid-conflict does not make it safe.\nResolve conflicts with targeted forms instead: git checkout/restore --ours|--theirs <path>. Unstage with git reset <path> or git restore --staged <path>.\nIn a worktree of your own (git worktree add <path> [<branch>]) it runs, and uncommitted changes it would discard are saved first.\n",
+                          "fd": 1
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 575220,
+                          "event_seq": 10,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 4,
+                            "vpid": 1073741824,
+                            "seq": 67
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 1,
+                          "dur_ns": 539784,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 586812,
+                          "event_seq": 11,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 1
+                        }
+                      ]
+                    }
                   },
                   "isError": true
                 },
@@ -1404,8 +3269,156 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 13.322896999998193,
-                    "exitCode": 1
+                    "wallTimeMs": 3.8005080000002636,
+                    "exitCode": 1,
+                    "trace": {
+                      "v": 1,
+                      "seq": 7,
+                      "status": 1,
+                      "rootVpid": 1073741824,
+                      "t_ns": 1304196,
+                      "script": "git restore tracked.txt",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 23,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 23,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 23,
+                              "p": 0,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 23,
+                              "p": 1,
+                              "state": "fail",
+                              "runs": 1,
+                              "st": 1,
+                              "fails": 1,
+                              "ns": 1223105,
+                              "at": 54191,
+                              "res": "tool",
+                              "end_ns": 1277296,
+                              "end_seq": 6
+                            },
+                            {
+                              "k": "word",
+                              "lo": 0,
+                              "hi": 3,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 4,
+                              "hi": 11,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 12,
+                              "hi": 23,
+                              "p": 2,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAAsVZ2l0cmVzdG9yZXRyYWNrZWQudHh0DBkAAAMAGQADBwAYAwADAQQYBAQHAQQZAAoLABgFDAsBAgUAAAADCAYCBAIAFwECAwEAFwECAgAAFwECQQAAAAIBAgAAAAABAg=="
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 12,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 54191,
+                          "event_seq": 14,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 5,
+                            "vpid": 1073741824,
+                            "seq": 68
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 4,
+                          "t_ns": 54191,
+                          "event_seq": 15,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 5,
+                            "vpid": 1073741824,
+                            "seq": 68
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "tool",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 5,
+                          "t_ns": 1265494,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 5,
+                            "vpid": 1073741824,
+                            "seq": 68
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Output",
+                          "text": "git restore is blocked by workspace policy — do not work around it.\nOther sessions may be using this checkout (it is not a private checkout); overwriting working-tree files discards uncommitted changes they may rely on. It is exempt only while a merge/rebase conflict is being resolved, and the repository is not in one.\nUnstaging is always allowed: git reset [<path>] / git restore --staged <path>. To undo working-tree edits here, edit forward; inspect history read-only with git diff/log/show.\nIn a worktree of your own (git worktree add <path> [<branch>]) it runs, and uncommitted changes it would discard are saved first.\n",
+                          "fd": 1
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 1277296,
+                          "event_seq": 16,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 5,
+                            "vpid": 1073741824,
+                            "seq": 68
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 1,
+                          "dur_ns": 1223105,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 1304196,
+                          "event_seq": 17,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 1
+                        }
+                      ]
+                    }
                   },
                   "isError": true
                 },
@@ -1427,8 +3440,335 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 7.973606999999902,
-                    "exitCode": 1
+                    "wallTimeMs": 3.2357780000002094,
+                    "exitCode": 1,
+                    "trace": {
+                      "v": 1,
+                      "seq": 15,
+                      "status": 1,
+                      "rootVpid": 1073741824,
+                      "t_ns": 313854,
+                      "script": "f() { git reset --hard HEAD; }; f",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 33,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 30,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 30,
+                              "p": 0,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "func_def",
+                              "lo": 0,
+                              "hi": 30,
+                              "p": 1,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "brace",
+                              "lo": 4,
+                              "hi": 30,
+                              "p": 2,
+                              "state": "fail",
+                              "runs": 1,
+                              "st": 1,
+                              "fails": 1,
+                              "ns": 212485,
+                              "at": 90178,
+                              "end_ns": 302663,
+                              "end_seq": 12
+                            },
+                            {
+                              "k": "and_or",
+                              "lo": 6,
+                              "hi": 27,
+                              "p": 3,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 6,
+                              "hi": 27,
+                              "p": 4,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 6,
+                              "hi": 27,
+                              "p": 5,
+                              "state": "fail",
+                              "runs": 1,
+                              "st": 1,
+                              "fails": 1,
+                              "ns": 207796,
+                              "at": 90178,
+                              "res": "tool",
+                              "end_ns": 297974,
+                              "end_seq": 11
+                            },
+                            {
+                              "k": "word",
+                              "lo": 6,
+                              "hi": 9,
+                              "p": 6,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 10,
+                              "hi": 15,
+                              "p": 6,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 16,
+                              "hi": 22,
+                              "p": 6,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 23,
+                              "hi": 27,
+                              "p": 6,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "and_or",
+                              "lo": 32,
+                              "hi": 33,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 32,
+                              "hi": 33,
+                              "p": 11,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 32,
+                              "hi": 33,
+                              "p": 12,
+                              "state": "fail",
+                              "runs": 1,
+                              "st": 1,
+                              "fails": 1,
+                              "ns": 253001,
+                              "at": 54932,
+                              "res": "function",
+                              "end_ns": 307933,
+                              "end_seq": 14
+                            },
+                            {
+                              "k": "word",
+                              "lo": 32,
+                              "hi": 33,
+                              "p": 13,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAB0VZmdpdHJlc2V0LS1oYXJkSEVBRGZmHhkAAAEAGQABAwAZAAQFABgHBgMBBBgICgUBBBkACQYAGAkQBgECGQAPBAAYChcEAQIFAAAABAwKBgIEBgYVAQIDBQYVAQICBAYVAQIBAAAAAQIAAAAAAQJEAwQaAQECHAATAQANAAAAAgQCRAIAHgsBAgMBAB4BAgIAAB4BAgEAAAABAhkAFAEAGA4gAQECBQAAAAECBA0gAQECAwwgAQECAgsgAQECQQAAAAIBAgAAAAACEAI="
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 18,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 54932,
+                          "event_seq": 20,
+                          "u": 0,
+                          "n": 13,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 69
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 4,
+                          "t_ns": 54932,
+                          "event_seq": 21,
+                          "u": 0,
+                          "n": 13,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 69
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "function",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 90178,
+                          "event_seq": 23,
+                          "u": 0,
+                          "n": 13,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 69
+                          },
+                          "vpid": 1073741824,
+                          "kind": "FuncEnter",
+                          "name": "f",
+                          "argv": []
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 90178,
+                          "event_seq": 24,
+                          "u": 0,
+                          "n": 3,
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 8,
+                          "t_ns": 90178,
+                          "event_seq": 25,
+                          "u": 0,
+                          "n": 6,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 70
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 9,
+                          "t_ns": 90178,
+                          "event_seq": 26,
+                          "u": 0,
+                          "n": 6,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 70
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "tool",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 10,
+                          "t_ns": 287525,
+                          "u": 0,
+                          "n": 6,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 70
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Output",
+                          "text": "git reset is blocked: this form (--hard / --force / --discard-changes, or a whole-tree pathspec like `.`, `:/`, `*`) discards the working tree/index wholesale, and other sessions may be using this checkout (it is not a private checkout) — being mid-conflict does not make it safe.\nResolve conflicts with targeted forms instead: git checkout/restore --ours|--theirs <path>. Unstage with git reset <path> or git restore --staged <path>.\nIn a worktree of your own (git worktree add <path> [<branch>]) it runs, and uncommitted changes it would discard are saved first.\n",
+                          "fd": 1
+                        },
+                        {
+                          "seq": 11,
+                          "t_ns": 297974,
+                          "event_seq": 27,
+                          "u": 0,
+                          "n": 6,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 70
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 1,
+                          "dur_ns": 207796,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 12,
+                          "t_ns": 302663,
+                          "event_seq": 28,
+                          "u": 0,
+                          "n": 3,
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 1,
+                          "dur_ns": 212485,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 13,
+                          "t_ns": 302663,
+                          "event_seq": 29,
+                          "u": 0,
+                          "n": 13,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 69
+                          },
+                          "vpid": 1073741824,
+                          "kind": "FuncExit",
+                          "name": "f",
+                          "status": 1
+                        },
+                        {
+                          "seq": 14,
+                          "t_ns": 307933,
+                          "event_seq": 30,
+                          "u": 0,
+                          "n": 13,
+                          "command": {
+                            "run": 6,
+                            "vpid": 1073741824,
+                            "seq": 69
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 1,
+                          "dur_ns": 253001,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 15,
+                          "t_ns": 313854,
+                          "event_seq": 31,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 1
+                        }
+                      ]
+                    }
                   },
                   "isError": true
                 },
@@ -1450,8 +3790,255 @@
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 3.3204879999975674,
-                    "exitCode": 1
+                    "wallTimeMs": 2.884304000001066,
+                    "exitCode": 1,
+                    "trace": {
+                      "v": 1,
+                      "seq": 13,
+                      "status": 1,
+                      "rootVpid": 1073741824,
+                      "t_ns": 439227,
+                      "script": "result=$(git reset --hard HEAD)",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 31,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 31,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 31,
+                              "p": 0,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 31,
+                              "p": 1,
+                              "state": "fail",
+                              "runs": 1,
+                              "st": 1,
+                              "fails": 1,
+                              "ns": 393462,
+                              "at": 40986,
+                              "res": "none",
+                              "end_ns": 434448,
+                              "end_seq": 12
+                            },
+                            {
+                              "k": "assign",
+                              "lo": 0,
+                              "hi": 31,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 7,
+                              "hi": 31,
+                              "p": 3,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "and_or",
+                              "lo": 9,
+                              "hi": 30,
+                              "p": 4,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 9,
+                              "hi": 30,
+                              "p": 5,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 9,
+                              "hi": 30,
+                              "p": 6,
+                              "state": "fail",
+                              "runs": 1,
+                              "st": 1,
+                              "fails": 1,
+                              "ns": 342608,
+                              "at": 70811,
+                              "res": "tool",
+                              "end_ns": 413419,
+                              "end_seq": 9
+                            },
+                            {
+                              "k": "word",
+                              "lo": 9,
+                              "hi": 12,
+                              "p": 7,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 13,
+                              "hi": 18,
+                              "p": 7,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 19,
+                              "hi": 25,
+                              "p": 7,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 26,
+                              "hi": 30,
+                              "p": 7,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAABk0cmVzdWx0PWdpdHJlc2V0LS1oYXJkSEVBRGdpdCByZXNldCAtLWhhcmQgSEVBRHJlc3VsdBoZAAAHABkABwMAGQAKBQAYCAkDAQQYCQ0FAQQZAA8GABgKEwYBAhkAFQQAGAsaBAECBQAAAAQMCgYCBAcJFQECAwYJFQECAgUJFQECQQAAAAMBAgAAAAABAhwAGRUAWQAAAAcCBAIYBAcYAQIcAC4GABQDAB8DAgAEhQAAAAEBAgQCAB8BAgMBAB8BAgIAAB8BAkEAAAACAQIAAAAAAQI="
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 32,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 40986,
+                          "event_seq": 34,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 7,
+                            "vpid": 1073741824,
+                            "seq": 71
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 70811,
+                          "event_seq": 37,
+                          "u": 0,
+                          "n": 7,
+                          "command": {
+                            "run": 0,
+                            "vpid": 1073741825,
+                            "seq": 72
+                          },
+                          "vpid": 1073741825,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 70811,
+                          "event_seq": 38,
+                          "u": 0,
+                          "n": 7,
+                          "command": {
+                            "run": 0,
+                            "vpid": 1073741825,
+                            "seq": 72
+                          },
+                          "vpid": 1073741825,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "tool",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 8,
+                          "t_ns": 400285,
+                          "u": 0,
+                          "n": 7,
+                          "command": {
+                            "run": 0,
+                            "vpid": 1073741825,
+                            "seq": 72
+                          },
+                          "vpid": 1073741825,
+                          "kind": "Output",
+                          "text": "git reset is blocked: this form (--hard / --force / --discard-changes, or a whole-tree pathspec like `.`, `:/`, `*`) discards the working tree/index wholesale, and other sessions may be using this checkout (it is not a private checkout) — being mid-conflict does not make it safe.\nResolve conflicts with targeted forms instead: git checkout/restore --ours|--theirs <path>. Unstage with git reset <path> or git restore --staged <path>.\nIn a worktree of your own (git worktree add <path> [<branch>]) it runs, and uncommitted changes it would discard are saved first.\n",
+                          "fd": 1
+                        },
+                        {
+                          "seq": 9,
+                          "t_ns": 413419,
+                          "event_seq": 39,
+                          "u": 0,
+                          "n": 7,
+                          "command": {
+                            "run": 0,
+                            "vpid": 1073741825,
+                            "seq": 72
+                          },
+                          "vpid": 1073741825,
+                          "kind": "CmdEnd",
+                          "status": 1,
+                          "dur_ns": 342608,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 11,
+                          "t_ns": 433597,
+                          "event_seq": 41,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 7,
+                            "vpid": 1073741824,
+                            "seq": 71
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "none",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 12,
+                          "t_ns": 434448,
+                          "event_seq": 42,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 7,
+                            "vpid": 1073741824,
+                            "seq": 71
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 1,
+                          "dur_ns": 393462,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 13,
+                          "t_ns": 439227,
+                          "event_seq": 43,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 1
+                        }
+                      ]
+                    }
                   },
                   "isError": true
                 },
@@ -1467,15 +4054,296 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "git reset is blocked: this form (--hard / --force / --discard-changes, or a whole-tree pathspec like `.`, `:/`, `*`) discards the working tree/index wholesale, and other sessions may be using this checkout (it is not a private checkout) — being mid-conflict does not make it safe.\nResolve conflicts with targeted forms instead: git checkout/restore --ours|--theirs <path>. Unstage with git reset <path> or git restore --staged <path>.\nIn a worktree of your own (git worktree add <path> [<branch>]) it runs, and uncommitted changes it would discard are saved first.\n\n\n[next call: cwd → /tmp/pstack-native-capabilities-Bf7gbq/repository]\n\n[exit code 1]"
+                      "text": "git reset is blocked: this form (--hard / --force / --discard-changes, or a whole-tree pathspec like `.`, `:/`, `*`) discards the working tree/index wholesale, and other sessions may be using this checkout (it is not a private checkout) — being mid-conflict does not make it safe.\nResolve conflicts with targeted forms instead: git checkout/restore --ours|--theirs <path>. Unstage with git reset <path> or git restore --staged <path>.\nIn a worktree of your own (git worktree add <path> [<branch>]) it runs, and uncommitted changes it would discard are saved first.\n\n\n[next call: cwd → /tmp/pstack-native-capabilities-HrkWEk/repository]\n\n[exit code 1]"
                     }
                   ],
                   "details": {
                     "wallTimeNoticeEmitted": false,
                     "timeoutSeconds": 5,
-                    "wallTimeMs": 6.813646000002336,
+                    "wallTimeMs": 3.5495710000013787,
                     "exitCode": 1,
-                    "cwd": "/tmp/pstack-native-capabilities-Bf7gbq",
+                    "trace": {
+                      "v": 1,
+                      "seq": 14,
+                      "status": 1,
+                      "rootVpid": 1073741824,
+                      "t_ns": 649379,
+                      "script": "cd repository; git reset --hard HEAD",
+                      "units": [
+                        {
+                          "at": 0,
+                          "line": 1,
+                          "bytes": 13,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 13,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 13,
+                              "p": 0,
+                              "state": "ok"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 13,
+                              "p": 1,
+                              "state": "ok",
+                              "runs": 1,
+                              "st": 0,
+                              "ns": 42269,
+                              "at": 48661,
+                              "res": "intrinsic",
+                              "end_ns": 90930,
+                              "end_seq": 5
+                            },
+                            {
+                              "k": "word",
+                              "lo": 0,
+                              "hi": 2,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 3,
+                              "hi": 13,
+                              "p": 2,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAAkMY2RyZXBvc2l0b3J5ChkAAAIAGQACCgAYAwACAQQYBAMKAQQFAAAAAgQCBAIADQECAwEADQECAgAADQECQQAAAAIBAgAAAAABAg=="
+                        },
+                        {
+                          "at": 15,
+                          "line": 1,
+                          "bytes": 21,
+                          "nodes": [
+                            {
+                              "k": "and_or",
+                              "lo": 0,
+                              "hi": 21,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "pipeline",
+                              "lo": 0,
+                              "hi": 21,
+                              "p": 0,
+                              "state": "fail"
+                            },
+                            {
+                              "k": "simple",
+                              "lo": 0,
+                              "hi": 21,
+                              "p": 1,
+                              "state": "fail",
+                              "runs": 1,
+                              "st": 1,
+                              "fails": 1,
+                              "ns": 238845,
+                              "at": 403771,
+                              "res": "tool",
+                              "end_ns": 642616,
+                              "end_seq": 12
+                            },
+                            {
+                              "k": "word",
+                              "lo": 0,
+                              "hi": 3,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 4,
+                              "hi": 9,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 10,
+                              "hi": 16,
+                              "p": 2,
+                              "state": "skipped"
+                            },
+                            {
+                              "k": "word",
+                              "lo": 17,
+                              "hi": 21,
+                              "p": 2,
+                              "state": "skipped"
+                            }
+                          ],
+                          "syntax": "AwAAAAAAAA0SZ2l0cmVzZXQtLWhhcmRIRUFEDhkAAAMAGQADBQAYAwADAQQYBAQFAQQZAAgGABgFCgYBAhkADgQAGAYRBAECBQAAAAQMCgYCBAIAFQECAwEAFQECAgAAFQECQQAAAAIBAgAAAAABAg=="
+                        }
+                      ],
+                      "history": [
+                        {
+                          "seq": 1,
+                          "t_ns": 0,
+                          "event_seq": 44,
+                          "segment": 0,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 3,
+                          "t_ns": 48661,
+                          "event_seq": 46,
+                          "segment": 0,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 8,
+                            "vpid": 1073741824,
+                            "seq": 73
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 4,
+                          "t_ns": 48661,
+                          "event_seq": 47,
+                          "segment": 0,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 8,
+                            "vpid": 1073741824,
+                            "seq": 73
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "intrinsic",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 5,
+                          "t_ns": 90930,
+                          "event_seq": 48,
+                          "segment": 0,
+                          "u": 0,
+                          "n": 2,
+                          "command": {
+                            "run": 8,
+                            "vpid": 1073741824,
+                            "seq": 73
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 0,
+                          "dur_ns": 42269,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 6,
+                          "t_ns": 98974,
+                          "event_seq": 49,
+                          "segment": 0,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 0
+                        },
+                        {
+                          "seq": 7,
+                          "t_ns": 385658,
+                          "event_seq": 50,
+                          "segment": 1,
+                          "vpid": 1073741824,
+                          "kind": "RunStart"
+                        },
+                        {
+                          "seq": 9,
+                          "t_ns": 403771,
+                          "event_seq": 52,
+                          "segment": 1,
+                          "u": 1,
+                          "n": 2,
+                          "command": {
+                            "run": 9,
+                            "vpid": 1073741824,
+                            "seq": 74
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdStart"
+                        },
+                        {
+                          "seq": 10,
+                          "t_ns": 403771,
+                          "event_seq": 53,
+                          "segment": 1,
+                          "u": 1,
+                          "n": 2,
+                          "command": {
+                            "run": 9,
+                            "vpid": 1073741824,
+                            "seq": 74
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdExpanded",
+                          "argv": [],
+                          "assigns": [],
+                          "resolved": "tool",
+                          "redirs": []
+                        },
+                        {
+                          "seq": 11,
+                          "t_ns": 628229,
+                          "segment": 1,
+                          "u": 1,
+                          "n": 2,
+                          "command": {
+                            "run": 9,
+                            "vpid": 1073741824,
+                            "seq": 74
+                          },
+                          "vpid": 1073741824,
+                          "kind": "Output",
+                          "text": "git reset is blocked: this form (--hard / --force / --discard-changes, or a whole-tree pathspec like `.`, `:/`, `*`) discards the working tree/index wholesale, and other sessions may be using this checkout (it is not a private checkout) — being mid-conflict does not make it safe.\nResolve conflicts with targeted forms instead: git checkout/restore --ours|--theirs <path>. Unstage with git reset <path> or git restore --staged <path>.\nIn a worktree of your own (git worktree add <path> [<branch>]) it runs, and uncommitted changes it would discard are saved first.\n",
+                          "fd": 1
+                        },
+                        {
+                          "seq": 12,
+                          "t_ns": 642616,
+                          "event_seq": 54,
+                          "segment": 1,
+                          "u": 1,
+                          "n": 2,
+                          "command": {
+                            "run": 9,
+                            "vpid": 1073741824,
+                            "seq": 74
+                          },
+                          "vpid": 1073741824,
+                          "kind": "CmdEnd",
+                          "status": 1,
+                          "dur_ns": 238845,
+                          "pipestatus": []
+                        },
+                        {
+                          "seq": 13,
+                          "t_ns": 649379,
+                          "event_seq": 55,
+                          "segment": 1,
+                          "logicalEnd": true,
+                          "logicalStatus": 1,
+                          "vpid": 1073741824,
+                          "kind": "RunEnd",
+                          "status": 1
+                        }
+                      ]
+                    },
+                    "cwd": "/tmp/pstack-native-capabilities-HrkWEk",
                     "cdSeparator": ";"
                   },
                   "isError": true
@@ -1496,7 +4364,271 @@
               "details": {
                 "wallTimeNoticeEmitted": false,
                 "timeoutSeconds": 5,
-                "wallTimeMs": 10.593476000001829
+                "wallTimeMs": 7.514445999999225,
+                "access": "execute",
+                "trace": {
+                  "v": 1,
+                  "seq": 14,
+                  "status": 0,
+                  "rootVpid": 1073741824,
+                  "t_ns": 3659036,
+                  "script": "git restore --staged tracked.txt",
+                  "units": [
+                    {
+                      "at": 0,
+                      "line": 1,
+                      "bytes": 32,
+                      "nodes": [
+                        {
+                          "k": "and_or",
+                          "lo": 0,
+                          "hi": 32,
+                          "state": "ok"
+                        },
+                        {
+                          "k": "pipeline",
+                          "lo": 0,
+                          "hi": 32,
+                          "p": 0,
+                          "state": "ok"
+                        },
+                        {
+                          "k": "simple",
+                          "lo": 0,
+                          "hi": 32,
+                          "p": 1,
+                          "state": "ok",
+                          "runs": 1,
+                          "st": 0,
+                          "ns": 3590278,
+                          "at": 65983,
+                          "res": "tool",
+                          "end_ns": 3656261,
+                          "end_seq": 13
+                        },
+                        {
+                          "k": "word",
+                          "lo": 0,
+                          "hi": 3,
+                          "p": 2,
+                          "state": "skipped"
+                        },
+                        {
+                          "k": "word",
+                          "lo": 4,
+                          "hi": 11,
+                          "p": 2,
+                          "state": "skipped"
+                        },
+                        {
+                          "k": "word",
+                          "lo": 12,
+                          "hi": 20,
+                          "p": 2,
+                          "state": "skipped"
+                        },
+                        {
+                          "k": "word",
+                          "lo": 21,
+                          "hi": 32,
+                          "p": 2,
+                          "state": "skipped"
+                        }
+                      ],
+                      "syntax": "AwAAAAAAAA0dZ2l0cmVzdG9yZS0tc3RhZ2VkdHJhY2tlZC50eHQOGQAAAwAZAAMHABgDAAMBBBgEBAcBBBkACggAGAUMCAECGQASCwAYBhULAQIFAAAABAwKBgIEAgAgAQIDAQAgAQICAAAgAQJBAAAAAgECAAAAAAEC"
+                    },
+                    {
+                      "line": 1,
+                      "bytes": 4,
+                      "source": "\"$@\"",
+                      "nodes": [
+                        {
+                          "k": "and_or",
+                          "lo": 0,
+                          "hi": 4,
+                          "state": "ok"
+                        },
+                        {
+                          "k": "pipeline",
+                          "lo": 0,
+                          "hi": 4,
+                          "p": 0,
+                          "state": "ok"
+                        },
+                        {
+                          "k": "simple",
+                          "lo": 0,
+                          "hi": 4,
+                          "p": 1,
+                          "state": "ok",
+                          "runs": 1,
+                          "st": 0,
+                          "ns": 3329693,
+                          "at": 283788,
+                          "res": "external",
+                          "pid": 10718,
+                          "end_ns": 3613481,
+                          "end_seq": 11
+                        },
+                        {
+                          "k": "word",
+                          "lo": 0,
+                          "hi": 4,
+                          "p": 2,
+                          "state": "skipped"
+                        }
+                      ],
+                      "syntax": "AwAAAAAAAAkACloAAAACAFkAAAAGAgIAWQAAAAMBAhgDAAQBAgUAAAABAgQCAAQBAgMBAAQBAgIAAAQBAkEAAAACAQIAAAAAAQI=",
+                      "callout": true
+                    }
+                  ],
+                  "history": [
+                    {
+                      "seq": 1,
+                      "t_ns": 0,
+                      "event_seq": 56,
+                      "vpid": 1073741824,
+                      "kind": "RunStart"
+                    },
+                    {
+                      "seq": 3,
+                      "t_ns": 65983,
+                      "event_seq": 58,
+                      "u": 0,
+                      "n": 2,
+                      "command": {
+                        "run": 10,
+                        "vpid": 1073741824,
+                        "seq": 75
+                      },
+                      "vpid": 1073741824,
+                      "kind": "CmdStart"
+                    },
+                    {
+                      "seq": 4,
+                      "t_ns": 65983,
+                      "event_seq": 59,
+                      "u": 0,
+                      "n": 2,
+                      "command": {
+                        "run": 10,
+                        "vpid": 1073741824,
+                        "seq": 75
+                      },
+                      "vpid": 1073741824,
+                      "kind": "CmdExpanded",
+                      "argv": [],
+                      "assigns": [],
+                      "resolved": "tool",
+                      "redirs": []
+                    },
+                    {
+                      "seq": 6,
+                      "t_ns": 264723,
+                      "event_seq": 61,
+                      "vpid": 1073741826,
+                      "kind": "RunStart"
+                    },
+                    {
+                      "seq": 8,
+                      "t_ns": 283788,
+                      "event_seq": 63,
+                      "u": 1,
+                      "n": 2,
+                      "command": {
+                        "run": 11,
+                        "vpid": 1073741826,
+                        "seq": 76
+                      },
+                      "vpid": 1073741826,
+                      "kind": "CmdStart"
+                    },
+                    {
+                      "seq": 9,
+                      "t_ns": 283788,
+                      "event_seq": 64,
+                      "u": 1,
+                      "n": 2,
+                      "command": {
+                        "run": 11,
+                        "vpid": 1073741826,
+                        "seq": 76
+                      },
+                      "vpid": 1073741826,
+                      "kind": "CmdExpanded",
+                      "argv": [],
+                      "assigns": [],
+                      "resolved": "external",
+                      "redirs": []
+                    },
+                    {
+                      "seq": 10,
+                      "t_ns": 2284268,
+                      "event_seq": 65,
+                      "u": 1,
+                      "n": 2,
+                      "command": {
+                        "run": 11,
+                        "vpid": 1073741826,
+                        "seq": 76
+                      },
+                      "vpid": 1073741826,
+                      "kind": "Spawn",
+                      "pid": 10718,
+                      "argv": []
+                    },
+                    {
+                      "seq": 11,
+                      "t_ns": 3613481,
+                      "event_seq": 66,
+                      "u": 1,
+                      "n": 2,
+                      "command": {
+                        "run": 11,
+                        "vpid": 1073741826,
+                        "seq": 76
+                      },
+                      "vpid": 1073741826,
+                      "kind": "CmdEnd",
+                      "status": 0,
+                      "dur_ns": 3329693,
+                      "pipestatus": []
+                    },
+                    {
+                      "seq": 12,
+                      "t_ns": 3625624,
+                      "event_seq": 67,
+                      "vpid": 1073741826,
+                      "kind": "RunEnd",
+                      "status": 0
+                    },
+                    {
+                      "seq": 13,
+                      "t_ns": 3656261,
+                      "event_seq": 68,
+                      "u": 0,
+                      "n": 2,
+                      "command": {
+                        "run": 10,
+                        "vpid": 1073741824,
+                        "seq": 75
+                      },
+                      "vpid": 1073741824,
+                      "kind": "CmdEnd",
+                      "status": 0,
+                      "dur_ns": 3590278,
+                      "pipestatus": []
+                    },
+                    {
+                      "seq": 14,
+                      "t_ns": 3659036,
+                      "event_seq": 69,
+                      "vpid": 1073741824,
+                      "kind": "RunEnd",
+                      "status": 0
+                    }
+                  ]
+                }
               }
             },
             "cached": {
@@ -1506,14 +4638,14 @@
                 "--cached",
                 "--name-only"
               ],
-              "cwd": "/tmp/pstack-native-capabilities-Bf7gbq/repository",
+              "cwd": "/tmp/pstack-native-capabilities-HrkWEk/repository",
               "code": 0,
               "signal": null,
               "timedOut": false,
               "overflow": false,
               "stdout": "",
               "stderr": "",
-              "durationMs": 6.761748999997508
+              "durationMs": 2.709097999999358
             },
             "beforeUnstage": "fff2ec3d159fa985cabaf62319c6576e2950301e7865386094063b079c3ab6cb",
             "afterUnstage": "fff2ec3d159fa985cabaf62319c6576e2950301e7865386094063b079c3ab6cb"

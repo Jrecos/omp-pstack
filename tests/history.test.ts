@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { listHistory, readHistory, type HistoryOptions } from "../src/history.ts";
+import { createHistoryReview, listHistory, readHistory, type HistoryOptions } from "../src/history.ts";
 
 const DAY = 86_400_000;
 
@@ -144,6 +144,104 @@ describe("pstack_history read", () => {
 });
 
 describe("pstack_history native corrections", () => {
+	test("until alone includes sessions older than the default window", async () => {
+		const bound = options({ until: "2026-08-31" });
+		expect((await listHistory(bound)).sessions.map(({ id }) => id)).toEqual(["aaaa0001old"]);
+		expect((await readHistory(bound)).entries.map(({ text }) => text)).toEqual(["old work"]);
+	});
+
+	test("another client's session is neither listed nor malformed", async () => {
+		const file = writeSession("ws-bucket", "panel", workspace, { origin: "chrome" }, [], options().now!);
+		try {
+			const result = await listHistory(options());
+			expect(result.sessions.map(({ id }) => id)).toEqual(["bbbb0002new"]);
+			expect(result.skipped).toEqual(["20260905T000000_garbage.jsonl"]);
+		} finally { rmSync(file); }
+	});
+
+	for (const activeLeafId of ["e0branch", null]) {
+		test(`late usage preserves active leaf ${activeLeafId} for reads and searches`, async () => {
+			const file = writeSession("ws-bucket", "branch", workspace, {}, [
+				{ role: "user", text: "retained question" },
+				{ role: "assistant", text: "abandoned answer" },
+			], options().now!);
+			try {
+				const late = { type: "model_usage", id: "late", parentId: "e1branch", activeLeafId, timestamp: new Date(options().now!).toISOString() };
+				writeFileSync(file, `${JSON.stringify(late)}\n`, { flag: "a" });
+				const read = await readHistory(options({ sessionId: "branch" }));
+				expect(read.entries.map(({ text }) => text)).toEqual(activeLeafId ? ["retained question"] : []);
+				expect((await listHistory(options({ query: "abandoned answer" }))).sessions).toEqual([]);
+				expect((await listHistory(options({ query: "retained question" }))).sessions.map(({ id }) => id)).toEqual(activeLeafId ? ["branch"] : []);
+			} finally { rmSync(file); }
+		});
+	}
+
+	test("review slots stay with the selecting session across same-workspace forks and switches", async () => {
+		const review = createHistoryReview();
+		const origin = options({ currentSessionId: "dddd0004cur" });
+		const { sessions: [recent] } = await review.select(origin, 1);
+		expect(recent.id).toBe("bbbb0002new");
+		await expect(review.read({ ...origin, currentSessionId: "fork" }, recent.slot)).rejects.toThrow();
+		await expect(review.read({ ...origin, currentSessionFile: join(root, "other.jsonl") }, recent.slot)).rejects.toThrow();
+		expect((await review.read(origin, recent.slot)).id).toBe("bbbb0002new");
+
+		const memory = { ...origin, currentSessionFile: undefined };
+		const selected = await review.select(memory, 1);
+		expect(selected.sessions[0].id).toBe("bbbb0002new");
+		await expect(review.read({ ...memory, currentSessionId: "new" }, selected.sessions[0].slot)).rejects.toThrow();
+	});
+
+	test("search uses the latest active compaction title only without a header title", async () => {
+		const file = writeSession("ws-bucket", "summed", workspace, { title: undefined }, [{ role: "user", text: "question" }], options().now!);
+		try {
+			const timestamp = new Date(options().now!).toISOString();
+			const entries = [
+				{ type: "compaction", id: "first", parentId: "e0summed", shortSummary: "obsolete title" },
+				{ type: "compaction", id: "active", parentId: "first", shortSummary: "Retained title" },
+				{ type: "compaction", id: "other", parentId: "first", shortSummary: "discarded title" },
+				{ type: "model_usage", id: "late", parentId: "other", activeLeafId: "active" },
+			];
+			const suffix = entries.map(entry => JSON.stringify({ ...entry, timestamp })).join("\n") + "\n";
+			writeFileSync(file, suffix, { flag: "a" });
+			const query = "retained title";
+			expect((await listHistory(options({ query }))).sessions.map(s => s.title)).toEqual(["Retained title"]);
+			for (const absent of ["obsolete title", "discarded title"]) {
+				expect((await listHistory(options({ query: absent }))).sessions).toEqual([]);
+			}
+			writeSession("ws-bucket", "summed", workspace, {}, [{ role: "user", text: "question" }], options().now!);
+			writeFileSync(file, suffix, { flag: "a" });
+			expect((await listHistory(options({ query }))).sessions).toEqual([]);
+		} finally { rmSync(file); }
+	});
+
+	test("review freezes only the newest eligible slots and never replaces a lost slot", async () => {
+		const review = createHistoryReview();
+		const file = writeSession("ws-bucket", "empty", workspace, {}, [], options().now!);
+		try {
+			const selected = await review.select(options(), 2);
+			expect(selected.total).toBe(3);
+			expect(selected.skipped).toEqual(["20260905T000000_garbage.jsonl"]);
+			expect(selected.sessions).toEqual([
+				{ id: "empty", modified: "2026-09-05T12:00:00.000Z", slot: expect.any(String) },
+				{ id: "bbbb0002new", modified: "2026-09-04T12:00:00.000Z", slot: expect.any(String) },
+			]);
+			const [empty, recent] = selected.sessions;
+			expect((await review.read(options(), empty.slot)).entries).toEqual([]);
+			await expect(review.read(options({ workspace: otherWorkspace }), recent.slot)).rejects.toThrow();
+			await expect(review.read(options({ currentSessionFile: file }), empty.slot)).rejects.toThrow();
+			writeSession("ws-bucket", "empty", otherWorkspace, {}, [{ role: "user", text: "out of scope" }], options().now!);
+			await expect(review.read(options(), empty.slot)).rejects.toThrow();
+			writeSession("ws-bucket", "empty", workspace, {}, [], options().now!, true);
+			await expect(review.read(options(), empty.slot)).rejects.toThrow();
+			rmSync(file);
+			await expect(review.read(options(), empty.slot)).rejects.toThrow();
+			expect((await review.read(options(), recent.slot)).entries.map(({ text }) => text)).toEqual(["fix the parser", "done"]);
+			const all = await review.select(options(), 99);
+			expect(all.sessions.map(({ id }) => id)).toEqual(["bbbb0002new", "aaaa0001old"]);
+			await expect(review.read(options(), recent.slot)).rejects.toThrow();
+			for (const n of [0, -1, 1.1]) await expect(review.select(options(), n)).rejects.toThrow();
+		} finally { rmSync(file, { force: true }); }
+	});
 	test("legacy v1 sessions migrate in memory and cite every entry stably", async () => {
 		const dir = join(root, "ws-bucket");
 		const path = join(dir, "20260905T000000_gggg0007v1.jsonl");

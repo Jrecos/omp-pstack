@@ -7,9 +7,9 @@ import type { ActionContinuation, ActionJournal, BennyConfig, RemoteReceipt, Sla
 import { stripDisallowedMentions } from "./benny-policy.ts";
 import { assertBennyEndpointPolicy } from "./benny.ts";
 import type { TrackerAdapter, TrackerCategory, TrackerOperationContext } from "./trackers/contract.ts";
-import { LinearTracker, findCreatedIssue } from "./trackers/linear.ts";
-import { securePrivateDir, stateDir } from "./runner.ts";
-import { detectMediaMime } from "./benny-workspace.ts";
+import { LinearTracker, LinearUpdateMismatch, findCreatedIssue } from "./trackers/linear.ts";
+import { profileWorkspaceDir, securePrivateDir, stateDir } from "./runner.ts";
+import { bennyResourceRunId, detectMediaMime } from "./benny-workspace.ts";
 
 /** Definite non-delivery vs honest uncertainty drive the coordinator's compensation decision; models cannot set this. */
 export class ActionFailure extends Error {
@@ -83,7 +83,7 @@ export interface BennyActions {
   readOperationsThread(rootTs: string): Promise<SlackMessage[]>;
   permalink(): Promise<string>;
   download(fileId: string): Promise<{ path: string; sha256: string; mimeType: string }>;
-  postThread(actionId: string, text: string, opts?: MutationOptions): Promise<RemoteReceipt>;
+  postThread(actionId: string, text: string, opts?: MutationOptions & { reconcileOnly?: true }): Promise<RemoteReceipt>;
   postOperationsReply(actionId: string, rootTs: string, text: string, opts?: MutationOptions): Promise<RemoteReceipt>;
   operationsUpdate(actionId: string, text: string, rootTs?: string): Promise<RemoteReceipt>;
   trackerResolve(): Promise<RemoteReceipt>;
@@ -610,7 +610,7 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
     // expire state/benny-downloads/<runId>/ with the run's evidence. Tests
     // without a run id keep the legacy flat cache.
     const dir = typeof runId === "number" && Number.isInteger(runId) && runId > 0
-      ? securePrivateDir(cwd, ".omp", "pstack", "state", "benny-downloads", String(runId))
+      ? securePrivateDir(cwd, ".omp", "pstack", "state", "benny-downloads", bennyResourceRunId(cwd, runId))
       : securePrivateDir(cwd, ".omp", "pstack", "state", "benny-downloads");
     const path = join(dir, fileId);
     try {
@@ -669,8 +669,15 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
       }
       const data = await readBoundedJsonObject(response, `Slack ${method}`, MAX_SLACK_JSON_BYTES);
       if (data.ok !== true) {
-        // A Slack API error response means the call definitively did not take effect.
-        throw new ActionFailure("not-delivered", `Slack ${method} rejected: ${str(data.error)}`);
+        const error = str(data.error);
+        // Slack can report an internal error after committing the write.
+        if (data.ok === false && [
+          "is_archived", "channel_not_found", "thread_not_found", "not_in_channel",
+          "invalid_auth", "not_authed", "missing_scope", "no_text", "msg_too_long",
+        ].includes(error)) {
+          throw new ActionFailure("not-delivered", `Slack ${method} rejected: ${error}`);
+        }
+        throw new ActionFailure("uncertain", `Slack ${method} outcome uncertain: ${error || "invalid response"}`);
       }
       return data;
     }
@@ -695,6 +702,7 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
       if (cursor) body.cursor = cursor;
       const data = await slackCall("conversations.replies", body, { token: readToken });
       for (const m of data.messages as unknown[]) messages.push(normalizeMessage(m));
+      if (limit === 1) return messages;
       const meta = record(data.response_metadata) ? data.response_metadata : {};
       const next = str(meta.next_cursor);
       if (data.has_more === true && next) {
@@ -715,6 +723,7 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
       if (cursor) body.cursor = cursor;
       const data = await slackCall("conversations.history", body, { token: readToken });
       for (const m of data.messages as unknown[]) messages.push(normalizeMessage(m));
+      if (extra.limit === 1) return messages;
       const meta = record(data.response_metadata) ? data.response_metadata : {};
       const next = str(meta.next_cursor);
       if (data.has_more === true && next) {
@@ -760,8 +769,13 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
     return { id: ts, url, verified: true, observed };
   }
 
+  // A rejected read cannot prove that a preceding write was rejected.
+  function uncertainReadback(error: unknown): never {
+    throw new ActionFailure("uncertain", `readback failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
   async function verifyPostedReply(ts: string, expectedClientMsgId: string, expectedText: string): Promise<RemoteReceipt> {
-    const thread = await fetchReplies(source.channel, source.rootTs, 200);
+    const thread = await fetchReplies(source.channel, source.rootTs, 200).catch(uncertainReadback);
     const posted = thread.find((m) => m.ts === ts);
     const confirmed =
       posted !== undefined &&
@@ -794,15 +808,16 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
   ): Promise<RemoteReceipt> {
     const begun = journal.begin(actionId, kind, input);
     if (begun.state === "done" && begun.receipt) return begun.receipt;
-    if (opts.sourceGate) await preflight();
     if (begun.state === "uncertain") {
-      const recovered = await reconcile();
+      if (opts.sourceGate) await preflight().catch(uncertainReadback);
+      const recovered = await reconcile().catch(uncertainReadback);
       if (recovered) {
         journal.complete(actionId, recovered, continuation);
         return recovered;
       }
       throw new ActionFailure("uncertain", `action ${kind} ${actionId} is unresolved from a previous attempt; refusing to resend`, actionId);
     }
+    if (opts.sourceGate) await preflight();
     try {
       const receipt = await dispatch();
       journal.complete(actionId, receipt, continuation);
@@ -958,11 +973,8 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
   ): Promise<GhResult> {
     if (!publicationDir) {
       const root = securePrivateDir(cwd, ".omp", "pstack", "state", "benny-publication");
-      // Run-owned scratch: the numeric run id when the run supplies one, so
-      // the workspace retention sweep expires crash-left directories under
-      // the same active-run policy as downloads/snapshots. A random name is
-      // only for direct constructions without a run (tests).
-      const name = typeof runId === "number" && Number.isInteger(runId) && runId > 0 ? String(runId) : randomUUID();
+      // Row numbers repeat across profiles sharing this checkout.
+      const name = typeof runId === "number" && Number.isInteger(runId) && runId > 0 ? bennyResourceRunId(cwd, runId) : randomUUID();
       const dir = await preparePublicationScratch(root, name);
       const init = Bun.spawnSync(["git", "init", "-q"], { cwd: dir, env: { ...envAllowlist(), ...PUBLICATION_GIT_ENV }, stdout: "pipe", stderr: "pipe" });
       if (init.exitCode !== 0) throw new Error(`cannot create sanitized publication repository: ${init.stderr.toString().trim().split("\n", 1)[0] ?? ""}`);
@@ -1210,13 +1222,17 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
       };
     },
 
-    async postThread(actionId: string, text: string, opts?: MutationOptions) {
-      // Central mention policy: every source post strips broadcast tokens and
-      // user mentions outside the explicitly supplied per-route allowlist.
-      const finalText = stripDisallowedMentions(text, true, opts?.allowedUserIds ?? options.allowedMentionUserIds ?? new Set<string>());
+    async postThread(actionId: string, text: string, opts?: MutationOptions & { reconcileOnly?: true }) {
+      // Journal text already passed the original route's mention policy. It is for comparison only.
+      const reconcileOnly = opts?.reconcileOnly;
+      if (reconcileOnly && !journal.peek?.(actionId)) throw new ActionFailure("uncertain", "missing source reply intent", actionId);
+      const finalText = reconcileOnly
+        ? text
+        : stripDisallowedMentions(text, true, opts?.allowedUserIds ?? options.allowedMentionUserIds ?? new Set<string>());
       if (!finalText.trim()) throw new Error("refusing to post an empty source reply");
       const expectedClientMsgId = clientId(actionId);
       const dispatch = async (): Promise<RemoteReceipt> => {
+        if (reconcileOnly) throw new ActionFailure("uncertain", "refusing to dispatch a journal replay", actionId);
         const result = await slackCall(
           "chat.postMessage",
           { channel: source.channel, thread_ts: source.rootTs, text: finalText, reply_broadcast: false, client_msg_id: expectedClientMsgId },
@@ -1256,7 +1272,7 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
       if (rootTs) {
         const dispatch = async (): Promise<RemoteReceipt> => {
           await slackCall("chat.update", { channel: operationsChannel, ts: rootTs, text: finalText }, { token: writeToken });
-          const history = await fetchHistory(operationsChannel, { latest: rootTs, inclusive: true, limit: 1 });
+          const history = await fetchHistory(operationsChannel, { latest: rootTs, inclusive: true, limit: 1 }).catch(uncertainReadback);
           const updated = history.find((m) => m.ts === rootTs);
           if (!updated || updated.user !== writeUserId || updated.text !== finalText) throw new ActionFailure("uncertain", "operations status update not visible after edit");
           return { id: rootTs, verified: true, observed: { channel: operationsChannel, ts: rootTs, text: finalText } };
@@ -1280,7 +1296,7 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
         );
         ts = str(result.ts);
         if (!ts) throw new ActionFailure("uncertain", "operations root post accepted without ts");
-        const history = await fetchHistory(operationsChannel, { latest: ts, inclusive: true, limit: 1 });
+        const history = await fetchHistory(operationsChannel, { latest: ts, inclusive: true, limit: 1 }).catch(uncertainReadback);
         const posted = history.find((m) =>
           m.ts === ts &&
           m.client_msg_id === expectedClientMsgId &&
@@ -1319,7 +1335,7 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
         );
         const ts = str(posted.ts);
         if (!ts) throw new ActionFailure("uncertain", "operations reply accepted without ts");
-        const thread = await fetchReplies(operationsChannel, rootTs, 200);
+        const thread = await fetchReplies(operationsChannel, rootTs, 200).catch(uncertainReadback);
         const readback = thread.find((message) =>
           message.ts === ts &&
           message.thread_ts === rootTs &&
@@ -1368,14 +1384,13 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
     },
 
     async trackerCreate(actionId: string, input, opts?: MutationOptions) {
-      // Per-action marker in the description makes reconcile unique even when several
-      // creates share one source-thread permalink.
-      const marker = `benny-run-action: ${actionId}`;
+      const remoteId = createHash("sha256").update(JSON.stringify([profileWorkspaceDir(cwd), actionId])).digest("hex");
+      const marker = `benny-run-action: ${remoteId}`;
+      const trailer = async () => `${config.tracker.source_link_title}: ${await sourcePermalink()}\n${marker}`;
       const dispatch = async (): Promise<RemoteReceipt> => {
-        const permalink = await sourcePermalink();
-        const description = `${input.description}\n\n${config.tracker.source_link_title}: ${permalink}\n${marker}`;
+        const description = `${input.description}\n\n${await trailer()}`;
         try {
-          return await tracker.create(actionId, { ...input, description }, trackerCtx);
+          return await tracker.create(remoteId, { ...input, description }, trackerCtx);
         } catch (error) {
           throw wrapTrackerError(error, actionId);
         }
@@ -1384,13 +1399,7 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
         const hits = await tracker.search(marker, trackerCtx);
         const existing = findCreatedIssue(hits, marker);
         if (!existing) return null;
-        // Never trust the search echo: the found issue is re-read by id and
-        // must match the exact title, configured intake state, configured
-        // project and every required label before a recovered receipt is
-        // issued. A mismatch stays unresolved for the coordinator to block on.
-        const verified = await linear
-          .verifyCreated(existing.id, { title: input.title, category: input.category }, trackerCtx)
-          .catch((error: unknown) => wrapTrackerError(error, actionId) as never);
+        const verified = await linear.verifyCreated(existing.id, { ...input, description: await trailer() }, trackerCtx);
         return { ...verified, observed: { ...verified.observed, recovered: true } };
       };
       return mutate(actionId, "tracker.create", { title: input.title, category: input.category }, { sourceGate: true }, dispatch, reconcile, opts?.continuation);
@@ -1416,19 +1425,19 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
     },
 
     async trackerCompensate(actionId: string, id: string) {
+      let mismatchedUpdate = false;
       const dispatch = async (): Promise<RemoteReceipt> => {
         try {
           return await tracker.compensate(actionId, id, trackerCtx);
         } catch (error) {
+          mismatchedUpdate = error instanceof LinearUpdateMismatch;
           throw wrapTrackerError(error, actionId);
         }
       };
       const reconcile = async (): Promise<RemoteReceipt | null> => {
-        const read = await tracker.read(id, trackerCtx);
-        if (String(read.observed.stateType ?? "").toLowerCase() === "canceled") {
-          return { id: read.id, url: read.url, verified: true, observed: { state: read.observed.state, canceled: true, recovered: true } };
-        }
-        return null;
+        if (mismatchedUpdate) return null;
+        const verified = await linear.verifyCompensated(id, trackerCtx);
+        return { ...verified, observed: { ...verified.observed, recovered: true } };
       };
       // Compensation acts on an issue this run verified as created (the
       // coordinator passes only verified create receipts). It must work after
@@ -1520,8 +1529,7 @@ export async function createBennyActions(options: BennyActionsOptions): Promise<
       }
       const baseDate = await mustPub(["show", "-s", "--format=%aI", input.baseOid]);
       const indexDir = securePrivateDir(cwd, ".omp", "pstack", "state", "benny-indexes");
-      const index = join(indexDir, createHash("sha256").update(actionId).digest("hex"));
-      await rm(index, { force: true });
+      const index = join(indexDir, randomUUID());
       const stagingEnv = {
         GIT_WORK_TREE: sourceDir,
         GIT_INDEX_FILE: index,
