@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdi
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { refreshDirsFromEnv } from "@oh-my-pi/pi-utils";
+import { zod, type ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import {
 	PANEL_ROLES,
 	ROLES,
@@ -19,7 +20,7 @@ import {
 	resolveRoleAgent,
 	pickCrossJudge,
 	conflictingAgentModelOverrides,
-	assertUnshadowedAgent,
+	registerModels,
 	resolvePaths,
 	type ModelQuery,
 	type Paths,
@@ -141,6 +142,43 @@ test("re-saving reuses identical agents and preserves user comments outside the 
 	expect(second.agents.every((agent) => agent.status === "reused")).toBe(true);
 	expect(readFileSync(paths.rulePath, "utf8")).toContain("# my notes: keep me");
 	expect(readFileSync(paths.rulePath, "utf8")).toContain("# operator preamble");
+});
+
+test("a failed rule publish leaves the previous role usable and foreign files intact", async () => {
+	const paths = freshPaths();
+	const query = fakeQuery();
+	await saveRoles(allRoles("gpt-6-astra"), query, paths);
+	const foreign = join(paths.agentsDir, "omp-pstack-personal.md");
+	writeFileSync(foreign, "mine");
+	const previous = resolveRoleAgent({ role: "bug-fix" }, query, paths);
+	await expect(saveRoles(allRoles("auto"), query, { ...paths, rulesDir: paths.rulePath })).rejects.toThrow();
+	expect(resolveRoleAgent({ role: "bug-fix" }, query, paths)).toEqual(previous);
+	expect(readFileSync(foreign, "utf8")).toBe("mine");
+});
+
+test("competing saves keep both sets of descriptors but authorize only the published pool", async () => {
+	const paths = freshPaths();
+	const query = fakeQuery();
+	const saves = await Promise.all(["gpt-6-astra", "gpt-5.4-mini"].map(model => saveRoles(allRoles(model), query, paths)));
+	for (const save of saves) {
+		for (const agent of save.agents) expect(existsSync(join(paths.agentsDir, `${agent.name}.md`))).toBe(true);
+	}
+	const winner = resolveRoleAgent({ role: "bug-fix" }, query, paths);
+	const loser = winner.model === "openai-codex/gpt-6-astra" ? "gpt-5.4-mini" : "gpt-6-astra";
+	expect(() => resolveRoleAgent({ role: "bug-fix", model: loser }, query, paths)).toThrow(/pool/);
+});
+
+test("readiness requires the role's intact native descriptor and a live parent for aliases", async () => {
+	const paths = freshPaths();
+	const query = fakeQuery();
+	await saveRoles(fullChoice({ "bug-fix": "gpt-6-astra" }), query, paths);
+	expect(currentRoles(paths, query).needsSetup).toBe(false);
+	expect(currentRoles(paths, { ...query, current: () => undefined }).needsSetup).toBe(true);
+	const descriptor = join(paths.agentsDir, `${agentName("poteto", "openai-codex/gpt-6-astra")}.md`);
+	writeFileSync(descriptor, "not a worker");
+	expect(currentRoles(paths, query).roles.filter(role => role.needsSetup).map(role => role.role)).toEqual(["bug-fix"]);
+	rmSync(descriptor);
+	expect(currentRoles(paths, query).needsSetup).toBe(true);
 });
 
 test("saveRoles rejects partial choices, unknown roles and unauthenticated models without writing anything", async () => {
@@ -305,7 +343,6 @@ test("foreign agent file at a generated name is a hard collision; config is not 
 });
 
 test("task.agentModelOverrides entries for generated agents (aliases included) reject the save", async () => {
-	const aliasAgent = agentName("readonly", "inherit-parent");
 	const overridden = agentName("general", "openai-codex/gpt-6-astra");
 	writeFileSync(
 		join(profile, "config.yml"),
@@ -355,7 +392,7 @@ test("prepareModels creates per-arm selectors without touching the rule and reus
 	await expect(prepareModels(["nope"], fakeQuery(), paths)).rejects.toThrow(/not an authenticated model/);
 });
 
-test("cross-judge picks the first family-different entry, otherwise the first entry", () => {
+test("cross-judge skips aliases and unavailable entries, and reports an unknown parent", () => {
 	const query = {
 		...fakeQuery(),
 		family: (model: PstackModel) => model.provider,
@@ -363,8 +400,9 @@ test("cross-judge picks the first family-different entry, otherwise the first en
 	// Parent is gpt-5.4-mini (openai-codex); alias entries resolve to the parent family.
 	expect(pickCrossJudge(["inherit-parent", "moonshotai/glm-4.7:max"], query)).toMatchObject({ index: 2 });
 	expect(pickCrossJudge(["auto", "moonshotai/glm-4.7:max"], query)).toMatchObject({ index: 2 });
-	// No family difference: fall back to the first configured entry.
-	expect(pickCrossJudge(["inherit-parent", "auto"], query)).toMatchObject({ index: 1, selector: "inherit-parent" });
+	expect(() => pickCrossJudge(["inherit-parent", "auto", "gpt-6-astra"], query)).toThrow(/skip/i);
+	expect(pickCrossJudge(["auto", "unavailable", "gpt-6-astra"], { ...query, current: () => undefined }))
+		.toMatchObject({ index: 3, vendorChecked: false });
 	expect(pickCrossJudge(["openai-codex/gpt-6-astra", "moonshotai/glm-4.7:max"], query)).toMatchObject({ index: 2 });
 });
 
@@ -492,11 +530,10 @@ test("cross-judge auto-selection flows through role resolution", async () => {
 	expect(auto.agent).toBe(agentName("readonly", "moonshotai/glm-4.7:max"));
 	// Explicit index remains a plain lookup against the same pool.
 	expect(resolveRoleAgent({ role: "arena cross-judge pool", index: 2 }, query, paths).model).toBe("moonshotai/glm-4.7:max");
-	// No family-different entry falls back to the first pool entry.
+	const unknown = resolveRoleAgent({ role: "arena cross-judge pool", family: query.family }, { ...query, current: () => undefined }, paths);
+	expect(unknown).toMatchObject({ index: 2, vendorChecked: false });
 	await saveRoles(fullChoice({ "arena cross-judge pool": ["inherit-parent", "auto"] }), fakeQuery(), paths);
-	const fallback = resolveRoleAgent({ role: "arena cross-judge pool", family: query.family }, query, paths);
-	expect(fallback.index).toBe(1);
-	expect(fallback.model).toBe("openai-codex/gpt-5.4-mini");
+	expect(() => resolveRoleAgent({ role: "arena cross-judge pool", family: query.family }, query, paths)).toThrow(/skip/i);
 });
 
 // ─── Approved model pool contract ────────────────────────────────────────────
@@ -590,7 +627,9 @@ test("a legacy rule without a pool line infers its effective pool from explicit 
 	const roles = currentRoles(paths, fakeQuery()).roles;
 	const bugFix = roles.find((role) => role.role === "bug-fix")!;
 	expect(bugFix.source).toBe("configured");
-	expect(bugFix.entries).toEqual([{ value: "openai-codex/gpt-6-astra:high", alias: false, available: true }]);
+	expect(bugFix.needsSetup).toBe(true);
+	await prepareModels(["openai-codex/gpt-6-astra:high"], fakeQuery(), paths);
+	expect(currentRoles(paths, fakeQuery()).roles.find(role => role.role === "bug-fix")?.needsSetup).toBe(false);
 	// A role absent from the legacy rule requires setup; no brand default.
 	const perf = roles.find((role) => role.role === "perf-issue")!;
 	expect(perf.source).toBe("unconfigured");
@@ -599,6 +638,67 @@ test("a legacy rule without a pool line infers its effective pool from explicit 
 	// Enforcement uses the derived pool: in-pool prepare passes, outside-pool fails.
 	await expect(prepareModels(["openai-codex/gpt-6-astra"], fakeQuery(), paths)).resolves.toBeTruthy();
 	await expect(prepareModels(["openai-codex/gpt-5.4-mini"], fakeQuery(), paths)).rejects.toThrow(/pool/);
+});
+
+test("native dispatch protects generated agents, including auto-only aliases, and reports host effort limits", async () => {
+	const paths = resolvePaths();
+	const cwd = freshPaths().rulesDir;
+	mkdirSync(cwd);
+	const ctx = { cwd, models: { ...fakeQuery(), family: (model: PstackModel) => model.provider },
+		sessionManager: { getBranch: () => [{ type: "model_preset", preset: "session" }] } };
+	type Result = { content: { text: string }[]; details: unknown };
+	type Execute = (id: string, params: object, signal: undefined, update: undefined, context: typeof ctx) => Promise<Result>;
+	const tools = new Map<string, Execute>();
+	let hook!: (event: { toolName: string; input: object }, context: typeof ctx) => Promise<{ block: boolean; reason: string } | undefined>;
+	let parentEffort = "low";
+	registerModels({
+		zod,
+		getThinkingLevel: () => parentEffort,
+		on(_name: string, callback: typeof hook) { hook = callback; },
+		registerTool(tool: { name: string; execute: Execute }) { tools.set(tool.name, tool.execute); },
+	} as unknown as ExtensionAPI);
+	const call = (name: string, input: object) => tools.get(name)!("test", input, undefined, undefined, ctx);
+	const task = (input: object) => hook({ toolName: "task", input }, ctx);
+	const config = join(profile, "config.yml");
+	writeFileSync(config, "task:\n  capEffortAtParent: false\n  maxEffort: medium\n  perCallModel: 'on'\n  maxEffortByModel:\n    astra: low\nmodelPreset: startup\n");
+	try {
+		await saveRoles(allRoles("auto"), ctx.models, paths, cwd);
+		const agent = agentName("poteto", "inherit-parent");
+		const model = "openai-codex/gpt-6-astra";
+		expect(await task({ agent })).toBeUndefined();
+		expect(await task({ tasks: [{ agent }, { agent: "unrelated", model }] })).toBeUndefined();
+		expect((await task({ agent: ` ${agent} `, model }))?.reason).toMatch(/per-call/i);
+		expect((await task({ tasks: [{ agent: "unrelated" }, { agent, model }] }))?.reason).toMatch(/per-call/i);
+		await saveRoles(allRoles(`${model}:high`), ctx.models, paths, cwd);
+		expect((await task({ agent }))?.reason).toMatch(/pool/);
+		expect((await task({ agent: agentName("poteto", `${model}:high`), model }))?.reason).toMatch(/per-call/i);
+		const policy = { capEffortAtParent: false, maxEffort: "medium", maxEffortByModel: { astra: "low" }, parentEffort: "low", configuredPreset: "startup", recordedPreset: "session" };
+		expect((await call("pstack_models", { action: "list" })).details).toMatchObject({ effortPolicy: policy });
+		const lookup = await call("pstack_agent", { role: "bug-fix" });
+		expect(lookup.details).toMatchObject({ model: `${model}:high`, effortPolicy: { ...policy, descriptorEffort: "high", hintCeiling: "low" } });
+		expect(lookup.content[0]?.text).toMatch(/requested/i);
+		writeFileSync(config, "task:\n  capEffortAtParent: true\n");
+		expect((await call("pstack_agent", { role: "bug-fix" })).details).toMatchObject({ effortPolicy: { descriptorEffort: "low" } });
+		parentEffort = "persistent";
+		expect((await call("pstack_agent", { role: "bug-fix" })).details).toMatchObject({ effortPolicy: { descriptorEffort: "high" } });
+		parentEffort = "off";
+		expect((await call("pstack_agent", { role: "bug-fix" })).details).toMatchObject({ effortPolicy: { descriptorEffort: "off" } });
+		const prepared = agentName("poteto", `${model}:high`);
+		const unavailable = { needsSetup: true, roles: expect.arrayContaining([expect.objectContaining({
+			role: "bug-fix", needsSetup: true, entries: [expect.objectContaining({ available: false })],
+		})]) };
+		writeFileSync(config, `task:\n  agentModelOverrides:\n    ${prepared}: other\n`);
+		expect((await call("pstack_models", { action: "list" })).details).toMatchObject(unavailable);
+		writeFileSync(config, "{}");
+		expect((await call("pstack_models", { action: "list" })).details).toMatchObject({ needsSetup: false });
+		mkdirSync(join(cwd, ".omp", "agents"), { recursive: true });
+		writeFileSync(join(cwd, ".omp", "agents", `${prepared}.md`), `---\nname: ${prepared}\ndescription: Shadow\n---\nOther agent\n`);
+		expect((await call("pstack_models", { action: "list" })).details).toMatchObject(unavailable);
+		await saveRoles(allRoles("auto"), ctx.models, paths, cwd);
+		expect((await task({ agent: agentName("poteto", `${model}:high`) }))?.reason).toMatch(/pool/);
+	} finally {
+		rmSync(config);
+	}
 });
 
 // An explicitly-supplied pool must never be inferred from (or silently fall

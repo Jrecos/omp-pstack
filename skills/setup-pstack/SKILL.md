@@ -39,6 +39,8 @@ On a re-run, infer the current effective budget from existing concrete selectors
 
 **Confirm the roles.** Show all roles with their budget-adjusted selectors. Mark unavailable models and choices outside the pool as needing a choice. List any retired lines removed. Use `ask` to confirm the map or change specific roles. Offer only available approved models and explicitly approved aliases. Reapply the chosen budget to any changed concrete entries. `swarm workers` supplies each worker's model unless a race assigns an approved model per arm.
 
+Compare each configured suffix with the parent cap and the per-model limits in `pstack_models list`. Check `pstack_agent` after saving. Distinguish its descriptor estimate from the ceiling for per-call effort hints. Only a worker run confirms the actual effort. A host preset never grants pool membership.
+
 ### 4. Confirm panel count and diversity
 
 For panel roles (`arena runners`, `architect runners`, `interrogate reviewers`), one subagent runs per ordered entry, including aliases. The list length sets the fan-out count. `arena cross-judge pool` is also an ordered list, but Arena selects one concrete judge from another vendor than the parent's. Aliases cannot judge. Show each panel's proposed count and model spread. Use `ask` to confirm the count and diversity. Ordered duplicate entries count separately. Never deduplicate or silently shrink a list.

@@ -1,11 +1,15 @@
-import { linkSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { linkSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { createHash, randomBytes } from "node:crypto";
 import { join } from "node:path";
-import { getAgentDir, Settings, type ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
+import { getAgentDir, Settings, type ExtensionAPI, type ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { cfgModelPreset } from "@oh-my-pi/pi-coding-agent/config/model-settings";
 import { ThinkingLevel } from "@oh-my-pi/pi-agent-core";
 import { resolveConfiguredModelPatterns } from "@oh-my-pi/pi-coding-agent/config/model-resolver";
 import { discoverAgents } from "@oh-my-pi/pi-coding-agent/task/discovery";
-import { cfgTaskAgentModelOverrides } from "@oh-my-pi/pi-coding-agent/task/settings";
+import type { AgentDefinition } from "@oh-my-pi/pi-coding-agent/task/types";
+import { cfgTaskAgentModelOverrides, cfgTaskCapEffortAtParent, cfgTaskMaxEffort, cfgTaskMaxEffortByModel, taskEffortCeiling } from "@oh-my-pi/pi-coding-agent/task/settings";
+import { THINKING_EFFORTS } from "@oh-my-pi/pi-catalog/effort";
+import { minimumSupportedEffort, resolveEffortCeilingForModel } from "@oh-my-pi/pi-catalog/model-thinking";
 
 // ─── Role vocabulary (exact upstream setup-pstack step-5 table) ─────────────
 
@@ -498,8 +502,8 @@ function stageAgent(paths: Paths, kind: AgentKind, selector: string | undefined,
 }
 
 
-/** A hard link publishes complete bytes without replacing a concurrent writer. */
-function commitStaged(paths: Paths, staged: Map<string, string>, prune: boolean): void {
+/** Never prune. Another save or a still-active rule can depend on an older immutable descriptor. */
+function commitStaged(paths: Paths, staged: Map<string, string>): void {
 	mkdirSync(paths.agentsDir, { recursive: true });
 	for (const [name, content] of staged) {
 		const tmp = join(paths.agentsDir, `.${name}.${randomBytes(4).toString("hex")}.tmp`);
@@ -511,23 +515,19 @@ function commitStaged(paths: Paths, staged: Map<string, string>, prune: boolean)
 			}
 		} finally { unlinkSync(tmp); }
 	}
-	if (!prune) return;
-	let stale: string[] = [];
-	try {
-		stale = readdirSync(paths.agentsDir).filter((name) => name.startsWith("omp-pstack-") && name.endsWith(".md"));
-	} catch { /* agentsDir vanished or unreadable; nothing to prune */ }
-	for (const file of stale) {
-		if (staged.has(file)) continue;
-		try { unlinkSync(join(paths.agentsDir, file)); } catch { /* raced or read-only; harmless */ }
-	}
 }
 
 
 function writeRuleAtomic(paths: Paths, content: string): void {
 	mkdirSync(paths.rulesDir, { recursive: true });
 	const tmp = join(paths.rulesDir, `.${randomBytes(6).toString("hex")}.pstack-models.tmp`);
-	writeFileSync(tmp, content);
-	renameSync(tmp, paths.rulePath);
+	writeFileSync(tmp, content, { flag: "wx" });
+	try {
+		renameSync(tmp, paths.rulePath);
+	} catch (error) {
+		unlinkSync(tmp);
+		throw error;
+	}
 }
 
 function readRuleFile(paths: Paths): string {
@@ -558,13 +558,14 @@ export function conflictingAgentModelOverrides(
 	return undefined;
 }
 
-async function assertNoOverrides(paths: Paths, cwd: string | undefined, names: Iterable<string>): Promise<void> {
+async function assertNoOverrides(cwd: string | undefined, names: Iterable<string>): Promise<Settings> {
 	const settings = await Settings.loadReadOnly(cwd ? { cwd } : {});
 	const overrides = cfgTaskAgentModelOverrides.get(settings);
 	const conflict = conflictingAgentModelOverrides(overrides, names, settings);
 	if (conflict) {
 		throw new Error(`Settings task.agentModelOverrides["${conflict.agent}"] = "${conflict.value}" conflicts with the generated P Stack agent template. Remove that override (it would silently diverge from the role configuration), then save again.`);
 	}
+	return settings;
 }
 
 // ─── Core operations ─────────────────────────────────────────────────────────
@@ -675,8 +676,8 @@ export async function saveRoles(
 		}
 	}
 
-	await assertNoOverrides(paths, cwd, names);
-	commitStaged(paths, staged, true);
+	await assertNoOverrides(cwd, names);
+	commitStaged(paths, staged);
 	writeRuleAtomic(paths, serializeConfig({ exists: true, roles: canonicalRoles, pool: approvedPool, preamble: existing.preamble, postamble: existing.postamble }));
 	return { rulePath: paths.rulePath, agents, confirmed };
 }
@@ -707,8 +708,8 @@ export async function prepareModels(
 			agents.push({ name: agentName(kind, model), kind, selector: model, status });
 		}
 	}
-	await assertNoOverrides(paths, cwd, names);
-	commitStaged(paths, staged, false);
+	await assertNoOverrides(cwd, names);
+	commitStaged(paths, staged);
 	return { agents };
 }
 
@@ -721,22 +722,36 @@ export interface RoleStatus {
 	needsSetup: boolean;
 }
 
-export function currentRoles(paths: Paths, query: ModelQuery): { roles: RoleStatus[]; needsSetup: boolean } {
+type DiscoveredAgents = readonly AgentDefinition[];
+
+export function currentRoles(paths: Paths, query: ModelQuery, host?: { settings: Settings; agents: DiscoveredAgents }) {
 	const parsed = parseConfig(readRuleFile(paths));
 	const available = query.list();
 	const pool = effectivePool(parsed, available);
+	const descriptors = new Map<string, boolean>();
+	const overrides = host && cfgTaskAgentModelOverrides.get(host.settings);
+	const parent = query.current();
 	const roles: RoleStatus[] = ROLES.map((role) => {
 		const configuredEntries = parsed.roles[role];
 		const entries = (configuredEntries ?? []).map((value) => {
 			const alias = isAlias(value);
-			let availableEntry: boolean;
+			let selector: string | undefined;
 			if (alias) {
-				availableEntry = pool.includes(value);
+				if (!parent || !pool.includes(value)) return { value, alias, available: false };
 			} else {
 				const verdict = validateConcreteSelector(value, available);
-				availableEntry = verdict.ok && isPoolMember(verdict.selector, verdict.thinking, pool);
+				if (!verdict.ok || !isPoolMember(verdict.selector, verdict.thinking, pool)) return { value, alias, available: false };
+				selector = verdict.selector;
 			}
-			return { value, alias, available: availableEntry };
+			const kind = ROLE_KIND[role];
+			const name = agentName(kind, selector ?? ALIAS_TOKEN);
+			if (!descriptors.has(name)) {
+				const ready = readAgentFile(paths, name) === agentFile(kind, selector) &&
+					(!host || (!conflictingAgentModelOverrides(overrides, [name], host.settings) &&
+						isPreparedFile(paths, name, host.agents.find(agent => agent.name === name)?.filePath)));
+				descriptors.set(name, ready);
+			}
+			return { value, alias, available: descriptors.get(name)! };
 		});
 		const configured = configuredEntries !== undefined && entries.length > 0;
 		return {
@@ -748,7 +763,7 @@ export function currentRoles(paths: Paths, query: ModelQuery): { roles: RoleStat
 			needsSetup: entries.length === 0 || entries.some((entry) => !entry.available),
 		};
 	});
-	return { roles, needsSetup: roles.some((role) => role.needsSetup) };
+	return { roles, pool, needsSetup: roles.some((role) => role.needsSetup) };
 }
 
 export function showConfig(paths: Paths): { path: string; exists: boolean; raw: string; parsed: ParsedConfig } {
@@ -764,6 +779,7 @@ export interface AgentDescriptor {
 	role: Role;
 	index: number | undefined;
 	kind: AgentKind;
+	vendorChecked?: boolean;
 }
 
 function frontmatterField(content: string, field: string): string | undefined {
@@ -801,6 +817,7 @@ export function resolveRoleAgent(
 
 	let selector: string;
 	let index: number | undefined;
+	let vendorChecked: boolean | undefined;
 	if (params.model !== undefined) {
 		// Explicit per-arm override: works even when the role line is missing/empty.
 		selector = params.model.trim();
@@ -811,7 +828,7 @@ export function resolveRoleAgent(
 		if (panel) {
 			if (params.index === undefined) {
 				if (role === "arena cross-judge pool" && params.family) {
-					index = pickCrossJudge(entries, { list: () => available, current: () => query.current(), family: params.family }).index;
+					({ index, vendorChecked } = pickCrossJudge(entries, { list: () => available, current: () => query.current(), family: params.family }));
 				} else {
 					throw new Error(`Role "${role}" is a panel role with ${entries.length} entries; pass index (1-based).`);
 				}
@@ -850,7 +867,13 @@ export function resolveRoleAgent(
 		if (!parent) throw new Error(`${role}: no live parent model is selected.`);
 		return { agent: name, model: `${parent.provider}/${parent.id}`, role, index: panel ? index : undefined, kind };
 	}
-	return { agent: name, model: selector, role, index: panel ? index : undefined, kind };
+	return { agent: name, model: selector, role, index: panel ? index : undefined, kind, ...(vendorChecked === undefined ? {} : { vendorChecked }) };
+}
+
+function isPreparedFile(paths: Paths, name: string, effectivePath: string | undefined) {
+	if (!effectivePath) return false;
+	const prepared = join(paths.agentsDir, `${name}.md`);
+	try { return realpathSync(effectivePath) === realpathSync(prepared); } catch { return false; }
 }
 
 /**
@@ -859,44 +882,32 @@ export function resolveRoleAgent(
  * file can shadow a known `omp-pstack-*` name. Dispatch must require the
  * effective agent for the current cwd to be exactly the prepared profile file.
  */
-export async function assertUnshadowedAgent(name: string, cwd: string | undefined, paths: Paths): Promise<void> {
-	const { agents } = await discoverAgents(cwd ?? process.cwd());
-	const effective = agents.find((agent) => agent.name === name);
-	const prepared = join(paths.agentsDir, `${name}.md`);
-	const effectivePath = effective?.filePath;
-	const sameFile = effectivePath !== undefined && (() => {
-		try { return realpathSync(effectivePath) === realpathSync(prepared); } catch { return effectivePath === prepared; }
-	})();
-	if (!sameFile) {
+export async function assertUnshadowedAgent(name: string, cwd: string | undefined, paths: Paths, discovered?: DiscoveredAgents): Promise<void> {
+	const agents = discovered ?? (await discoverAgents(cwd ?? process.cwd())).agents;
+	const effectivePath = agents.find((agent) => agent.name === name)?.filePath;
+	if (!isPreparedFile(paths, name, effectivePath)) {
+		const prepared = join(paths.agentsDir, `${name}.md`);
 		throw new Error(`Effective native agent "${name}" for ${cwd ?? process.cwd()} is not the prepared P Stack descriptor (${prepared}); it resolves to ${effectivePath ?? "nothing"}. A project or package agent is shadowing the profile descriptor — remove or rename that agent before dispatching.`);
 	}
 }
 
-/**
- * Arena cross-judge: resolve pool entries against the live parent and pick the
- * first entry whose model family differs from the parent's; otherwise the
- * first configured entry. Alias entries resolve to the parent, so they can
- * never satisfy the family difference.
- */
 export function pickCrossJudge(
 	pool: string[],
 	query: ModelQuery & { family(model: PstackModel): string },
-): { selector: string; index: number; model?: PstackModel } {
+): { selector: string; index: number; model: PstackModel; vendorChecked: boolean } {
 	const parent = query.current();
-	const parentFamily = parent ? query.family(parent) : undefined;
-	const resolve = (selector: string): PstackModel | undefined => {
-		if (isAlias(selector)) return parent;
-		const verdict = validateConcreteSelector(selector, query.list());
-		return verdict.ok ? exactModel(`${verdict.provider}/${verdict.id}`, query.list()) : undefined;
-	};
+	const parentFamily = parent && query.family(parent);
+	const available = query.list();
 	for (const [index, selector] of pool.entries()) {
-		const model = resolve(selector);
-		if (model && parentFamily && query.family(model) !== parentFamily) {
-			return { selector, index: index + 1, model };
+		if (isAlias(selector)) continue;
+		const verdict = validateConcreteSelector(selector, available);
+		if (!verdict.ok) continue;
+		const model = exactModel(`${verdict.provider}/${verdict.id}`, available)!;
+		if (!parentFamily || query.family(model) !== parentFamily) {
+			return { selector, index: index + 1, model, vendorChecked: !!parentFamily };
 		}
 	}
-	const first = pool[0];
-	return { selector: first ?? "", index: 1, model: first ? resolve(first) : undefined };
+	throw new Error("Skip the arena cross-judge. No available concrete entry qualifies from the configured pool. Report this gap.");
 }
 
 // ─── Extension registration ──────────────────────────────────────────────────
@@ -907,16 +918,39 @@ function errorResult(error: unknown): { content: { type: "text"; text: string }[
 }
 
 export function registerModels(pi: ExtensionAPI): void {
+	function effortPolicy(ctx: ExtensionContext, settings: Settings) {
+		const recorded = ctx.sessionManager.getBranch().findLast(entry => entry.type === "model_preset");
+		return {
+			parentEffort: pi.getThinkingLevel(),
+			capEffortAtParent: cfgTaskCapEffortAtParent.get(settings),
+			maxEffort: cfgTaskMaxEffort.get(settings),
+			maxEffortByModel: cfgTaskMaxEffortByModel.get(settings),
+			configuredPreset: cfgModelPreset.get(settings),
+			recordedPreset: recorded?.type === "model_preset" ? recorded.preset : undefined,
+			note: "Selector effort is requested, not guaranteed. OMP can cap it at the parent. task.maxEffort and task.maxEffortByModel limit spawn effort hints and per-call models, not descriptor suffixes alone. Session presets can change parent defaults.",
+		};
+	}
+
 	pi.on("tool_call", async (event, ctx) => {
 		if (event.toolName !== "task") return;
 		const tasks = "tasks" in event.input ? event.input.tasks : undefined;
-		const candidates: unknown[] = [event.input, ...(Array.isArray(tasks) ? tasks : [])];
-		const names = candidates.flatMap((task) => task && typeof task === "object" && "agent" in task && typeof task.agent === "string" && task.agent.startsWith("omp-pstack-") ? [task.agent] : []);
-		if (!names.length) return;
+		const candidates: unknown[] = Array.isArray(tasks) ? tasks : [event.input];
+		const names = new Set<string>();
+		for (const task of candidates) {
+			if (!task || typeof task !== "object" || !("agent" in task) || typeof task.agent !== "string") continue;
+			const name = task.agent.trim();
+			if (!name.startsWith("omp-pstack-")) continue;
+			if (("model" in task && task.model != null) || ("model" in event.input && event.input.model != null)) {
+				return { block: true, reason: `Omit the per-call model for ${name}. Pass only the agent returned by pstack_agent.` };
+			}
+			names.add(name);
+		}
+		if (!names.size) return;
 		try {
 			const paths = resolvePaths();
-			await assertNoOverrides(paths, ctx.cwd, names);
-			const pool = effectivePool(parseConfig(readRuleFile(paths)), ctx.models.list());
+			await assertNoOverrides(ctx.cwd, names);
+			const available = ctx.models.list();
+			const pool = effectivePool(parseConfig(readRuleFile(paths)), available);
 			for (const name of names) {
 				const content = readAgentFile(paths, name);
 				if (!content) throw new Error(`Prepared P Stack descriptor ${name} is missing.`);
@@ -925,19 +959,18 @@ export function registerModels(pi: ExtensionAPI): void {
 					throw new Error(`Prepared P Stack descriptor ${name} was changed; inspect it before dispatch.`);
 				}
 				if (selector) {
-					const verdict = validateConcreteSelector(selector, ctx.models.list());
+					const verdict = validateConcreteSelector(selector, available);
 					if (!verdict.ok) throw new Error(verdict.error);
 					assertInApprovedPool(verdict.selector, verdict.thinking, pool, `agent ${name}`);
 				} else {
-					assertInApprovedPool(ALIAS_TOKEN, undefined, pool, `agent ${name}`);
+					if (!pool.some(isAlias)) throw new Error(`Agent ${name} requires an alias in the approved pool.`);
 					if (!ctx.models.current()) throw new Error("P Stack alias dispatch requires a live parent model.");
 				}
 			}
 			// Project/package agents resolve before the profile in native discovery;
 			// byte-checking the profile file alone would let a workspace shadow win.
-			for (const name of names) {
-				await assertUnshadowedAgent(name, ctx.cwd, paths);
-			}
+			const { agents } = await discoverAgents(ctx.cwd);
+			for (const name of names) await assertUnshadowedAgent(name, ctx.cwd, paths, agents);
 		} catch (error) {
 			return { block: true, reason: error instanceof Error ? error.message : String(error) };
 		}
@@ -947,7 +980,7 @@ export function registerModels(pi: ExtensionAPI): void {
 		name: "pstack_models",
 		label: "P Stack models",
 		description:
-			"Inspect authenticated model identities and configure all P Stack role mappings against an explicit approved pool. list: available models with selector/name/family/reasoning/efforts, the approved pool, per-role configuration and availability. show: raw rule and parsed roles. save: validate the full 17-role choice against an explicit pool, publish immutable native descriptors, then atomically publish the managed rule. prepare: extra concrete per-arm selectors constrained to the pool. Failed publication never points the role configuration at incomplete descriptors.",
+			"P Stack models. list: authenticated selectors, families, efforts, pool and role readiness. show: raw and parsed rule. save: publish agents and all 17 roles for an explicit pool. prepare: extra in-pool selectors.",
 		parameters: z.object({
 			action: z.enum(["list", "show", "save", "prepare"]),
 			roles: z.record(z.string(), z.union([z.string(), z.array(z.string())])).optional(),
@@ -965,9 +998,10 @@ export function registerModels(pi: ExtensionAPI): void {
 			try {
 				if (input.action === "list") {
 					const current = ctx.models.current();
+					const [settings, { agents }] = await Promise.all([Settings.loadReadOnly({ cwd: ctx.cwd }), discoverAgents(ctx.cwd)]);
 					const result = {
-						...currentRoles(paths, ctx.models),
-						pool: effectivePool(parseConfig(readRuleFile(paths)), ctx.models.list()),
+						...currentRoles(paths, ctx.models, { settings, agents }),
+						effortPolicy: effortPolicy(ctx, settings),
 						models: ctx.models.list().map((model) => ({
 							selector: `${model.provider}/${model.id}`,
 							name: model.name,
@@ -1023,12 +1057,12 @@ export function registerModels(pi: ExtensionAPI): void {
 		name: "pstack_agent",
 		label: "P Stack agent",
 		description:
-			"Read-only lookup of the prepared native task agent for a P Stack role. Returns {agent, model, role, index} for the next ordinary task call. Panel roles need a 1-based index; duplicate selectors are separate ordered entries. Arena cross-judge pool: an explicit index stays a lookup; omitting index auto-selects the first pool entry whose model family differs from the live parent (otherwise the first entry). Never launches anything; missing descriptors must be fixed by /setup-pstack outside plan mode.",
+			"Resolve a prepared P Stack role. Pass only agent to task, never model. For arena cross-judge pool omit index to select outside the parent's family. Skip if none qualifies. Missing agent: /setup-pstack outside plan mode.",
 		parameters: z.object({
 			role: z.string(),
-			index: z.number().int().nullable().describe("1-based panel index; null for a scalar role. Omit it on 'arena cross-judge pool' to auto-select by model family.").optional(),
-			kind: z.enum(["poteto", "general", "readonly"]).nullable().describe("Null selects the configured role's agent kind. Set only for an explicit kind override.").optional(),
-			model: z.string().min(1).nullable().describe("Null selects the saved role/index, including ordered panel members. Set a selector only for an explicit, already-prepared per-arm override that is also a member of the approved pool; never invent one.").optional(),
+			index: z.number().int().nullable().describe("1-based panel position; null for scalar roles.").optional(),
+			kind: z.enum(["poteto", "general", "readonly"]).nullable().describe("Null uses the configured kind.").optional(),
+			model: z.string().min(1).nullable().describe("Null uses the saved selector. Override only with an explicitly approved, prepared pool member.").optional(),
 		}),
 		async execute(_id, params, _signal, _onUpdate, ctx) {
 			const input = params as { role: string; index?: number | null; kind?: AgentKind | null; model?: string | null };
@@ -1045,12 +1079,26 @@ export function registerModels(pi: ExtensionAPI): void {
 					ctx.models,
 					paths,
 				);
-				await assertNoOverrides(paths, ctx.cwd, [descriptor.agent]);
+				const settings = await assertNoOverrides(ctx.cwd, [descriptor.agent]);
 				await assertUnshadowedAgent(descriptor.agent, ctx.cwd, paths);
 				const position = descriptor.index ? `, entry ${descriptor.index}` : "";
+				const warning = descriptor.vendorChecked === false ? " Parent identity unknown. The vendor check did not run." : "";
+				const policy = effortPolicy(ctx, settings);
+				const available = ctx.models.list();
+				const selector = validateConcreteSelector(descriptor.model, available);
+				const model = selector.ok ? available.find(m => m.id === selector.id && m.provider === selector.provider) : ctx.models.current();
+				const parent = policy.capEffortAtParent ? policy.parentEffort : undefined;
+				const requested = selector.ok ? selector.thinking : undefined;
+				const ceiling = model && parent && parent !== ThinkingLevel.Off && parent !== ThinkingLevel.Inherit
+					? resolveEffortCeilingForModel(model, parent) ?? minimumSupportedEffort(model) : undefined;
+				const descriptorEffort = parent === ThinkingLevel.Off ? parent :
+					requested && requested !== "auto" && ceiling && THINKING_EFFORTS.indexOf(requested) > THINKING_EFFORTS.indexOf(ceiling)
+						? ceiling : requested;
+				const hints = taskEffortCeiling(settings);
+				const hintCeiling = typeof hints === "function" ? hints(model) : hints;
 				return {
-					content: [{ type: "text", text: `Dispatch native task with agent: ${descriptor.agent} (role ${descriptor.role}${position}, model ${descriptor.model}).` }],
-					details: descriptor,
+					content: [{ type: "text", text: `Dispatch native task with agent: ${descriptor.agent} (role ${descriptor.role}${position}, requested model ${descriptor.model}).${warning} Descriptor effort: ${descriptorEffort ?? "host default"}. Task hint ceiling before parent cap: ${hintCeiling}.` }],
+					details: { ...descriptor, effortPolicy: { ...policy, descriptorEffort, hintCeiling } },
 				};
 			} catch (error) {
 				return errorResult(error);
