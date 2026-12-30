@@ -4,6 +4,7 @@ import { networkInterfaces, tmpdir } from "node:os";
 import { join } from "node:path";
 import { Database } from "bun:sqlite";
 import { refreshDirsFromEnv } from "@oh-my-pi/pi-utils";
+import { AgentRegistry, createAgentSession, SessionManager, Settings } from "@oh-my-pi/pi-coding-agent";
 import * as R from "../src/runner.ts";
 import * as S from "../src/service.ts";
 
@@ -275,7 +276,7 @@ test("admitted snapshots settle without a live enable/definition recheck; tamper
 	const cwd = makeCwd();
 	makeRoutine(cwd, "gate-rt");
 	const db = R.openRunStore(cwd);
-	const def = R.readRoutine(cwd, "gate-rt")!;
+	const def = R.readRoutine(cwd, "gate-rt")!.definition;
 	const admitted = R.admitRun(db, "gate-rt", { event_id: "snap", body: {} }, def.prompt, def.model, 60_000, "routine", def.tools);
 	// Disablement and definition drift AFTER admission must not cancel the
 	// accepted row: the queue DB is profile-private, so the snapshot settles
@@ -444,11 +445,71 @@ test("a committed enabled:true cannot enable a routine", async () => {
 	def.enabled = true;
 	writeFileSync(path, JSON.stringify(def, null, 2));
 	const parsed = R.readRoutine(cwd, "evil-rt")!;
-	expect("enabled" in parsed).toBe(false);
+	expect("enabled" in parsed.definition).toBe(false);
 	expect(() => R.assertRoutineEnabled(cwd, "evil-rt", parsed)).toThrow(/disabled/);
 	await expect(R.runRoutine(cwd, "evil-rt", { event_id: "x", body: {} })).rejects.toMatchObject({ exitCode: 2 });
 });
 
+test("restoring approved bytes cannot authorize a different parsed snapshot", () => {
+	const cwd = makeCwd();
+	makeRoutine(cwd);
+	const path = join(R.routinesDir(cwd), "test-rt.json");
+	const original = readFileSync(path);
+	writeFileSync(path, Buffer.concat([original, Buffer.from(" ")]));
+	const changed = R.readRoutine(cwd, "test-rt")!;
+	writeFileSync(path, original);
+	expect(() => R.assertRoutineEnabled(cwd, "test-rt", changed)).toThrow(R.PstackError);
+});
+
+test("CLI admission rejects disablement or drift during startup", async () => {
+	const cwd = makeCwd();
+	makeRoutine(cwd);
+	const db = R.openRunStore(cwd);
+	try {
+		for (const action of ["disable", "drift"]) {
+			S.setRoutineEnabled(cwd, "test-rt", true);
+			const restore = patchRunnerMethod("start", async () => {
+				if (action === "disable") S.setRoutineEnabled(cwd, "test-rt", false);
+				else writeFileSync(join(R.routinesDir(cwd), "test-rt.json"), " ", { flag: "a" });
+			});
+			try {
+				await expect(R.runRoutine(cwd, "test-rt", { event_id: action, body: {} })).rejects.toMatchObject({ exitCode: 2 });
+			} finally {
+				restore();
+			}
+		}
+		expect(db.query("SELECT id FROM runs").all()).toEqual([]);
+	} finally {
+		db.close();
+	}
+});
+
+test("HTTP admission rejects revocation while reading an authenticated body", async () => {
+	const cwd = makeCwd();
+	makeRoutine(cwd);
+	const key = readFileSync(S.secretsPath(cwd, "test-rt"), "utf8").trim();
+	const server = await S.serve(cwd, "127.0.0.1", 0, { runner: false });
+	const db = R.openRunStore(cwd);
+	const original = Request.prototype.arrayBuffer;
+	try {
+		Request.prototype.arrayBuffer = async function () {
+			const body = await original.call(this);
+			if (this.headers.get("x-pstack-event-id") === "revoked") S.setRoutineEnabled(cwd, "test-rt", false);
+			return body;
+		};
+		const response = await fetch(`http://127.0.0.1:${server.port}/routines/test-rt`, {
+			method: "POST",
+			headers: { authorization: `Bearer ${key}`, "x-automation-key": key, "x-pstack-event-id": "revoked" },
+			body: "{}",
+		});
+		expect(response.status).toBe(409);
+		expect(db.query("SELECT id FROM runs").all()).toEqual([]);
+	} finally {
+		Request.prototype.arrayBuffer = original;
+		db.close();
+		await server.stop();
+	}
+});
 test("definition drift after enablement fails closed", () => {
 	const cwd = makeCwd();
 	writeFileSync(join(cwd, "prompt.txt"), "p");
@@ -472,13 +533,43 @@ test("routine tool allowlists are empty-only: no ambient tool is safe for untrus
 	const cwd = makeCwd();
 	writeFileSync(join(cwd, "prompt.txt"), "p");
 	S.createRoutine(cwd, "empty-rt", join(cwd, "prompt.txt"), "m", { tools: [] });
-	expect(R.readRoutine(cwd, "empty-rt")!.tools).toEqual([]);
+	expect(R.readRoutine(cwd, "empty-rt")!.definition.tools).toEqual([]);
 	const db = R.openRunStore(cwd);
 	const admitted = R.admitRun(db, "empty-rt", { event_id: "t1", body: {} }, "p", "m", 60_000, "routine", []);
 	expect(R.getRun(db, admitted.runId)!.tools).toBe("[]");
 	db.close();
 });
 
+test("SDK renders a trusted routine prompt without workspace overrides or tools", async () => {
+	for (const name of ["SYSTEM.md", "SYSTEM_TEMPLATE.md"]) {
+		const cwd = makeCwd();
+		mkdirSync(join(cwd, ".omp"));
+		writeFileSync(join(cwd, ".omp", name), "WORKSPACE_INSTRUCTION");
+		const options = R.restrictedSessionOptions([]);
+		for (const control of [true, false]) {
+			const { session } = await createAgentSession({
+				cwd, agentDir: makeCwd(), agentRegistry: new AgentRegistry(),
+				sessionManager: SessionManager.inMemory(cwd),
+				settings: Settings.isolated({ "memory.backend": "off", "autolearn.enabled": false }),
+				skills: [],
+				...options,
+				customSystemPrompt: control ? undefined : options.customSystemPrompt,
+			});
+			try {
+				const rendered = session.systemPrompt.join("\n");
+				if (control) {
+					expect(rendered).toContain("WORKSPACE_INSTRUCTION");
+				} else {
+					expect(rendered).not.toContain("WORKSPACE_INSTRUCTION");
+					expect(rendered).toContain("untrusted data");
+					expect(session.getActiveToolNames()).toEqual([]);
+				}
+			} finally {
+				await session.dispose();
+			}
+		}
+	}
+});
 test("routine sessions run tool-less with ambient discovery off", () => {
 	const options = R.restrictedSessionOptions([]);
 	expect(options.toolNames).toEqual([]);
@@ -816,6 +907,64 @@ test("a wake landing after the drain's final empty claim is retained (no lost wa
 		expect(R.getRun(db, secondId)!.status).not.toBe("queued");
 	} finally {
 		await runner.close();
+		db.close();
+	}
+});
+
+test("targeted waits never execute unrelated work, even after a duplicate settles", async () => {
+	const cwd = makeCwd();
+	const db = R.openRunStore(cwd);
+	const runner = new R.RoutineRunner(cwd, db);
+	try {
+		const other = R.admitRun(db, "other", { event_id: "first", body: {} }, "p", "m", 60_000);
+		const target = R.admitRun(db, "target", { event_id: "second", body: {} }, "p", "m", -1);
+		expect((await runner.runUntil(target.runId))?.status).toBe("blocked");
+		expect((await runner.runUntil(target.runId))?.status).toBe("blocked");
+		expect(R.getRun(db, other.runId)?.status).toBe("queued");
+	} finally {
+		await runner.close();
+		db.close();
+	}
+});
+
+test("queued deadlines survive stale Benny leases and aborted duplicates leave original work intact", async () => {
+	const cwd = makeCwd();
+	makeRoutine(cwd);
+	const db = R.openRunStore(cwd);
+	const runner = new R.RoutineRunner(cwd, db);
+	const restore = patchRunnerMethod("start", async () => {});
+	try {
+		const event = { event_id: "original", body: {} };
+		const original = R.admitRun(db, "test-rt", event, "p", "m", 60_000);
+		const abort = new AbortController();
+		const duplicate = R.runRoutine(cwd, "test-rt", event, abort.signal);
+		queueMicrotask(() => abort.abort());
+		await expect(duplicate).rejects.toMatchObject({ exitCode: 1 });
+		expect(R.getRun(db, original.runId)?.status).toBe("queued");
+		const lease = insertRunning(db, { deadline_ms: 0 });
+		db.run("UPDATE runs SET kind = 'benny' WHERE id = ?", [lease]);
+		const target = R.admitRun(db, "test-rt", { event_id: "expires", body: {} }, "p", "m", -1);
+		const expired = runner.runUntil(target.runId);
+		await runner.close();
+		expect((await expired)?.status).toBe("blocked");
+		expect(R.getRun(db, lease)?.status).toBe("running");
+	} finally {
+		restore();
+		await runner.close();
+		db.close();
+	}
+});
+test("a wait past a live owner's deadline fails without stealing the lease", async () => {
+	const cwd = makeCwd();
+	const db = R.openRunStore(cwd);
+	const runner = new R.RoutineRunner(cwd, db);
+	try {
+		const target = insertRunning(db, { deadline_ms: 0, owner_pid: process.pid, owner_boot: R.PROCESS_INCARNATION });
+		const waiting = runner.runUntil(target);
+		await runner.close();
+		await expect(waiting).rejects.toMatchObject({ exitCode: 1 });
+		expect(R.getRun(db, target)?.status).toBe("running");
+	} finally {
 		db.close();
 	}
 });
