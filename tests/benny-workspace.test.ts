@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { chmodSync, mkdtempSync, rmSync } from "node:fs";
 import { refreshDirsFromEnv } from "@oh-my-pi/pi-utils";
 import {
+	bennyResourceRunId,
 	createBennyWorkspace,
 	materializeAdmittedTree,
 	ownershipLabels,
@@ -26,6 +27,7 @@ import {
 } from "../src/benny-workspace.ts";
 import type { BennyWorkspace, DecodedFrame } from "../src/benny-workspace.ts";
 import { openBennyStore } from "../src/benny.ts";
+import { retainPublishSnapshot } from "../src/benny-run.ts";
 import { openRunStore, profileWorkspaceDir } from "../src/runner.ts";
 import { createProofRepo, ensureImage, proofConfig, proofMountViolations, runProof, PROOF_IMAGE } from "../scripts/fixtures/benny-workspace/proof.ts";
 import { controlChecks } from "../src/benny-setup.ts";
@@ -174,6 +176,48 @@ test("detectMediaMime rejects malformed JPEG bytes; only a full SOI signature is
 	expect(detectMediaMime(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe("image/png");
 });
 
+test("equal Benny row ids in separate checkouts and profiles cannot own each other's resources", async () => {
+	const cwd = await mkdtemp(join(tmpdir(), "benny-owner-"));
+	const other = await mkdtemp(join(tmpdir(), "benny-owner-"));
+	try {
+		await symlink(cwd, join(other, "alias"));
+		const run = bennyResourceRunId(cwd, 7);
+		expect(bennyResourceRunId(join(other, "alias"), 7)).toBe(run);
+		const checkout = bennyResourceRunId(other, 7);
+		expect(checkout).not.toBe(run);
+		await expect(reclaimBennyRunResources(cwd, checkout)).rejects.toThrow(/owner/);
+		process.env.PI_CODING_AGENT_DIR = join(other, "profile");
+		await mkdir(join(other, "profile"), { mode: 0o700 });
+		refreshDirsFromEnv();
+		const profileRun = bennyResourceRunId(cwd, 7);
+		expect(profileRun).not.toBe(run);
+		await expect(createBennyWorkspace({
+			config: proofConfig(image), cwd, runId: `${run}-head`, logicalRunId: run,
+			revision: "0".repeat(40), artifactDir: ".omp/pstack/state/benny-evidence", deadline: Date.now() + 60_000,
+		})).rejects.toThrow(/owner/);
+		const local = workspaceIdentity(`${profileRun}-ops`, "0123456789abcdef");
+		for (const foreign of [checkout, run]) {
+			const sibling = workspaceIdentity(`${foreign}-ops`, local.incarnation);
+			expect(sibling.worker).not.toBe(local.worker);
+			expect(ownershipRefusal(ownershipLabels(sibling, "worker"), ownershipLabels(local, "worker"), "container", sibling.worker, "stop/remove")).toMatch(/run-id/);
+			await expect(reclaimBennyRunResources(cwd, foreign)).rejects.toThrow(/owner/);
+			await expect(reclaimPriorIncarnations(cwd, `${foreign}-ops`)).rejects.toThrow(/owner/);
+			await expect(decodeVideoFrames("unused", new Uint8Array([1]), { cwd, runId: foreign })).rejects.toThrow(/owner/);
+		}
+	} finally {
+		process.env.PI_CODING_AGENT_DIR = profile;
+		refreshDirsFromEnv();
+		await rm(other, { recursive: true, force: true });
+		await rm(cwd, { recursive: true, force: true });
+	}
+});
+
+test("numeric legacy workspace and decoder IDs never authorize crash recovery", async () => {
+	await expect(reclaimPriorIncarnations(profile, "7-ops")).rejects.toThrow(/unscoped/);
+	await expect(reclaimBennyRunResources(profile, "7")).rejects.toThrow(/unscoped/);
+	await expect(decodeVideoFrames("unused", new Uint8Array([1]), { cwd: profile, runId: "7" })).rejects.toThrow(/unscoped/);
+});
+
 test("workspace identity binds the stable namespace to a 16-hex per-run incarnation", () => {
 	const identity = workspaceIdentity("run-1", "0123456789abcdef");
 	expect(identity.namespace).toBe("benny-ws-run-1");
@@ -284,7 +328,7 @@ dockerTest("reclaim removes prior-incarnation storage volumes but refuses unknow
 	await Bun.$`docker volume create ${labels("fix-storage")} ${removable}`.quiet().nothrow();
 	await Bun.$`docker volume create ${labels("some-other-role")} ${refused}`.quiet().nothrow();
 	try {
-		const result = await reclaimPriorIncarnations("reclaim-volumes");
+		const result = await reclaimPriorIncarnations(profile, "reclaim-volumes");
 		expect(result.removed).toContain(removable);
 		expect((await Bun.$`docker volume inspect ${removable}`.quiet().nothrow()).exitCode).not.toBe(0);
 		expect(result.refused.some(message => message.includes(refused))).toBe(true);
@@ -347,14 +391,15 @@ dockerTest("stale evidence is retained while a run-id-labeled container still ex
 		"INSERT INTO benny_runs (run_id, team_id, event_id, phase, channel, root_ts, status, deadline_ms, created_at, updated_at) VALUES (424242, 'T-sweep', 'evt-sweep-1', 'triage', 'C-sweep', '1770000000.000100', 'queued', ?, ?, ?)",
 		[now + 3_600_000, now, now],
 	);
-	const activeId = String(Number(inserted.lastInsertRowid));
+	const activeId = bennyResourceRunId(cwd, Number(inserted.lastInsertRowid));
 	store.close();
 	const evidenceRoot = join(cwd, ".omp", "pstack", "state", "benny-evidence");
-	const staleDir = join(evidenceRoot, "stale-run");
-	const foreignDir = join(evidenceRoot, "424242");
+	const staleId = bennyResourceRunId(cwd, 999999);
+	const staleDir = join(evidenceRoot, staleId);
+	const foreignDir = join(evidenceRoot, bennyResourceRunId(cwd, 424242));
 	const activeDir = join(evidenceRoot, `${activeId}-ops`);
-	const staleName = "benny-ws-stale-run-cccccccccccccccc";
-	await Bun.$`docker run -d --name ${staleName} --label pstack.benny.managed=true --label pstack.benny.run-id=stale-run --label pstack.benny.incarnation=cccccccccccccccc --label pstack.benny.role=worker ${image} sleep 600`.quiet().nothrow();
+	const staleName = `benny-ws-${staleId}-cccccccccccccccc`;
+	await Bun.$`docker run -d --name ${staleName} --label pstack.benny.managed=true --label pstack.benny.run-id=${staleId} --label pstack.benny.incarnation=cccccccccccccccc --label pstack.benny.role=worker ${image} sleep 600`.quiet().nothrow();
 	try {
 		await mkdir(staleDir, { recursive: true });
 		await writeFile(join(staleDir, "evidence.bin"), "stale");
@@ -404,13 +449,14 @@ dockerTest("stale evidence is retained while a run-id-labeled container still ex
 
 test("sweepExpiredEvidence fails closed when the run store is unreadable", async () => {
 	const { cwd } = await createProofRepo();
-	const stale = join(cwd, ".omp", "pstack", "state", "benny-evidence", "stale-run");
+	const owner = bennyResourceRunId(cwd, 424242);
+	const stale = join(cwd, ".omp", "pstack", "state", "benny-evidence", owner);
 	await mkdir(stale, { recursive: true });
 	await writeFile(join(stale, "evidence.bin"), "stale");
-	const staleDownloads = join(cwd, ".omp", "pstack", "state", "benny-downloads", "424242");
+	const staleDownloads = join(cwd, ".omp", "pstack", "state", "benny-downloads", owner);
 	await mkdir(staleDownloads, { recursive: true });
 	await writeFile(join(staleDownloads, "F001"), "stale");
-	const stalePublication = join(cwd, ".omp", "pstack", "state", "benny-publication", "424242");
+	const stalePublication = join(cwd, ".omp", "pstack", "state", "benny-publication", owner);
 	await mkdir(stalePublication, { recursive: true });
 	await writeFile(join(stalePublication, "scratch.bin"), "stale");
 	await utimes(stale, new Date(Date.now() - 48 * 3_600_000), new Date(Date.now() - 48 * 3_600_000));
@@ -420,12 +466,12 @@ test("sweepExpiredEvidence fails closed when the run store is unreadable", async
 		const sweep = await sweepExpiredEvidence(cwd, 24);
 		// No established active row → unreadable store → retain everything.
 		expect(sweep.storeUnreadable).toBe(true);
-		expect(sweep.retained).toContain("stale-run");
-		expect(sweep.retained).toContain("benny-downloads/424242");
+		expect(sweep.retained).toContain(owner);
+		expect(sweep.retained).toContain(`benny-downloads/${owner}`);
 		await access(stale);
 		await access(staleDownloads);
 		await access(stalePublication);
-		expect(sweep.retained).toContain("benny-publication/424242");
+		expect(sweep.retained).toContain(`benny-publication/${owner}`);
 	} finally {
 		await rm(cwd, { recursive: true, force: true });
 	}
@@ -539,10 +585,11 @@ dockerTest("sweepExpiredEvidence reclaims expired evidence without creating a wo
 		"INSERT INTO benny_runs (run_id, team_id, event_id, phase, channel, root_ts, status, deadline_ms, created_at, updated_at) VALUES (424242, 'T-sweep2', 'evt-sweep-2', 'triage', 'C-sweep', '1770000000.000100', 'queued', ?, ?, ?)",
 		[now + 3_600_000, now, now],
 	);
-	const activeId = String(Number(inserted.lastInsertRowid));
+	const activeId = bennyResourceRunId(cwd, Number(inserted.lastInsertRowid));
 	store.close();
 	const evidenceRoot = join(cwd, ".omp", "pstack", "state", "benny-evidence");
-	const foreignDir = join(evidenceRoot, "stale-run");
+	const staleId = bennyResourceRunId(cwd, 999999);
+	const foreignDir = join(evidenceRoot, staleId);
 	const activeDir = join(evidenceRoot, `${activeId}-ops`);
 	try {
 		await mkdir(foreignDir, { recursive: true });
@@ -550,7 +597,7 @@ dockerTest("sweepExpiredEvidence reclaims expired evidence without creating a wo
 		const old = new Date(Date.now() - 25 * 3_600_000);
 		for (const dir of [foreignDir, activeDir]) await utimes(dir, old, old);
 		const sweep = await sweepExpiredEvidence(cwd, 24);
-		expect(sweep.removed).toContain("stale-run");
+		expect(sweep.removed).toContain(staleId);
 		expect(sweep.retained).toContain(`${activeId}-ops`);
 		expect(sweep.storeUnreadable).toBe(false);
 		await access(activeDir);
@@ -564,6 +611,48 @@ dockerTest("sweepExpiredEvidence reclaims expired evidence without creating a wo
 	}
 }, { timeout: 120_000 });
 
+test("sweepExpiredEvidence leaves other profiles and unscoped legacy directories intact", async () => {
+	const cwd = await mkdtemp(join(tmpdir(), "benny-shared-"));
+	const state = join(cwd, ".omp", "pstack", "state");
+	const old = new Date(Date.now() - 25 * 3_600_000);
+	try {
+		const workspace = join(cwd, "source");
+		await mkdir(workspace);
+		await writeFile(join(workspace, "fix.txt"), "first");
+		const first = retainPublishSnapshot(cwd, 7, workspace);
+		const foreign = bennyResourceRunId(cwd, 7);
+		process.env.PI_CODING_AGENT_DIR = await mkdtemp(join(profile, "other-profile-"));
+		refreshDirsFromEnv();
+		const store = openRunStore(cwd);
+		openBennyStore(store);
+		store.close();
+		const local = bennyResourceRunId(cwd, 7);
+		await writeFile(join(workspace, "fix.txt"), "second");
+		const second = retainPublishSnapshot(cwd, 7, workspace);
+		expect(await readFile(join(second, "fix.txt"), "utf8")).toBe("second");
+		const stores = ["benny-downloads", "benny-publish-source", "benny-publication"];
+		const protectedPaths = [
+			...stores.flatMap(store => [join(state, store, foreign), join(state, store, "7")]),
+			join(state, "benny-evidence", `${foreign}-ops`),
+			join(state, "benny-evidence", "7"),
+		];
+		for (const dir of [...protectedPaths, ...stores.map(store => join(state, store, local))]) {
+			await mkdir(dir, { recursive: true });
+			await writeFile(join(dir, "marker"), "retained");
+			await utimes(dir, old, old);
+		}
+		const sweep = await sweepExpiredEvidence(cwd, 24);
+		expect(sweep.removed.sort()).toEqual(stores.map(store => `${store}/${local}`).sort());
+		expect(await readFile(join(first, "fix.txt"), "utf8")).toBe("first");
+		await expect(access(second)).rejects.toMatchObject({ code: "ENOENT" });
+		for (const dir of protectedPaths) await access(join(dir, "marker"));
+	} finally {
+		process.env.PI_CODING_AGENT_DIR = profile;
+		refreshDirsFromEnv();
+		await rm(cwd, { recursive: true, force: true });
+	}
+});
+
 test("sweepExpiredEvidence expires run-owned downloads, publication snapshots, and publication scratch only when inactive", async () => {
 	const { cwd } = await createProofRepo();
 	const store = openRunStore(cwd);
@@ -573,19 +662,20 @@ test("sweepExpiredEvidence expires run-owned downloads, publication snapshots, a
 		"INSERT INTO benny_runs (run_id, team_id, event_id, phase, channel, root_ts, status, deadline_ms, created_at, updated_at) VALUES (424242, 'T-aux', 'evt-aux-1', 'triage', 'C-aux', '1770000000.000100', 'queued', ?, ?, ?)",
 		[now + 3_600_000, now, now],
 	);
-	const activeId = String(Number(inserted.lastInsertRowid));
+	const activeId = bennyResourceRunId(cwd, Number(inserted.lastInsertRowid));
 	store.close();
 	const state = join(cwd, ".omp", "pstack", "state");
 	const old = new Date(Date.now() - 25 * 3_600_000);
 	const activeDownloads = join(state, "benny-downloads", activeId);
 	const activeSnapshot = join(state, "benny-publish-source", activeId);
 	const activePublication = join(state, "benny-publication", activeId);
-	const staleDownloads = join(state, "benny-downloads", "999999");
-	const staleSnapshot = join(state, "benny-publish-source", "999999");
-	const stalePublication = join(state, "benny-publication", "999999");
-	const freshDownloads = join(state, "benny-downloads", "888888");
+	const staleId = bennyResourceRunId(cwd, 999999);
+	const staleDownloads = join(state, "benny-downloads", staleId);
+	const staleSnapshot = join(state, "benny-publish-source", staleId);
+	const stalePublication = join(state, "benny-publication", staleId);
+	const freshDownloads = join(state, "benny-downloads", bennyResourceRunId(cwd, 888888));
 	const legacyFile = join(state, "benny-downloads", "F001");
-	const planted = join(state, "benny-downloads", "777777");
+	const planted = join(state, "benny-downloads", bennyResourceRunId(cwd, 777777));
 	const plantedTarget = join(state, "benny-downloads", "planted-target");
 	for (const dir of [activeDownloads, activeSnapshot, activePublication, staleDownloads, staleSnapshot, stalePublication, freshDownloads, plantedTarget]) {
 		await mkdir(dir, { recursive: true });
@@ -598,7 +688,7 @@ test("sweepExpiredEvidence expires run-owned downloads, publication snapshots, a
 	try {
 		const sweep = await sweepExpiredEvidence(cwd, 24);
 		expect(sweep.storeUnreadable).toBe(false);
-		expect(sweep.removed).toEqual(expect.arrayContaining(["benny-downloads/999999", "benny-publish-source/999999", "benny-publication/999999"]));
+		expect(sweep.removed).toEqual(expect.arrayContaining([`benny-downloads/${staleId}`, `benny-publish-source/${staleId}`, `benny-publication/${staleId}`]));
 		expect(sweep.retained).toEqual(expect.arrayContaining([`benny-downloads/${activeId}`, `benny-publish-source/${activeId}`, `benny-publication/${activeId}`]));
 		await access(activeDownloads);
 		await access(activeSnapshot);
@@ -630,7 +720,7 @@ dockerTest("reclaimPriorIncarnations removes exactly the labeled prior incarnati
 	await Bun.$`docker run -d --name reclaim-unit-foreign --label pstack.benny.managed=true --label pstack.benny.run-id=other-run --label pstack.benny.incarnation=cccccccccccccccc --label pstack.benny.role=worker ${image} sleep 600`.quiet().nothrow();
 	await Bun.$`docker network create --label pstack.benny.managed=true --label pstack.benny.run-id=reclaim-unit --label pstack.benny.incarnation=aaaaaaaaaaaaaaaa --label pstack.benny.role=network reclaim-unit-prior-net`.quiet().nothrow();
 	try {
-		const reclaim = await reclaimPriorIncarnations("reclaim-unit");
+		const reclaim = await reclaimPriorIncarnations(profile, "reclaim-unit");
 		expect(reclaim.removed).toEqual(expect.arrayContaining(["reclaim-unit-prior", "reclaim-unit-prior-net"]));
 		expect(reclaim.refused.join("; ")).toMatch(/reclaim-unit-unlabeled.*incarnation/);
 		expect((await Bun.$`docker inspect reclaim-unit-prior`.quiet().nothrow()).exitCode).not.toBe(0);
@@ -1651,11 +1741,11 @@ dockerTest("retained evidence growth stops at the fixed aggregate byte budget an
 }, { timeout: 15 * 60_000 });
 
 /** One derived workspace of a logical run, on the shared proof repo cwd. */
-function logicalWorkspace(cwd: string, revision: string, runId: string, logicalRunId: string) {
+function logicalWorkspace(cwd: string, revision: string, logicalRunId: string, suffix: string) {
 	return createBennyWorkspace({
 		config: proofConfig(image),
 		cwd,
-		runId,
+		runId: `${logicalRunId}-${suffix}`,
 		logicalRunId,
 		revision,
 		artifactDir: ".omp/pstack/state/benny-evidence",
@@ -1682,10 +1772,11 @@ async function evidenceBytes(dir: string): Promise<number> {
 
 dockerTest("base, head, and ops workspaces share one logical-run evidence budget; concurrent reservations cannot race over it", async () => {
 	const { cwd, revision } = await createProofRepo();
-	const base = await logicalWorkspace(cwd, revision, "950-base", "950");
-	const head = await logicalWorkspace(cwd, revision, "950-head", "950");
-	const ops = await logicalWorkspace(cwd, revision, "950-ops", "950");
-	const evidenceDir = join(cwd, ".omp", "pstack", "state", "benny-evidence", "950");
+	const logical = bennyResourceRunId(cwd, 950);
+	const base = await logicalWorkspace(cwd, revision, logical, "base");
+	const head = await logicalWorkspace(cwd, revision, logical, "head");
+	const ops = await logicalWorkspace(cwd, revision, logical, "ops");
+	const evidenceDir = join(cwd, ".omp", "pstack", "state", "benny-evidence", logical);
 	try {
 		// Collective budget: 300 MiB from base plus 299 MiB from head are
 		// retained in the SHARED logical directory (one content store, one
@@ -1731,8 +1822,10 @@ dockerTest("base, head, and ops workspaces share one logical-run evidence budget
 
 dockerTest("two logical runs keep isolated evidence budgets in the same target", async () => {
 	const { cwd, revision } = await createProofRepo();
-	const runA = await logicalWorkspace(cwd, revision, "970-base", "970");
-	const runB = await logicalWorkspace(cwd, revision, "980-base", "980");
+	const ownerA = bennyResourceRunId(cwd, 970);
+	const ownerB = bennyResourceRunId(cwd, 980);
+	const runA = await logicalWorkspace(cwd, revision, ownerA, "base");
+	const runB = await logicalWorkspace(cwd, revision, ownerB, "base");
 	try {
 		// Run 970 retains 900 MiB (3 × 300); run 980 — a DIFFERENT logical
 		// budget — still retains 400 MiB, which a single shared 1 GiB budget
@@ -1748,8 +1841,8 @@ dockerTest("two logical runs keep isolated evidence budgets in the same target",
 		await publishStaged(runA, "a3.bin");
 		await stageArtifact(runB, "b.bin", 400);
 		await publishStaged(runB, "b.bin");
-		expect((await readdir(join(cwd, ".omp", "pstack", "state", "benny-evidence", "970"))).length).toBe(3);
-		expect((await readdir(join(cwd, ".omp", "pstack", "state", "benny-evidence", "980"))).length).toBe(1);
+		expect((await readdir(join(cwd, ".omp", "pstack", "state", "benny-evidence", ownerA))).length).toBe(3);
+		expect((await readdir(join(cwd, ".omp", "pstack", "state", "benny-evidence", ownerB))).length).toBe(1);
 		await stageArtifact(runA, "c.bin", 150);
 		const refused = await publishStaged(runA, "c.bin").then(() => null, (failure: unknown) => failure);
 		expect(refused).toBeInstanceOf(WorkspaceBlockError);
@@ -1768,17 +1861,19 @@ dockerTest("a run-scoped decode reclaims crash-left decoder resources of the sam
 	// Crash-left decoder container + staging volume of logical run 771
 	// (still RUNNING — a SIGKILLed host leaves them alive), another run's
 	// live decoder, and a workspace resource of the same logical run.
-	const dead = "benny-media-1111111111111111";
-	const other = "benny-media-3333333333333333";
-	const worker = "benny-ws-771-worker";
-	await Bun.$`docker run -d --name ${dead} --label pstack.benny.managed=true --label pstack.benny.run-id=771 --label pstack.benny.incarnation=1111111111111111 --label pstack.benny.role=media ${image} sleep 600`.quiet().nothrow();
-	await Bun.$`docker volume create --name ${dead}-work --label pstack.benny.managed=true --label pstack.benny.run-id=771 --label pstack.benny.incarnation=1111111111111111 --label pstack.benny.role=media-storage`.quiet().nothrow();
-	await Bun.$`docker run -d --name ${other} --label pstack.benny.managed=true --label pstack.benny.run-id=432 --label pstack.benny.incarnation=3333333333333333 --label pstack.benny.role=media ${image} sleep 600`.quiet().nothrow();
-	await Bun.$`docker run -d --name ${worker} --label pstack.benny.managed=true --label pstack.benny.run-id=771 --label pstack.benny.incarnation=aaaaaaaaaaaaaaaa --label pstack.benny.role=worker ${image} sleep 600`.quiet().nothrow();
+	const runId = bennyResourceRunId(videoDir, 771);
+	const foreign = bennyResourceRunId(profile, 771);
+	const dead = `benny-media-${runId}-1111111111111111`;
+	const other = `benny-media-${foreign}-3333333333333333`;
+	const worker = `benny-ws-${runId}-worker`;
+	await Bun.$`docker run -d --name ${dead} --label pstack.benny.managed=true --label pstack.benny.run-id=${runId} --label pstack.benny.incarnation=1111111111111111 --label pstack.benny.role=media ${image} sleep 600`.quiet().nothrow();
+	await Bun.$`docker volume create --name ${dead}-work --label pstack.benny.managed=true --label pstack.benny.run-id=${runId} --label pstack.benny.incarnation=1111111111111111 --label pstack.benny.role=media-storage`.quiet().nothrow();
+	await Bun.$`docker run -d --name ${other} --label pstack.benny.managed=true --label pstack.benny.run-id=${foreign} --label pstack.benny.incarnation=3333333333333333 --label pstack.benny.role=media ${image} sleep 600`.quiet().nothrow();
+	await Bun.$`docker run -d --name ${worker} --label pstack.benny.managed=true --label pstack.benny.run-id=${runId} --label pstack.benny.incarnation=aaaaaaaaaaaaaaaa --label pstack.benny.role=worker ${image} sleep 600`.quiet().nothrow();
 	try {
 		// The decode proceeds after the same-run reclaim; its own resources
 		// are reconciled away at the end.
-		const frames = await decodeVideoFrames(image, video, { maxFrames: 2, runId: "771" });
+		const frames = await decodeVideoFrames(image, video, { maxFrames: 2, runId, cwd: videoDir });
 		expect(frames).toHaveLength(2);
 		// The crash-left container AND its staging volume of run 771 are
 		// gone; another run's decoder and the same run's workspace container
@@ -1790,8 +1885,8 @@ dockerTest("a run-scoped decode reclaims crash-left decoder resources of the sam
 	} finally {
 		await rm(videoDir, { recursive: true, force: true });
 		await Bun.$`docker rm -f ${other} ${worker}`.quiet().nothrow();
-		await Bun.$`docker ps -aq --filter label=pstack.benny.role=media --filter label=pstack.benny.run-id=771 | xargs -r docker rm -f`.quiet().nothrow();
-		await Bun.$`docker volume ls -q --filter label=pstack.benny.role=media-storage --filter label=pstack.benny.run-id=771 | xargs -r docker volume rm`.quiet().nothrow();
+		await Bun.$`docker ps -aq --filter label=pstack.benny.role=media --filter label=pstack.benny.run-id=${runId} | xargs -r docker rm -f`.quiet().nothrow();
+		await Bun.$`docker volume ls -q --filter label=pstack.benny.role=media-storage --filter label=pstack.benny.run-id=${runId} | xargs -r docker volume rm`.quiet().nothrow();
 	}
 }, { timeout: 10 * 60_000 });
 
@@ -1799,10 +1894,11 @@ dockerTest("a run-scoped decode refuses to reclaim an unprovable crash-left deco
 	// Role says media but the incarnation label is missing: the reclaim can
 	// never prove ownership, so the decode fails closed and the leftover
 	// stays exactly as it was.
-	const bad = "benny-media-4444444444444444";
-	await Bun.$`docker run -d --name ${bad} --label pstack.benny.managed=true --label pstack.benny.run-id=772 --label pstack.benny.role=media ${image} sleep 600`.quiet().nothrow();
+	const runId = bennyResourceRunId(profile, 772);
+	const bad = `benny-media-${runId}-4444444444444444`;
+	await Bun.$`docker run -d --name ${bad} --label pstack.benny.managed=true --label pstack.benny.run-id=${runId} --label pstack.benny.role=media ${image} sleep 600`.quiet().nothrow();
 	try {
-		const error = await decodeVideoFrames(image, new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]), { runId: "772" }).catch((failure: unknown) => failure);
+		const error = await decodeVideoFrames(image, new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]), { runId, cwd: profile }).catch((failure: unknown) => failure);
 		expect(error).toBeInstanceOf(WorkspaceBlockError);
 		expect((error as Error).message).toMatch(/could not be reclaimed/);
 		expect((await Bun.$`docker inspect -f {{.State.Running}} ${bad}`.quiet().nothrow()).stdout.toString().trim()).toBe("true");
@@ -1811,8 +1907,50 @@ dockerTest("a run-scoped decode refuses to reclaim an unprovable crash-left deco
 	}
 }, { timeout: 2 * 60_000 });
 
+dockerTest("projects with the same Benny row and incarnation reclaim only their own Docker resources", async () => {
+	const projects = [await createProofRepo(), await createProofRepo()].map(({ cwd, revision }) => {
+		const logical = bennyResourceRunId(cwd, 7);
+		return { cwd, revision, logical, id: workspaceIdentity(`${logical}-head`, "0123456789abcdef") };
+	});
+	const workspaces: BennyWorkspace[] = [];
+	try {
+		for (const { cwd, revision, logical, id } of projects) {
+			workspaces.push(await createBennyWorkspace({
+				config: proofConfig(image), cwd, revision, logicalRunId: logical,
+				runId: id.runId, incarnation: id.incarnation,
+				artifactDir: ".omp/pstack/state/benny-evidence", deadline: Date.now() + 5 * 60_000,
+			}));
+		}
+		const [first, second] = projects;
+		await expect(reclaimBennyRunResources(first.cwd, second.logical)).rejects.toThrow(/owner/);
+		await expect(reclaimBennyRunResources(second.cwd, first.logical)).rejects.toThrow(/owner/);
+		for (const { cwd, logical, id } of projects) {
+			for (const container of [id.worker, id.controller]) {
+				expect((await Bun.$`docker container inspect -f {{.State.Running}} ${container}`.quiet()).text().trim()).toBe("true");
+			}
+			await Bun.$`docker network inspect ${id.network}`.quiet();
+			await Bun.$`docker volume inspect ${id.stageVolume} ${id.controlVolume}`.quiet();
+			await reclaimBennyRunResources(cwd, logical);
+			for (const [kind, name] of [
+				["container", id.worker], ["container", id.controller], ["network", id.network],
+				["volume", id.stageVolume], ["volume", id.controlVolume],
+			]) {
+				const probe = await Bun.$`docker ${kind} inspect ${name}`.quiet().nothrow();
+				expect(probe.stderr.toString(), name).toMatch(/no such|not found/i);
+			}
+		}
+	} finally {
+		for (const workspace of workspaces) await workspace.cleanup().catch(() => undefined);
+		for (const { cwd } of projects) await rm(cwd, { recursive: true, force: true });
+	}
+}, { timeout: 15 * 60_000 });
+
 dockerTest("reclaimBennyRunResources removes every exact derived resource of a logical run and blocks foreign or unprovable state", async () => {
-	const { cwd, revision } = await createProofRepo();
+	const { cwd } = await createProofRepo();
+	const logical = bennyResourceRunId(cwd, 777);
+	const foreign = bennyResourceRunId(profile, 777);
+	const malformed = bennyResourceRunId(cwd, 779);
+	const linked = bennyResourceRunId(cwd, 780);
 	const labelArgs = (runId: string, role: string) => [
 		"--label", "pstack.benny.managed=true",
 		"--label", `pstack.benny.run-id=${runId}`,
@@ -1820,32 +1958,33 @@ dockerTest("reclaimBennyRunResources removes every exact derived resource of a l
 		"--label", `pstack.benny.role=${role}`,
 	];
 	// Workspace resources across the logical id and its derived suffixes.
-	await Bun.$`docker run -d --name r777 ${labelArgs("777", "worker")} ${image} sleep 600`.quiet().nothrow();
-	await Bun.$`docker run -d --name r777-base ${labelArgs("777-base", "worker")} ${image} sleep 600`.quiet().nothrow();
-	await Bun.$`docker run -d --name r777-ops ${labelArgs("777-ops", "controller")} ${image} sleep 600`.quiet().nothrow();
-	await Bun.$`docker network create --internal ${labelArgs("777", "network")} r777-net`.quiet().nothrow();
-	await Bun.$`docker volume create --name r777-ops-fixwork ${labelArgs("777-ops", "fix-storage")}`.quiet().nothrow();
-	await Bun.$`docker volume create --name r777-head-stage ${labelArgs("777-head", "artifact-storage")}`.quiet().nothrow();
-	// Media decoder resources of the logical run.
-	await Bun.$`docker run -d --name benny-media-2222222222222222 ${labelArgs("777", "media")} ${image} sleep 600`.quiet().nothrow();
-	await Bun.$`docker volume create --name benny-media-2222222222222222-work ${labelArgs("777", "media-storage")}`.quiet().nothrow();
-	// Another logical run's resource, and this run's host-side state.
-	await Bun.$`docker run -d --name r888 ${labelArgs("888", "worker")} ${image} sleep 600`.quiet().nothrow();
+	await Bun.$`docker run -d --name r777 ${labelArgs(logical, "worker")} ${image} sleep 600`.quiet().nothrow();
+	await Bun.$`docker run -d --name r777-base ${labelArgs(`${logical}-base`, "worker")} ${image} sleep 600`.quiet().nothrow();
+	await Bun.$`docker run -d --name r777-ops ${labelArgs(`${logical}-ops`, "controller")} ${image} sleep 600`.quiet().nothrow();
+	await Bun.$`docker network create --internal ${labelArgs(logical, "network")} r777-net`.quiet().nothrow();
+	await Bun.$`docker volume create --name r777-ops-fixwork ${labelArgs(`${logical}-ops`, "fix-storage")}`.quiet().nothrow();
+	await Bun.$`docker volume create --name r777-head-stage ${labelArgs(`${logical}-head`, "artifact-storage")}`.quiet().nothrow();
+	await Bun.$`docker run -d --name benny-media-2222222222222222 ${labelArgs(logical, "media")} ${image} sleep 600`.quiet().nothrow();
+	await Bun.$`docker volume create --name benny-media-2222222222222222-work ${labelArgs(logical, "media-storage")}`.quiet().nothrow();
+	await Bun.$`docker run -d --name r888 ${labelArgs(foreign, "worker")} ${image} sleep 600`.quiet().nothrow();
 	const stateRoot = join(cwd, ".omp", "pstack", "state");
-	for (const derived of ["777", "777-head", "777-plan"]) {
+	for (const derived of [logical, `${logical}-head`, `${logical}-plan`, foreign, "777"]) {
 		await mkdir(join(stateRoot, "benny", derived, "worktree"), { recursive: true });
 	}
-	const evidenceDir = join(stateRoot, "benny-evidence", "777");
+	const evidenceDir = join(stateRoot, "benny-evidence", logical);
 	await mkdir(evidenceDir, { recursive: true });
 	await writeFile(join(evidenceDir, "0".repeat(64) + ".bin"), "retained");
 	try {
-		await reclaimBennyRunResources(cwd, "777");
+		await reclaimBennyRunResources(cwd, logical);
+		for (const untouched of [foreign, "777"]) {
+			expect((await lstat(join(stateRoot, "benny", untouched, "worktree"))).isDirectory()).toBe(true);
+		}
 		for (const resource of ["r777", "r777-base", "r777-ops", "r777-net", "r777-ops-fixwork", "r777-head-stage", "benny-media-2222222222222222", "benny-media-2222222222222222-work"]) {
 			const kind = resource.includes("net") ? "network" : resource.includes("-fixwork") || resource.includes("-stage") || resource.includes("-work") ? "volume" : "container";
 			const argv = kind === "volume" ? ["volume", "inspect", resource] : kind === "network" ? ["network", "inspect", resource] : ["inspect", resource];
 			expect((await Bun.$`docker ${argv}`.quiet().nothrow()).exitCode, resource).not.toBe(0);
 		}
-		for (const derived of ["777", "777-base", "777-head", "777-ops", "777-plan"]) {
+		for (const derived of [logical, `${logical}-base`, `${logical}-head`, `${logical}-ops`, `${logical}-plan`]) {
 			expect(await lstat(join(stateRoot, "benny", derived)).catch(() => null), derived).toBeNull();
 		}
 		// Retained evidence is sweep-owned and survives the reclamation;
@@ -1855,27 +1994,27 @@ dockerTest("reclaimBennyRunResources removes every exact derived resource of a l
 
 		// Unprovable state blocks the reclamation: a run-id match without a
 		// well-formed incarnation is never touched, and the call fails.
-		await Bun.$`docker run -d --name r779 --label pstack.benny.managed=true --label pstack.benny.run-id=779 --label pstack.benny.role=worker ${image} sleep 600`.quiet().nothrow();
-		const refused = await reclaimBennyRunResources(cwd, "779").then(() => null, (failure: unknown) => failure);
+		await Bun.$`docker run -d --name r779 --label pstack.benny.managed=true --label pstack.benny.run-id=${malformed} --label pstack.benny.role=worker ${image} sleep 600`.quiet().nothrow();
+		const refused = await reclaimBennyRunResources(cwd, malformed).then(() => null, (failure: unknown) => failure);
 		expect(refused).toBeInstanceOf(WorkspaceBlockError);
 		expect((refused as Error).message).toMatch(/incarnation/);
 		expect((await Bun.$`docker inspect -f {{.State.Running}} r779`.quiet().nothrow()).stdout.toString().trim()).toBe("true");
 
 		// A symlinked run root is never removed; the reclamation blocks.
 		await mkdir(join(stateRoot, "benny-real"), { recursive: true });
-		await symlink(join(stateRoot, "benny-real"), join(stateRoot, "benny", "780"));
-		const linkRefused = await reclaimBennyRunResources(cwd, "780").then(() => null, (failure: unknown) => failure);
+		await symlink(join(stateRoot, "benny-real"), join(stateRoot, "benny", linked));
+		const linkRefused = await reclaimBennyRunResources(cwd, linked).then(() => null, (failure: unknown) => failure);
 		expect(linkRefused).toBeInstanceOf(WorkspaceBlockError);
 		expect((linkRefused as Error).message).toMatch(/symlink/);
-		expect((await lstat(join(stateRoot, "benny", "780"))).isSymbolicLink()).toBe(true);
+		expect((await lstat(join(stateRoot, "benny", linked))).isSymbolicLink()).toBe(true);
 
 		// Unsafe logical ids are rejected outright.
 		await expect(reclaimBennyRunResources(cwd, "../escape")).rejects.toThrow(/not a safe container name fragment/);
 	} finally {
 		await Bun.$`docker rm -f r888 r779`.quiet().nothrow();
-		await Bun.$`docker ps -aq --filter label=pstack.benny.run-id=777 | xargs -r docker rm -f`.quiet().nothrow();
-		await Bun.$`docker volume ls -q --filter label=pstack.benny.run-id=777 | xargs -r docker volume rm`.quiet().nothrow();
-		await Bun.$`docker network ls -q --filter label=pstack.benny.run-id=777 | xargs -r docker network rm`.quiet().nothrow();
+		await Bun.$`docker ps -aq --filter label=pstack.benny.run-id=${logical} | xargs -r docker rm -f`.quiet().nothrow();
+		await Bun.$`docker volume ls -q --filter label=pstack.benny.run-id=${logical} | xargs -r docker volume rm`.quiet().nothrow();
+		await Bun.$`docker network ls -q --filter label=pstack.benny.run-id=${logical} | xargs -r docker network rm`.quiet().nothrow();
 		await rm(cwd, { recursive: true, force: true });
 	}
 }, { timeout: 10 * 60_000 });

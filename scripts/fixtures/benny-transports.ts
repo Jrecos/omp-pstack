@@ -34,6 +34,7 @@ export interface FixtureIssue {
   description: string;
   state: { id: string; name: string; type: string };
   url: string;
+  team: { id: string };
   project: { id: string; name: string };
   labels: { nodes: Array<{ id: string; name: string }> };
   comments: { nodes: Array<{ id: string; body: string }> };
@@ -64,6 +65,7 @@ export interface BennyTransports {
     pageSize: number | null;
     historyLimit: number | null;
     failNextPost(message: string): void;
+    denyThreadReadback: boolean;
     /** One-shot: next chat.postMessage stores the message (if created) and then responds HTTP 500, so the client sees an ambiguous failure. */
     loseResponseNextPost(created?: boolean): void;
     /** Add an out-of-band workspace message for reconciliation security tests. */
@@ -91,6 +93,7 @@ export interface BennyTransports {
     partialErrorNextCreate(): void;
     /** Demote the canceled workflow state to a started type while keeping its display name, to prove type-only resolution. */
     demoteCanceledType(): void;
+    substituteUpdateId(): void;
     issues(): FixtureIssue[];
   };
   github: {
@@ -199,10 +202,12 @@ export async function startBennyTransports(opts?: {
     seq: 0,
   };
   const linearControls = { dropCanceled: false, dropTeam: false, dropProject: false, droppedLabels: new Set<string>(), failCreate: "", loseCreate: "" as "" | "created" | "dropped" | "partial", demoteCanceled: false };
+  let substituteUpdateId = false;
   const linearLabelById = new Map(linearState.labelNodes.map((l) => [l.id, l.name]));
   const linearStateById = new Map(linearState.states.map((s) => [s.id, s]));
 
   let slackUrl = "";
+  let denyThreadReadback = false;
   const channels: Record<string, FixtureMessage[]> = {
     [SOURCE_CHANNEL]: [
       { ts: ROOT_TS, user: SLACK_REPORTER, text: opts?.rootText ?? "App crashes when exporting", files: [] },
@@ -275,6 +280,7 @@ export async function startBennyTransports(opts?: {
         case "auth.test":
           return json({ ok: true, team_id: slackControls.authTeam, team: "Fixture", user_id: SLACK_BOT, user: "benny" });
         case "conversations.replies": {
+          if (denyThreadReadback && body.limit !== 1) return json({ ok: false, error: "missing_scope" });
           const list = channels[channel];
           if (!list) return json({ ok: false, error: "channel_not_found" });
           const threadTs = String(body.ts ?? "");
@@ -356,6 +362,7 @@ export async function startBennyTransports(opts?: {
     linearState.seq += 1;
     const issue: FixtureIssue = {
       id: `ISS-${linearState.seq}`,
+      team: { id: String(input.teamId) },
       identifier: `BEN-${linearState.seq}`,
       title: String(input.title ?? ""),
       description: String(input.description ?? ""),
@@ -410,7 +417,9 @@ export async function startBennyTransports(opts?: {
           const hits = linearState.issues.filter((issue) =>
             lowered.some(({ field, value }) => String(issue[field]).toLowerCase().includes(value)),
           );
-          return json({ data: { issues: { nodes: hits } } });
+          const filter = variables.filter as { team: { id: { eq: string } }; project: { id: { eq: string } } };
+          const nodes = hits.filter((issue) => issue.team.id === filter.team.id.eq && issue.project.id === filter.project.id.eq);
+          return json({ data: { issues: { nodes, pageInfo: { hasNextPage: false } } } });
         }
         case "BennyIssueCreate": {
           if (linearControls.loseCreate === "partial") {
@@ -453,7 +462,7 @@ export async function startBennyTransports(opts?: {
           const state = linearStateById.get(String(input.stateId));
           if (!state) return json({ errors: [{ message: "unknown state" }] });
           issue.state = state;
-          return json({ data: { issueUpdate: { success: true, issue: { id: issue.id, state: issue.state } } } });
+          return json({ data: { issueUpdate: { success: true, issue: { id: substituteUpdateId ? "wrong-id" : issue.id, state: issue.state } } } });
         }
         default:
           return json({ errors: [{ message: `fixture: unknown operation ${operation}` }] });
@@ -627,6 +636,8 @@ export async function startBennyTransports(opts?: {
       set historyLimit(value: number | null) {
         slackControls.historyLimit = value;
       },
+      get denyThreadReadback() { return denyThreadReadback; },
+      set denyThreadReadback(value: boolean) { denyThreadReadback = value; },
       failNextPost(message: string) {
         slackControls.failPost = message;
       },
@@ -700,6 +711,9 @@ export async function startBennyTransports(opts?: {
       },
       demoteCanceledType() {
         linearControls.demoteCanceled = true;
+      },
+      substituteUpdateId() {
+        substituteUpdateId = true;
       },
       issues() {
         return JSON.parse(JSON.stringify(linearState.issues)) as FixtureIssue[];

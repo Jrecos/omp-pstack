@@ -60,6 +60,7 @@ import { CanceledStateMissingError, createBennyActions, gitCredentialHelperScrip
 import { pstackCommand } from "./cli-launch.ts";
 import {
 	WorkspaceBlockError,
+	bennyResourceRunId,
 	createBennyWorkspace,
 	readPublishedEvidence,
 	reclaimBennyRunResources,
@@ -1051,14 +1052,19 @@ async function deliverTriageVerdict(deps: RunDeps, saved: TriageContinuation): P
  * Resume a run parked at the tracker-create or verdict stage. The readable
  * continuation (committed atomically with the journal receipt) is the only
  * resume source: the idempotent action re-dispatch returns the verified
- * receipt. Without a readable continuation the verified create receipt — if
- * any — is compensated and the run blocks; a published issue must never be
- * silently duplicated or abandoned.
+ * receipt. Without a readable continuation, compensate a verified create
+ * only if no verdict intent exists. Even an open intent may have landed.
  */
 export async function resumeTriageWrite(deps: RunDeps): Promise<BennyRunResult> {
 	const { run } = deps;
 	const cont = parseContinuation<TriageContinuation>(run);
 	if (!cont || !cont.data?.decision) {
+		const verdict = deps.journal.peek?.(actionId(run.id, "verdict", 1));
+		if (verdict) {
+			const diagnostic = `stage '${run.stage}' has no readable continuation. Verdict journal state is '${verdict.state}'. Reconcile the journal before canceling any issue.`;
+			settleBennyRun(deps.db, run, "blocked", diagnostic, deps.diagnostics);
+			return result(deps.db, run, "blocked", diagnostic, deps.diagnostics);
+		}
 		const createEntry = deps.journal.peek?.(actionId(run.id, "tracker-create", 1));
 		if (createEntry?.state === "done" && createEntry.receipt) {
 			recordBennyStage(deps.db, run, "compensate");
@@ -1339,8 +1345,7 @@ async function runReproduce(deps: RunDeps, corrected = false): Promise<BennyRunR
 		workspace = await createBennyWorkspace({
 			config,
 			cwd: deps.target,
-			runId: String(run.id),
-			logicalRunId: String(run.id),
+			runId: bennyResourceRunId(deps.target, run.id),
 			revision,
 			artifactDir: config.control.artifact_directory,
 			deadline: run.deadline_ms,
@@ -1443,11 +1448,12 @@ async function reproduceOperationsFollowup(deps: RunDeps): Promise<BennyRunResul
 		}
 		let workspace: BennyWorkspace | null = null;
 		try {
+			const logicalRunId = bennyResourceRunId(deps.target, run.id);
 			workspace = await createBennyWorkspace({
 				config,
 				cwd: deps.target,
-				runId: `${run.id}-ops`,
-				logicalRunId: String(run.id),
+				runId: `${logicalRunId}-ops`,
+				logicalRunId,
 				revision: saved.revision,
 				artifactDir: config.control.artifact_directory,
 				deadline: run.deadline_ms,
@@ -1465,7 +1471,7 @@ async function reproduceOperationsFollowup(deps: RunDeps): Promise<BennyRunResul
 			const review = await reviewMedia({
 				config,
 				imageId: run.image_id,
-				runId: String(run.id),
+				runId: logicalRunId,
 				artifacts,
 				prompt: `Control receipts separately prove the corrected actions. Review only the visible final UI state: do the attached screenshots/frames still show ${correctedPlan.discriminating_state}?`,
 				deadline: run.deadline_ms,
@@ -1608,9 +1614,9 @@ async function reproduceProof(deps: RunDeps, workspace: BennyWorkspace, revision
 		const baselineReview = await reviewMedia({
 			config,
 			imageId: run.image_id,
-			runId: String(run.id),
+			runId: bennyResourceRunId(deps.target, run.id),
 			artifacts: baselineArtifacts,
-			prompt: `Control receipts separately prove the ordered actions. Review only the visible final UI state: do the attached screenshots/frames show ${plan.discriminating_state}? Answer true when that broken state is visibly present; the correct state would be ${plan.expected_state}.`,
+			prompt: trialReviewQuestion(plan, "broken"),
 			deadline: run.deadline_ms,
 			cwd: deps.target,
 			signal: deps.signal,
@@ -1758,8 +1764,7 @@ export async function resumePostWindow(deps: RunDeps): Promise<BennyRunResult> {
 		workspace = await createBennyWorkspace({
 			config,
 			cwd: deps.target,
-			runId: String(run.id),
-			logicalRunId: String(run.id),
+			runId: bennyResourceRunId(deps.target, run.id),
 			revision: saved.revision,
 			artifactDir: config.control.artifact_directory,
 			deadline: run.deadline_ms,
@@ -1851,6 +1856,12 @@ export function trialMediaViolation(
 interface TrialOutcome {
 	receipt: TrialReceipt;
 	artifacts: Array<{ path: string; sha256: string; mimeType: string; data: Uint8Array; timestampMs: number }>;
+}
+
+function trialReviewQuestion(plan: ReproPlan, state: "broken" | "correct"): string {
+	const target = state === "broken" ? plan.discriminating_state : plan.expected_state;
+	const other = state === "broken" ? plan.expected_state : plan.discriminating_state;
+	return `Each trial records from reset through the actions and takes its screenshot after the last action. Do both trials visibly end in this state: ${target}? Contrast with ${other}. Cite earlier frames as context, not final states. Reject unclear or conflicting final evidence.`;
 }
 
 async function runTrial(
@@ -2026,9 +2037,9 @@ async function postWindow(deps: RunDeps, workspace: BennyWorkspace, plan: ReproP
 	const patchedReview = await reviewMedia({
 		config,
 		imageId: run.image_id,
-		runId: String(run.id),
+		runId: bennyResourceRunId(deps.target, run.id),
 		artifacts: patchedArtifacts,
-		prompt: `Control receipts separately prove the ordered actions. Review only the visible final UI state: do the attached screenshots/frames show ${plan.expected_state}? Answer true when that correct state is visibly present; the broken state would be ${plan.discriminating_state}.`,
+		prompt: trialReviewQuestion(plan, "correct"),
 		deadline: run.deadline_ms,
 		cwd: deps.target,
 		signal: deps.signal,
@@ -2146,7 +2157,7 @@ export function retainPublishSnapshot(target: string, runId: number, workspacePa
 	const parent = securePrivateDir(stateDir(target), "benny-publish-source");
 	const canonicalParent = realpathSync(parent);
 	if (canonicalParent !== resolve(parent)) throw new Error(`publish snapshot parent ${parent} resolves through a symlink to ${canonicalParent}`);
-	const snapshotDir = resolve(join(parent, String(runId)));
+	const snapshotDir = resolve(parent, bennyResourceRunId(target, runId));
 	const tmp = `${snapshotDir}.tmp-${process.pid}-${Date.now()}`;
 	// A resumed pre-intent dispatch re-uses the already-retained snapshot as
 	// its source: copying it onto itself is a no-op, never a self-deletion.
@@ -2230,7 +2241,7 @@ async function publishDraftAndReport(
 		// A blocked settlement is terminal unless shutdown interrupted the
 		// evidence check; an aborted run is requeued and may still resume the
 		// pre-intent draft path from the retained snapshot (REL-DRAFT-001).
-		if (!deps.signal?.aborted) discardPublishSnapshot(deps.target, payload.sourceDir, deps.diagnostics);
+		if (!deps.signal?.aborted) discardPublishSnapshot(deps, payload.sourceDir);
 		const diagnostic = `${evidenceProblem}; branch and evidence retained, no pull request opened`;
 		await deps.ops.update(`${config.status_emoji.blocked} ${diagnostic}`);
 		settleBennyRun(deps.db, run, "blocked", diagnostic, deps.diagnostics);
@@ -2254,7 +2265,7 @@ async function publishDraftAndReport(
 	// the requeued run's only publication source.
 	const releasePublishSnapshot = (): void => {
 		if (!snapshotDir) return;
-		discardPublishSnapshot(deps.target, snapshotDir, deps.diagnostics);
+		discardPublishSnapshot(deps, snapshotDir);
 		snapshotDir = undefined;
 	};
 	const cleanupAll = async (release: boolean): Promise<void> => {
@@ -2355,8 +2366,11 @@ async function publishDraftAndReport(
 
 
 /** Containment-validated publish snapshot path: must be a real directory inside the run's benny-publish-source root. */
-function containedPublishSnapshot(target: string, sourceDir: string): string {
+function containedPublishSnapshot({ target, run }: RunDeps, sourceDir: string): string {
 	const parent = securePrivateDir(stateDir(target), "benny-publish-source");
+	if (resolve(sourceDir) !== resolve(parent, bennyResourceRunId(target, run.id))) {
+		throw new Error(`${sourceDir} is not owned by this Benny run`);
+	}
 	const canonical = realpathSync(sourceDir);
 	const st = lstatSync(sourceDir);
 	const canonicalParent = realpathSync(parent);
@@ -2371,13 +2385,13 @@ function containedPublishSnapshot(target: string, sourceDir: string): string {
  * the resume path reads through — an invalid or escaping path is reported,
  * never deleted.
  */
-function discardPublishSnapshot(target: string, sourceDir: string | undefined, diagnostics: string[]): void {
+function discardPublishSnapshot(deps: RunDeps, sourceDir: string | undefined): void {
 	if (!sourceDir) return;
 	try {
-		const snapshot = containedPublishSnapshot(target, sourceDir);
+		const snapshot = containedPublishSnapshot(deps, sourceDir);
 		if (lstatSync(snapshot, { throwIfNoEntry: false })) rmSync(snapshot, { recursive: true, force: true });
 	} catch (error) {
-		diagnostics.push(`retained publish snapshot not removed: ${error instanceof Error ? error.message : String(error)}`);
+		deps.diagnostics.push(`retained publish snapshot not removed: ${error instanceof Error ? error.message : String(error)}`);
 	}
 }
 /**
@@ -2394,7 +2408,7 @@ export async function resumeDraft(deps: RunDeps): Promise<BennyRunResult> {
 	const blocked = (diagnostic: string): BennyRunResult => {
 		// Terminal blocked resume: a retained snapshot has no future resume
 		// owner; delete it (containment-validated) instead of leaking it.
-		discardPublishSnapshot(deps.target, payload?.sourceDir, deps.diagnostics);
+		discardPublishSnapshot(deps, payload?.sourceDir);
 		settleBennyRun(deps.db, run, "blocked", diagnostic, deps.diagnostics);
 		return result(deps.db, run, "blocked", diagnostic, deps.diagnostics);
 	};
@@ -2406,7 +2420,7 @@ export async function resumeDraft(deps: RunDeps): Promise<BennyRunResult> {
 	// terminalizes (the driver requeues it), so the reclaim is skipped there.
 	if (!deps.signal?.aborted) {
 		try {
-			await reclaimBennyRunResources(deps.target, String(run.id));
+			await reclaimBennyRunResources(deps.target, bennyResourceRunId(deps.target, run.id));
 		} catch (error) {
 			return blocked(`run workspace resources could not be reclaimed or proven absent: ${error instanceof Error ? error.message : String(error)}`);
 		}
@@ -2431,7 +2445,7 @@ export async function resumeDraft(deps: RunDeps): Promise<BennyRunResult> {
 			// PSTACK-SEC-PATH-001: the persisted path is rm'd and re-dispatched —
 			// revalidate canonical private containment before any filesystem
 			// write through it.
-			const snapshot = containedPublishSnapshot(deps.target, payload.sourceDir);
+			const snapshot = containedPublishSnapshot(deps, payload.sourceDir);
 			return publishDraftAndReport(
 				deps,
 				snapshot,
@@ -2454,7 +2468,7 @@ export async function resumeDraft(deps: RunDeps): Promise<BennyRunResult> {
 	// has no resume role on ANY terminal outcome of this dispatch (the
 	// reconcile-only replay uses only the persisted tree/commit receipts).
 	// Remove it (containment-validated) before continuing.
-	discardPublishSnapshot(deps.target, payload.sourceDir, deps.diagnostics);
+	discardPublishSnapshot(deps, payload.sourceDir);
 	return publishDraftAndReport(deps, null, null, payload, { freshGate: true });
 }
 
@@ -2563,11 +2577,12 @@ async function twoBuildProof(
 	// Baseline build: the symptom must reproduce twice with independent resets.
 	const baseline: TrialReceipt[] = [];
 	const baselineArtifacts: TrialOutcome["artifacts"] = [];
+	const logicalRunId = bennyResourceRunId(deps.target, run.id);
 	const baseWorkspace = await createBennyWorkspace({
 		config,
 		cwd: deps.target,
-		runId: `${run.id}-base`,
-		logicalRunId: String(run.id),
+		runId: `${logicalRunId}-base`,
+		logicalRunId,
 		revision: options.base,
 		artifactDir: config.control.artifact_directory,
 		deadline: run.deadline_ms,
@@ -2591,9 +2606,9 @@ async function twoBuildProof(
 		const baselineReview = await reviewMedia({
 			config,
 			imageId: run.image_id,
-			runId: String(run.id),
+			runId: logicalRunId,
 			artifacts: baselineArtifacts,
-			prompt: `Does this evidence visibly show the discriminating broken final state: ${plan.discriminating_state}? The correct state would be: ${plan.expected_state}.`,
+			prompt: trialReviewQuestion(plan, "broken"),
 			deadline: run.deadline_ms,
 			cwd: deps.target,
 			signal: deps.signal,
@@ -2608,8 +2623,8 @@ async function twoBuildProof(
 	const headWorkspace = await createBennyWorkspace({
 		config,
 		cwd: deps.target,
-		runId: `${run.id}-head`,
-		logicalRunId: String(run.id),
+		runId: `${logicalRunId}-head`,
+		logicalRunId,
 		revision: options.head,
 		artifactDir: config.control.artifact_directory,
 		deadline: run.deadline_ms,
@@ -2632,9 +2647,9 @@ async function twoBuildProof(
 		const patchedReview = await reviewMedia({
 			config,
 			imageId: run.image_id,
-			runId: String(run.id),
+			runId: logicalRunId,
 			artifacts: patchedArtifacts,
-			prompt: `Does this evidence visibly show the expected correct final state: ${plan.expected_state}? The broken state would be: ${plan.discriminating_state}.`,
+			prompt: trialReviewQuestion(plan, "correct"),
 			deadline: run.deadline_ms,
 			cwd: deps.target,
 			signal: deps.signal,
@@ -2666,11 +2681,12 @@ async function twoBuildProof(
 }
 
 async function readOnlyWorkspace(deps: RunDeps): Promise<BennyWorkspace> {
+	const logicalRunId = bennyResourceRunId(deps.target, deps.run.id);
 	return createBennyWorkspace({
 		config: deps.config,
 		cwd: deps.target,
-		runId: `${deps.run.id}-plan`,
-		logicalRunId: String(deps.run.id),
+		runId: `${logicalRunId}-plan`,
+		logicalRunId,
 		revision: deps.run.repo_revision,
 		artifactDir: deps.config.control.artifact_directory,
 		deadline: deps.run.deadline_ms,
@@ -2759,7 +2775,7 @@ async function replayJournalIntent(actions: BennyActions, row: { action_id: stri
 	const opt = (key: string): string => (typeof data[key] === "string" ? (data[key] as string) : "");
 	switch (row.kind) {
 		case "slack.postThread":
-			return actions.postThread(row.action_id, read("text"));
+			return actions.postThread(row.action_id, read("text"), { reconcileOnly: true });
 		case "slack.operations.update":
 			return actions.operationsUpdate(row.action_id, read("text"), read("rootTs"));
 		case "slack.operations.post":
@@ -3050,37 +3066,26 @@ export async function runBenny(configPath: string, event: unknown, options: { ph
 
 		for (;;) {
 			if (options.signal?.aborted) break;
-			// Only TERMINAL results enter outcomes; parked (queued) rows stay
-			// pending so the drain keeps looping until they reach a terminal state.
+			let pending = false;
+			const now = Date.now();
+			let nextWake = now + 1000;
 			for (const { run } of admission.rows) {
 				if (outcomes.has(run.id)) continue;
 				const current = db.query("SELECT * FROM benny_runs WHERE id = ?").get(run.id) as BennyRunRow | undefined;
-				if (current && terminal(current.status)) outcomes.set(run.id, { run: current, result: persistedRunResult(db, current) });
-			}
-			const pending = admission.rows.filter(({ run }) => !outcomes.has(run.id));
-			if (pending.length === 0) break;
-			// Every drain decision reloads the persisted row: deadlines are final
-			// absolute values persisted at first admission (duplicates never
-			// extend), and are judged from disk, never the admission snapshot.
-			const now = Date.now();
-			const reloaded = new Map<number, BennyRunRow | undefined>();
-			for (const { run } of pending) {
-				const current = db.query("SELECT * FROM benny_runs WHERE id = ?").get(run.id) as BennyRunRow | undefined;
-				reloaded.set(run.id, current);
-				if (current && !terminal(current.status) && current.deadline_ms <= now) {
-					settleBennyRun(db, current, "blocked", "run deadline expired while queued; never executed", []);
+				if (current && terminal(current.status)) {
+					outcomes.set(run.id, { run: current, result: persistedRunResult(db, current) });
+					continue;
+				}
+				pending = true;
+				if (current?.status === "queued" && current.deadline_ms > now) {
+					nextWake = Math.min(nextWake, current.not_before_ms, current.deadline_ms);
 				}
 			}
-			const claimable = pending.filter(({ run }) => (reloaded.get(run.id)?.deadline_ms ?? run.deadline_ms) > now);
+			if (!pending) break;
+			// Only the claim transaction expires queued work. A duplicate can
+			// share the running owner's process and must wait for its result.
 			const claimed = claimBennyRun(db, binding);
 			if (!claimed) {
-				const nextWake = Math.min(
-					...claimable.map(({ run }) => {
-						const row = db.query("SELECT not_before_ms FROM benny_runs WHERE id = ?").get(run.id) as { not_before_ms: number } | undefined;
-						return row ? row.not_before_ms : now;
-					}),
-					now + 1000,
-				);
 				await Bun.sleep(Math.max(Math.min(nextWake - Date.now(), 1000), 50));
 				continue;
 			}
@@ -3219,12 +3224,6 @@ export async function resumeBenny(configPath: string, options: { signal?: AbortS
 				const pendingIds = rows.map((row) => reload(row.id)).filter((row): row is BennyRunRow => row?.status === "queued").map((row) => row.id);
 				if (pendingIds.length === 0) break;
 				const now = Date.now();
-				for (const id of pendingIds) {
-					const current = reload(id);
-					if (current && current.deadline_ms <= now) {
-						settleBennyRun(db, current, "blocked", "persisted run deadline expired; never executed", []);
-					}
-				}
 				const claimed = claimBennyRun(db, binding);
 				if (!claimed) {
 					const wakes = pendingIds

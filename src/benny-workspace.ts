@@ -43,7 +43,7 @@ import process from "node:process";
 import { chmod, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, lstat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, isAbsolute, join, resolve } from "node:path";
-import type { Stats } from "node:fs";
+import { realpathSync, type Stats } from "node:fs";
 import {
 	AgentRegistry,
 	createAgentSession,
@@ -57,7 +57,7 @@ export type { ControlReceipt, ArtifactReceipt, BennyConfig } from "./benny-polic
 import { resolveModelFromString } from "@oh-my-pi/pi-coding-agent/config/model-resolver";
 import type { ImageContent } from "@oh-my-pi/pi-ai";
 import type { BennyConfig, ControlReceipt, ArtifactReceipt } from "./benny-policy.ts";
-import { openRunStore, securePrivateDir } from "./runner.ts";
+import { openRunStore, profileWorkspaceDir, securePrivateDir } from "./runner.ts";
 
 /**
  * Artifact storage is fixed beneath the secure private root. The config field
@@ -349,9 +349,32 @@ function sniffMime(path: string, data: Uint8Array): string {
 	return "application/octet-stream";
 }
 
+// Row numbers are unique only within the profile-private workspace database.
+export function bennyResourceRunId(cwd: string, row: number): string {
+	if (!Number.isSafeInteger(row) || row <= 0) fail("Benny resource owner requires a positive run row");
+	const root = realpathSync(profileWorkspaceDir(cwd, "run-state"));
+	return `${row}-${sha256(root).slice(0, 32)}`;
+}
+
+const SCOPED_RUN = /^([1-9]\d*)-[0-9a-f]{32}$/;
+
 function sanitizeRunId(runId: string): string {
 	if (!/^[A-Za-z0-9_-]{1,64}$/.test(runId)) fail(`runId '${runId}' is not a safe container name fragment`);
 	return runId;
+}
+
+function ownedLogicalRun(cwd: string | undefined, runId: string): string {
+	const match = SCOPED_RUN.exec(sanitizeRunId(runId));
+	if (!match || !cwd) fail(`refusing unscoped Benny runId '${runId}'`);
+	if (runId !== bennyResourceRunId(cwd, Number(match[1]))) fail("Benny resource owner mismatch");
+	return runId;
+}
+
+function validateWorkspaceOwner(cwd: string, runId: string): void {
+	// Standalone proof workspaces use names, not database row ids.
+	if (!/^\d+(?:-|$)/.test(runId)) return;
+	const suffix = BENNY_RUN_SUFFIXES.find(value => value && runId.endsWith(value));
+	ownedLogicalRun(cwd, suffix ? runId.slice(0, -suffix.length) : runId);
 }
 
 // ---------------------------------------------------------------------------
@@ -780,7 +803,7 @@ async function destroyOwnedResource(
  * role. Anything else is never touched.
  */
 function priorIncarnationRefusal(labels: Record<string, string>, run: string, resource: string): string | undefined {
-	if (labels[LABEL_RUN_ID] !== run) return `refusing to reclaim ${resource}: run-id label mismatch`;
+	if (labels[LABEL_MANAGED] !== "true" || labels[LABEL_RUN_ID] !== run) return `refusing to reclaim ${resource}: managed or run-id label mismatch`;
 	if (!/^[0-9a-f]{16}$/.test(labels[LABEL_INCARNATION] ?? "")) return `refusing to reclaim ${resource}: missing or malformed incarnation label`;
 	if (!KNOWN_ROLES.includes(labels[LABEL_ROLE] as WorkspaceRole)) return `refusing to reclaim ${resource}: missing or unknown role label`;
 	return undefined;
@@ -799,10 +822,12 @@ function priorIncarnationRefusal(labels: Record<string, string>, run: string, re
  * workspace.
  */
 export async function reclaimPriorIncarnations(
+	cwd: string,
 	runId: string,
 	signal?: AbortSignal,
 ): Promise<{ removed: string[]; refused: string[] }> {
 	const run = sanitizeRunId(runId);
+	validateWorkspaceOwner(cwd, run);
 	const removed: string[] = [];
 	const refused: string[] = [];
 	const listings: Array<{ kind: "container" | "network" | "volume"; argv: string[] }> = [
@@ -903,9 +928,9 @@ async function reclaimMediaDecoders(
 			}
 			const labels = probe.labels;
 			const problems: string[] = [];
-			if (labels[LABEL_RUN_ID] !== run) problems.push("run-id label mismatch");
+			if (labels[LABEL_MANAGED] !== "true" || labels[LABEL_RUN_ID] !== run) problems.push("managed or run-id label mismatch");
 			if (!/^[0-9a-f]{16}$/.test(labels[LABEL_INCARNATION] ?? "")) problems.push("missing or malformed incarnation label");
-			if (MEDIA_DECODER_ROLES[labels[LABEL_ROLE]] !== true) problems.push("not a supported media decoder role");
+			if (labels[LABEL_ROLE] !== role) problems.push("not the expected media decoder role");
 			const extra = Object.keys(labels).filter(
 				key => key.startsWith(LABEL_NAMESPACE) && !(key in { [LABEL_MANAGED]: true, [LABEL_RUN_ID]: true, [LABEL_INCARNATION]: true, [LABEL_ROLE]: true }),
 			);
@@ -940,11 +965,11 @@ export const BENNY_RUN_SUFFIXES = ["", "-base", "-head", "-ops", "-plan"] as con
  * evidence bytes through it.
  */
 export async function reclaimBennyRunResources(cwd: string, logicalRunId: string): Promise<void> {
-	const logical = sanitizeRunId(logicalRunId);
+	const logical = ownedLogicalRun(cwd, logicalRunId);
 	const failures: string[] = [];
 	for (const suffix of BENNY_RUN_SUFFIXES) {
 		const derived = `${logical}${suffix}`;
-		const reclaim = await reclaimPriorIncarnations(derived).catch((error: unknown) => {
+		const reclaim = await reclaimPriorIncarnations(cwd, derived).catch((error: unknown) => {
 			failures.push(`reclaim of '${derived}' failed: ${error instanceof Error ? error.message : String(error)}`);
 			return { removed: [], refused: [] };
 		});
@@ -1037,6 +1062,10 @@ export function unverifiedAbsent(probes: Array<{ resource: string; probe: Docker
 export async function createBennyWorkspace(options: WorkspaceOptions): Promise<BennyWorkspace> {
 	sandboxUser();
 	const { config, cwd, runId, revision, artifactDir, deadline, signal } = options;
+	validateWorkspaceOwner(cwd, runId);
+	if (options.logicalRunId !== undefined && !BENNY_RUN_SUFFIXES.some(suffix => runId === options.logicalRunId + suffix)) {
+		fail("Benny workspace and logical run owner mismatch");
+	}
 	const identity = workspaceIdentity(runId, options.incarnation ?? randomBytes(8).toString("hex"));
 	const name = identity.worker;
 	const controllerName = identity.controller;
@@ -1653,7 +1682,7 @@ export async function createBennyWorkspace(options: WorkspaceOptions): Promise<B
 		// reclaim every resource carrying this run's exact managed+run-id labels;
 		// a leftover that cannot be proven ours fails the bring-up closed instead
 		// of running alongside unowned containers.
-		const reclaim = await reclaimPriorIncarnations(runId, signal);
+		const reclaim = await reclaimPriorIncarnations(cwd, runId, signal);
 		if (reclaim.refused.length > 0) {
 			fail(`prior incarnation resources for run '${runId}' could not be reclaimed: ${reclaim.refused.join("; ")}`);
 		}
@@ -2264,9 +2293,7 @@ export interface EvidenceSweepResult {
  * cutoff) is removed unless it is still owned: a queued/running row in the
  * profile-private run store, a run-id-labeled container, or the calling
  * workspace's own directory. The same expiry + active-run fail-closed policy
- * applies to the run-owned `benny-downloads/<row-id>` Slack download caches,
- * `benny-publish-source/<row-id>` retained publication snapshots, and
- * `benny-publication/<row-id>` run-owned publication scratch. The
+ * applies to profile-scoped downloads, publication snapshots and scratch. The
  * sweep never deletes when ownership cannot be established.
  */
 export async function sweepExpiredEvidence(
@@ -2280,11 +2307,21 @@ export async function sweepExpiredEvidence(
 	const cutoff = Date.now() - retentionHours * 60 * 60 * 1000;
 	const removed: string[] = [];
 	const retained: string[] = [];
+	function inactiveOwner(name: string): boolean {
+		const row = SCOPED_RUN.exec(name)?.[1];
+		return !!row && activeRunIds !== null && !activeRunIds.has(row) && Number.isSafeInteger(Number(row))
+			&& name === bennyResourceRunId(cwd, Number(row));
+	}
 	for (const entry of await readdir(evidenceRoot, { withFileTypes: true })) {
 		if (entry.name === options.ownDir || !/^[A-Za-z0-9_-]{1,64}$/.test(entry.name) || !entry.isDirectory() || entry.isSymbolicLink()) continue;
 		const path = join(evidenceRoot, entry.name);
 		const metadata = await lstat(path);
 		if (metadata.mtimeMs >= cutoff) continue;
+		const suffix = BENNY_RUN_SUFFIXES.find(value => value && entry.name.endsWith(value));
+		if (!inactiveOwner(suffix ? entry.name.slice(0, -suffix.length) : entry.name)) {
+			retained.push(entry.name);
+			continue;
+		}
 		// Active-run detection by ownership label, never by name reconstruction:
 		// container names embed an unguessable per-run incarnation, so the
 		// run-id label is the only way to find a run's containers. A failed
@@ -2297,32 +2334,20 @@ export async function sweepExpiredEvidence(
 			retained.push(entry.name);
 			continue;
 		}
-		// queued/running run rows keep every evidence dir they own,
-		// including suffixed workspaces (<id>-ops, <id>-base, <id>-head,
-		// <id>-plan); the parked rejection-wait run is queued by design.
-		const runKey = /^(\d+)(?:-|$)/.exec(entry.name)?.[1];
-		if (activeRunIds === null || (runKey !== undefined && activeRunIds.has(runKey))) {
-			retained.push(entry.name);
-			continue;
-		}
 		await rm(path, { recursive: true, force: true });
 		removed.push(entry.name);
 	}
-	// Run-owned auxiliary stores: Slack download caches and retained
-	// publication snapshots live under `<store>/<benny row id>`. The same
-	// expiry + active-run fail-closed policy applies — an entry whose numeric
-	// row id is queued/running is never touched, and an unreadable store,
-	// non-numeric entry (legacy flat download files), symlink, or non-directory
-	// is retained rather than guessed at. A missing store has nothing to sweep.
+	// Legacy numeric names cannot distinguish profiles sharing this checkout.
 	for (const store of ["benny-downloads", "benny-publish-source", "benny-publication"] as const) {
 		const root = join(stateRoot, store);
+		if (!(await lstat(root).catch(() => null))?.isDirectory()) continue;
 		const entries = await readdir(root, { withFileTypes: true }).catch(() => []);
 		for (const entry of entries) {
-			if (!/^\d{1,18}$/.test(entry.name) || !entry.isDirectory() || entry.isSymbolicLink()) continue;
+			if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
 			const path = join(root, entry.name);
 			const metadata = await lstat(path);
 			if (metadata.mtimeMs >= cutoff) continue;
-			if (activeRunIds === null || activeRunIds.has(entry.name)) {
+			if (!inactiveOwner(entry.name)) {
 				retained.push(`${store}/${entry.name}`);
 				continue;
 			}
@@ -2449,7 +2474,7 @@ export interface DecodedFrame {
 export async function decodeVideoFrames(
 	image: string,
 	data: Uint8Array,
-	options: { maxFrames?: number; signal?: AbortSignal; runId?: string } = {},
+	options: { maxFrames?: number; signal?: AbortSignal; runId?: string; cwd?: string } = {},
 ): Promise<DecodedFrame[]> {
 	sandboxUser();
 	const signal = options.signal;
@@ -2457,11 +2482,12 @@ export async function decodeVideoFrames(
 	if (data.length === 0) fail("decoder input is empty");
 	if (data.length > MAX_ARTIFACT_BYTES) fail(`decoder input exceeds ${MAX_ARTIFACT_BYTES} bytes`);
 	const incarnation = randomBytes(8).toString("hex");
-	const name = `benny-media-${incarnation}`;
+	const decoderRun = options.runId === undefined ? "media" : ownedLogicalRun(options.cwd, options.runId);
+	const name = options.runId === undefined ? `benny-media-${incarnation}` : `benny-media-${decoderRun}-${incarnation}`;
 	const volumeName = `${name}-work`;
 	const owned: Record<string, string> = {
 		[LABEL_MANAGED]: "true",
-		[LABEL_RUN_ID]: options.runId === undefined ? "media" : sanitizeRunId(options.runId),
+		[LABEL_RUN_ID]: decoderRun,
 		[LABEL_INCARNATION]: incarnation,
 		[LABEL_ROLE]: "media",
 	};
@@ -2473,7 +2499,7 @@ export async function decodeVideoFrames(
 	// managed, and every candidate is re-probed for the EXACT label set —
 	// another run's, a foreign, or an unprovable resource is never touched.
 	if (options.runId !== undefined) {
-		const reclaim = await reclaimMediaDecoders(sanitizeRunId(options.runId), signal);
+		const reclaim = await reclaimMediaDecoders(decoderRun, signal);
 		if (reclaim.refused.length > 0) {
 			fail(`crash-left decoder resources for run '${options.runId}' could not be reclaimed: ${reclaim.refused.join("; ")}`);
 		}
@@ -2695,7 +2721,7 @@ export async function reviewMedia(input: ReviewMediaOptions): Promise<{ confirme
 						"the reference was retagged or repulled since admission, so media review refuses to decode evidence with substituted bytes",
 				);
 			}
-			const frames = await decodeVideoFrames(workspaceImageId, artifact.data, { maxFrames: framesPerVideo, signal, runId: input.runId });
+			const frames = await decodeVideoFrames(workspaceImageId, artifact.data, { maxFrames: framesPerVideo, signal, runId: input.runId, cwd: input.cwd });
 			if (frames.length === 0) fail(`media review could not decode required recording ${artifact.path}`);
 			for (const frame of frames) {
 				images.push({ type: "image", data: Buffer.from(frame.data).toString("base64"), mimeType: "image/png" });
